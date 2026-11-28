@@ -169,6 +169,23 @@ class StudioBridgeTests(unittest.TestCase):
         self.assertEqual(data["error"], "disable_not_persisted")
         self.assertIsNone(self.controller.bridge)
 
+    def test_diagnostics_never_expose_exception_details(self):
+        from unittest.mock import patch
+        from bridge_runtime import _studio_diagnostic
+        secret = "fixture-secret-not-for-browser"
+        self.assertEqual(_studio_diagnostic("metadata", PermissionError("unsafe_profile_owner")),
+                         "metadata:unsafe_profile_owner")
+        self.assertEqual(_studio_diagnostic("metadata", PermissionError(secret)),
+                         "metadata:permission_denied")
+        with patch.object(self.controller, "security", side_effect=PermissionError(secret)):
+            status, response = self.request("enable", confirmed=True)
+        self.assertEqual(status, 200)
+        self.assertEqual(response["state"], "error")
+        self.assertEqual(response["diagnostic"], "preflight:permission_denied")
+        self.assertNotIn(secret, json.dumps(response))
+        self.assertFalse(response["enabled"])
+        self.assertFalse((self.folder / DISCOVERY_NAME).exists())
+
     def test_stale_discovery_is_not_overwritten(self):
         (self.folder / DISCOVERY_NAME).write_bytes(b"unknown")
         self.assertEqual(self.request("enable", confirmed=True)[1]["error"], "discovery_conflict")

@@ -2701,6 +2701,8 @@ function renderStudioBridge(data) {
   byId("studio-checked").textContent=data.checked_at?"Последняя проверка: "+new Date(data.checked_at).toLocaleString():"Работоспособность ещё не подтверждена.";
   const error=byId("studio-error");
   error.textContent=data.error?(studioErrors[data.error] || "Не удалось выполнить операцию."):"";
+  if(data.error && typeof data.diagnostic==="string" && /^[a-z_]+:[a-z_]+$/.test(data.diagnostic))
+    error.textContent+=" ("+data.diagnostic+")";
   error.classList.toggle("hidden",!data.error);
   studioBridgeControls();
   if(["verified","degraded"].includes(data.state)&&data.checked_at){

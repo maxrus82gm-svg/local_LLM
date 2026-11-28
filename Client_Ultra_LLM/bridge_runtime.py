@@ -38,20 +38,73 @@ def _private_read(path):
     return path.read_bytes()
 
 
-def _private_create(path, data):
+def _set_new_file_owner(path):
+    """Set only the owner of a just-created file to the current Windows user.
+
+    Elevated tokens can default to Administrators as owner; Studio requires
+    the actual user SID. Never grant an ACE or change existing file ACLs.
+    """
+    if os.name != "nt":
+        return
+    import ctypes as c
+    from ctypes import wintypes as w
+    kernel = c.WinDLL("kernel32", use_last_error=True)
+    advapi = c.WinDLL("advapi32", use_last_error=True)
+    kernel.GetCurrentProcess.argtypes = []
+    kernel.GetCurrentProcess.restype = w.HANDLE
+    kernel.CloseHandle.argtypes = [w.HANDLE]
+    kernel.CloseHandle.restype = w.BOOL
+    advapi.OpenProcessToken.argtypes = [w.HANDLE, w.DWORD, c.POINTER(w.HANDLE)]
+    advapi.OpenProcessToken.restype = w.BOOL
+    advapi.GetTokenInformation.argtypes = [w.HANDLE, c.c_int, c.c_void_p, w.DWORD, c.POINTER(w.DWORD)]
+    advapi.GetTokenInformation.restype = w.BOOL
+    advapi.SetNamedSecurityInfoW.argtypes = [w.LPWSTR, c.c_int, w.DWORD,
+                                           c.c_void_p, c.c_void_p, c.c_void_p, c.c_void_p]
+    advapi.SetNamedSecurityInfoW.restype = w.DWORD
+    token = w.HANDLE()
+    if not advapi.OpenProcessToken(kernel.GetCurrentProcess(), 8, c.byref(token)):
+        raise PermissionError("new_file_owner_failed")
+    try:
+        size = w.DWORD()
+        advapi.GetTokenInformation(token, 1, None, 0, c.byref(size))
+        if not 0 < size.value <= 65536:
+            raise PermissionError("new_file_owner_failed")
+        buffer = c.create_string_buffer(size.value)
+        if not advapi.GetTokenInformation(token, 1, buffer, size, c.byref(size)):
+            raise PermissionError("new_file_owner_failed")
+        sid = c.cast(buffer, c.POINTER(c.c_void_p))[0]
+        if not sid or advapi.SetNamedSecurityInfoW(str(path), 1, 1, sid, None, None, None):
+            raise PermissionError("new_file_owner_failed")
+    finally:
+        kernel.CloseHandle(token)
+
+
+def _private_create(path, data, *, current_owner=False):
     path = private_path(path)
     fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-    with os.fdopen(fd, "wb") as out:
-        out.write(data)
-        out.flush()
-        os.fsync(out.fileno())
+    # For strict Studio creation, establish the actual owner before writing
+    # private content. The directory has already passed the full ACL check.
+    try:
+        with os.fdopen(fd, "wb") as out:
+            if current_owner:
+                _set_new_file_owner(path)
+            out.write(data)
+            out.flush()
+            os.fsync(out.fileno())
+    except Exception:
+        # Only our O_EXCL-created file; never remove a pre-existing file.
+        try:
+            path.unlink()
+        except OSError:
+            pass
+        raise
 
 
-def _private_replace(path, data):
+def _private_replace(path, data, *, current_owner=False):
     path = private_path(path)
     temp = path.with_name(path.name+"."+uuid.uuid4().hex+".tmp")
     try:
-        _private_create(temp, data)
+        _private_create(temp, data, current_owner=current_owner)
         os.replace(temp, path)
     finally:
         if temp.exists():
@@ -214,12 +267,14 @@ def _error_from_manager(error, rid, *, seen_meta):
 
 class ClientBridge:
     def __init__(self, folder, *, snapshot=_manager_snapshot, stream=stream_chat, cancel=cancel_chat,
-                 profiles=None, initial_permissions=("read", "chat")):
+                 profiles=None, initial_permissions=("read", "chat"), current_owner=False):
         self.folder = Path(folder)
+        self.current_owner = current_owner
         identity_path = private_path(self.folder / IDENTITY_NAME)
         if not identity_path.exists():
             _private_create(identity_path, canonical({"bridge_id":uuid.uuid4().hex,
-                     "principal_id":uuid.uuid4().hex,"permissions":list(initial_permissions)}))
+                     "principal_id":uuid.uuid4().hex,"permissions":list(initial_permissions)}),
+                            current_owner=self.current_owner)
         identity = json.loads(_private_read(identity_path),object_pairs_hook=no_duplicates)
         if (type(identity) is not dict or set(identity)!={"bridge_id","principal_id","permissions"}
                 or not all(type(identity[k]) is str and RID.fullmatch(identity[k]) for k in ("bridge_id","principal_id"))
@@ -229,7 +284,8 @@ class ClientBridge:
         self.bridge_id,self.principal,self.permissions = identity["bridge_id"],identity["principal_id"],tuple(identity["permissions"])
         self.token_path = private_path(self.folder/TOKEN_NAME)
         if not self.token_path.exists():
-            _private_create(self.token_path,secrets.token_urlsafe(48).encode("ascii"))
+            _private_create(self.token_path,secrets.token_urlsafe(48).encode("ascii"),
+                            current_owner=self.current_owner)
         self._token()
         self.launch_id = uuid.uuid4().hex
         self.journal = Journal(self.folder)
@@ -254,7 +310,8 @@ class ClientBridge:
     def publish(self, port):
         _private_replace(self.discovery_path,canonical({"bridge_id":self.bridge_id,
             "protocol_version":VERSION,"origin":"http://127.0.0.1:"+str(port),
-            "credential_ref":TOKEN_NAME,"launch_identity":self.launch_id}))
+            "credential_ref":TOKEN_NAME,"launch_identity":self.launch_id}),
+            current_owner=self.current_owner)
 
     def unpublish(self):
         try:
@@ -638,11 +695,11 @@ def _studio_private(folder, files=()):
     import ctypes
     folder = Path(folder).absolute()
     if folder.resolve(strict=True) != folder or not folder.is_dir():
-        raise PermissionError("unsafe_profile")
+        raise PermissionError("unsafe_profile_path")
     for part in (folder, *folder.parents):
         st = part.lstat()
         if part.is_symlink() or getattr(st, "st_file_attributes", 0) & 0x400:
-            raise PermissionError("unsafe_profile")
+            raise PermissionError("unsafe_profile_reparse")
     paths = [folder]
     for path in files:
         p = Path(path)
@@ -650,14 +707,17 @@ def _studio_private(folder, files=()):
         if (p.parent != folder or p.resolve(strict=True) != p or p.is_symlink()
                 or getattr(st, "st_file_attributes", 0) & 0x400
                 or not stat.S_ISREG(st.st_mode) or st.st_nlink != 1 or st.st_size > 4096):
-            raise PermissionError("unsafe_profile")
+            raise PermissionError("unsafe_private_file")
         paths.append(p)
     if os.name != "nt":
         if any(p.stat().st_uid != os.getuid() or p.stat().st_mode & 0o077 for p in paths):
-            raise PermissionError("unsafe_profile")
+            raise PermissionError("unsafe_profile_acl")
         return
-    if ctypes.windll.kernel32.GetDriveTypeW(folder.anchor) != 3:
-        raise PermissionError("unsafe_profile")
+    get_drive_type = ctypes.windll.kernel32.GetDriveTypeW
+    get_drive_type.argtypes = [ctypes.c_wchar_p]
+    get_drive_type.restype = ctypes.c_uint
+    if get_drive_type(folder.anchor) != 3:
+        raise PermissionError("unsafe_profile_drive")
     # One bounded, hidden ACL metadata operation on explicit enable/check/restore;
     # no polling, no repair or changes to the ACL, no secret contents.
     from pairing_client import _run_windows_powershell
@@ -669,8 +729,8 @@ def _studio_private(folder, files=()):
         "foreach($p in @(" + literals + ")){"
         "$a=Get-Acl -LiteralPath $p;"
         "$d=[Security.AccessControl.RawSecurityDescriptor]::new($a.GetSecurityDescriptorBinaryForm(),0);"
-        "if($d.Owner.Value -ne $sid -or $null -eq $d.DiscretionaryAcl -or "
-        "$d.DiscretionaryAcl.Count -gt 128){exit 7};"
+        "if($d.Owner.Value -ne $sid){exit 7};"
+        "if($null -eq $d.DiscretionaryAcl -or $d.DiscretionaryAcl.Count -gt 128){exit 11};"
         "foreach($ace in $d.DiscretionaryAcl){"
         "if($ace.AceType -notin @('AccessAllowed','AccessDenied')){exit 8};"
         "if($ace.AceType -eq 'AccessAllowed' -and $ace.SecurityIdentifier.Value -notin $trusted){exit 9}"
@@ -678,7 +738,29 @@ def _studio_private(folder, files=()):
     )
     result = _run_windows_powershell(["-Command", script], timeout=12)
     if result.returncode:
-        raise PermissionError("unsafe_profile")
+        code = {7:"unsafe_profile_owner", 8:"unsafe_profile_ace",
+                9:"unsafe_profile_acl", 11:"unsafe_profile_dacl"}.get(result.returncode, "acl_probe_failed")
+        raise PermissionError(code)
+
+
+# Public diagnostic codes are deliberately allowlisted. Do not serialize
+# exception text, path, raw ACL, token, or a subprocess response.
+_STUDIO_PRIVATE_CODES = frozenset({
+    "unsafe_profile_path", "unsafe_profile_reparse", "unsafe_private_file",
+    "unsafe_profile_acl", "unsafe_profile_drive", "unsafe_profile_owner",
+    "unsafe_profile_ace", "unsafe_profile_dacl", "acl_probe_failed", "new_file_owner_failed",
+    "identity_mismatch", "bridge_check_failed", "invalid_opt_in"
+})
+
+
+def _studio_diagnostic(stage, exc):
+    code = exc.args[0] if exc.args and isinstance(exc.args[0], str) else None
+    if code not in _STUDIO_PRIVATE_CODES:
+        code = ("permission_denied" if isinstance(exc, PermissionError) else
+                "storage_error" if isinstance(exc, (OSError, sqlite3.Error)) else
+                "invalid_data" if isinstance(exc, (ValueError, TypeError, KeyError)) else
+                "operation_failed")
+    return stage + ":" + code
 
 
 class StudioBridgeControl:
@@ -687,7 +769,7 @@ class StudioBridgeControl:
     def __init__(self, folder, port_getter, *, factory=None, security=_studio_private):
         self.folder = Path(folder).absolute()
         self.port_getter = port_getter
-        self.factory = factory or (lambda p: ClientBridge(p, initial_permissions=("read",)))
+        self.factory = factory or (lambda p: ClientBridge(p, initial_permissions=("read",), current_owner=True))
         self.security = security
         self.lock = threading.RLock()
         self.bridge = None
@@ -695,6 +777,7 @@ class StudioBridgeControl:
         self.checking = False
         self.state = "disabled"
         self.error = None
+        self.diagnostic = None
         self.checked_at = None
         self.checked_monotonic = None
         self.setting = self.folder / OPT_IN_NAME
@@ -714,7 +797,7 @@ class StudioBridgeControl:
 
     def _persist(self, enabled):
         self.security(self.folder, self._existing(OPT_IN_NAME))
-        _private_replace(self.setting, canonical({"enabled": enabled}))
+        _private_replace(self.setting, canonical({"enabled": enabled}), current_owner=True)
         self.security(self.folder, [self.setting])
 
     def _metadata(self, b):
@@ -735,13 +818,15 @@ class StudioBridgeControl:
         self.security(self.folder, files)
         return credential
 
-    def _failure(self, code):
+    def _failure(self, code, stage=None, exc=None):
         self.state, self.error, self.checked_at = "error", code, None
+        self.diagnostic = _studio_diagnostic(stage, exc) if stage is not None else None
 
     def _activate(self, *, persist):
         if self.bridge is not None:
             return
         candidate = None
+        stage = "preflight"
         try:
             self.security(self.folder, self._existing(OPT_IN_NAME, IDENTITY_NAME, TOKEN_NAME))
             # Graceful shutdown removes its own discovery. Never overwrite
@@ -749,17 +834,21 @@ class StudioBridgeControl:
             if os.path.lexists(self.folder / DISCOVERY_NAME):
                 self._failure("discovery_conflict")
                 return
+            stage = "create_identity"
             candidate = self.factory(self.folder)
+            stage = "publish"
             candidate.publish(self.port_getter())
+            stage = "validate_metadata"
             self._metadata(candidate)
             if persist:
+                stage = "persist"
                 self._persist(True)
             self.bridge = candidate
-            self.state, self.error, self.checked_at = "unverified", None, None
-        except Exception:
+            self.state, self.error, self.checked_at, self.diagnostic = "unverified", None, None, None
+        except Exception as exc:
             if candidate is not None:
                 candidate.unpublish()
-            self._failure("activation_failed")
+            self._failure("activation_failed", stage, exc)
 
     def restore(self, legacy_opt_in=False):
         with self.lock:
@@ -767,8 +856,8 @@ class StudioBridgeControl:
                 enabled = self._read_setting()
                 if enabled is True or (enabled is None and legacy_opt_in):
                     self._activate(persist=enabled is None)
-            except Exception:
-                self._failure("opt_in_unavailable")
+            except Exception as exc:
+                self._failure("opt_in_unavailable", "restore", exc)
 
     def _busy(self):
         if self.inflight or self.checking:
@@ -786,12 +875,12 @@ class StudioBridgeControl:
             old = self.bridge
             self.bridge = None
             old.unpublish()
-        self.state, self.error, self.checked_at = "disabled", None, None
+        self.state, self.error, self.checked_at, self.diagnostic = "disabled", None, None, None
         try:
             self._read_setting()
             self._persist(False)
-        except Exception:
-            self._failure("disable_not_persisted")
+        except Exception as exc:
+            self._failure("disable_not_persisted", "disable", exc)
             return
         if os.path.lexists(self.folder / DISCOVERY_NAME):
             self._failure("discovery_conflict")
@@ -825,7 +914,8 @@ class StudioBridgeControl:
             return {"enabled": b is not None, "state": state, "protocol_version": VERSION,
                     "profile_path": str(self.folder) if reveal else None,
                     "bridge_id": b.bridge_id if reveal else None,
-                    "checked_at": self.checked_at, "error": self.error}
+                    "checked_at": self.checked_at, "error": self.error,
+                    "diagnostic": self.diagnostic}
 
     def _get(self, path, credential):
         # Actual v1 HTTP GET against this exact listener, without proxies,
@@ -850,10 +940,14 @@ class StudioBridgeControl:
                 raise ChatClientError("bridge_busy", 409)
             self.checking = True
             b = self.bridge
+        stage = "metadata"
         try:
             credential = self._metadata(b)
+            stage = "catalog"
             catalog = self._get("/bridge/v1/models", credential)
+            stage = "health"
             health = self._get("/bridge/v1/health", credential)
+            stage = "validate_result"
             if (type(catalog) is not dict or type(health) is not dict
                     or any(x.get("bridge_id") != b.bridge_id or x.get("protocol_version") != VERSION
                            for x in (catalog, health))
@@ -868,11 +962,11 @@ class StudioBridgeControl:
             from bridge_core import now
             with self.lock:
                 self.state = "verified" if health["status"] == "READY" else "degraded"
-                self.checked_at, self.error = now(), None
+                self.checked_at, self.error, self.diagnostic = now(), None, None
                 self.checked_monotonic = time.monotonic()
-        except Exception:
+        except Exception as exc:
             with self.lock:
-                self._failure("verification_failed")
+                self._failure("verification_failed", stage, exc)
         finally:
             with self.lock:
                 self.checking = False
@@ -897,8 +991,8 @@ class StudioBridgeControl:
                 try:
                     self._read_setting()
                     self._activate(persist=True)
-                except Exception:
-                    self._failure("opt_in_unavailable")
+                except Exception as exc:
+                    self._failure("opt_in_unavailable", "read_opt_in", exc)
             elif action == "disable":
                 self._disable()
             return self.public()

@@ -26,18 +26,7 @@ from pairing_inbox import PairingInbox
 
 def main():
     root = Path(sys.argv[1]).resolve()
-    studio_qa = "--studio-bridge" in sys.argv[2:]
-    if studio_qa:
-        web_client.ensure_private_dir(root)
-        # Fixture-only owner normalization for an elevated hosted runner.
-        from pairing_client import _run_windows_powershell
-        if os.name == "nt":
-            literal = "'" + str(root).replace("'", "''") + "'"
-            command = "$ErrorActionPreference='Stop';$p=" + literal + ";$a=Get-Acl -LiteralPath $p;$a.SetOwner([Security.Principal.WindowsIdentity]::GetCurrent().User);Set-Acl -LiteralPath $p -AclObject $a"
-            if _run_windows_powershell(["-Command", command], timeout=12).returncode:
-                raise RuntimeError("QA profile owner setup failed")
-    else:
-        root.mkdir(exist_ok=True)
+    root.mkdir(exist_ok=True)
     # OpenSSL is the existing Git distribution, never downloaded/installed.
     openssl = Path(r"C:\Program Files\Git\usr\bin\openssl.exe")
     cert, key = root / "qa-cert.pem", root / "qa-key.pem"
@@ -286,8 +275,7 @@ def main():
         "ca_cert":"qa-cert.pem","token_file":"qa-token.txt"}]}))
     local=ThreadingHTTPServer(("127.0.0.1",0),None)
     local_port=local.server_address[1]
-    studio_control = web_client.StudioBridgeControl(root, lambda:local_port) if studio_qa else None
-    base_local=web_client.make_handler(root,lambda:local_port,"QA-CSRF",studio_bridge=studio_control)
+    base_local=web_client.make_handler(root,lambda:local_port,"QA-CSRF")
     class LocalQA(base_local):
         def do_GET(self):
             if self.path=="/api/status":
@@ -333,7 +321,6 @@ def main():
                 serve(local)
                 print("client-restarted", flush=True)
     finally:
-        if studio_control is not None:studio_control.close()
         allow_answer.set();allow_done.set();wave.set()
         for server in reversed(servers):
             if server.fileno() >= 0:
