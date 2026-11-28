@@ -38,20 +38,73 @@ def _private_read(path):
     return path.read_bytes()
 
 
-def _private_create(path, data):
+def _set_new_file_owner(path):
+    """Set only the owner of a just-created file to the current Windows user.
+
+    Elevated tokens can default to Administrators as owner; Studio requires
+    the actual user SID. Never grant an ACE or change existing file ACLs.
+    """
+    if os.name != "nt":
+        return
+    import ctypes as c
+    from ctypes import wintypes as w
+    kernel = c.WinDLL("kernel32", use_last_error=True)
+    advapi = c.WinDLL("advapi32", use_last_error=True)
+    kernel.GetCurrentProcess.argtypes = []
+    kernel.GetCurrentProcess.restype = w.HANDLE
+    kernel.CloseHandle.argtypes = [w.HANDLE]
+    kernel.CloseHandle.restype = w.BOOL
+    advapi.OpenProcessToken.argtypes = [w.HANDLE, w.DWORD, c.POINTER(w.HANDLE)]
+    advapi.OpenProcessToken.restype = w.BOOL
+    advapi.GetTokenInformation.argtypes = [w.HANDLE, c.c_int, c.c_void_p, w.DWORD, c.POINTER(w.DWORD)]
+    advapi.GetTokenInformation.restype = w.BOOL
+    advapi.SetNamedSecurityInfoW.argtypes = [w.LPWSTR, c.c_int, w.DWORD,
+                                           c.c_void_p, c.c_void_p, c.c_void_p, c.c_void_p]
+    advapi.SetNamedSecurityInfoW.restype = w.DWORD
+    token = w.HANDLE()
+    if not advapi.OpenProcessToken(kernel.GetCurrentProcess(), 8, c.byref(token)):
+        raise PermissionError("new_file_owner_failed")
+    try:
+        size = w.DWORD()
+        advapi.GetTokenInformation(token, 1, None, 0, c.byref(size))
+        if not 0 < size.value <= 65536:
+            raise PermissionError("new_file_owner_failed")
+        buffer = c.create_string_buffer(size.value)
+        if not advapi.GetTokenInformation(token, 1, buffer, size, c.byref(size)):
+            raise PermissionError("new_file_owner_failed")
+        sid = c.cast(buffer, c.POINTER(c.c_void_p))[0]
+        if not sid or advapi.SetNamedSecurityInfoW(str(path), 1, 1, sid, None, None, None):
+            raise PermissionError("new_file_owner_failed")
+    finally:
+        kernel.CloseHandle(token)
+
+
+def _private_create(path, data, *, current_owner=False):
     path = private_path(path)
     fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-    with os.fdopen(fd, "wb") as out:
-        out.write(data)
-        out.flush()
-        os.fsync(out.fileno())
+    # For strict Studio creation, establish the actual owner before writing
+    # private content. The directory has already passed the full ACL check.
+    try:
+        with os.fdopen(fd, "wb") as out:
+            if current_owner:
+                _set_new_file_owner(path)
+            out.write(data)
+            out.flush()
+            os.fsync(out.fileno())
+    except Exception:
+        # Only our O_EXCL-created file; never remove a pre-existing file.
+        try:
+            path.unlink()
+        except OSError:
+            pass
+        raise
 
 
-def _private_replace(path, data):
+def _private_replace(path, data, *, current_owner=False):
     path = private_path(path)
     temp = path.with_name(path.name+"."+uuid.uuid4().hex+".tmp")
     try:
-        _private_create(temp, data)
+        _private_create(temp, data, current_owner=current_owner)
         os.replace(temp, path)
     finally:
         if temp.exists():
@@ -214,12 +267,14 @@ def _error_from_manager(error, rid, *, seen_meta):
 
 class ClientBridge:
     def __init__(self, folder, *, snapshot=_manager_snapshot, stream=stream_chat, cancel=cancel_chat,
-                 profiles=None):
+                 profiles=None, initial_permissions=("read", "chat"), current_owner=False):
         self.folder = Path(folder)
+        self.current_owner = current_owner
         identity_path = private_path(self.folder / IDENTITY_NAME)
         if not identity_path.exists():
             _private_create(identity_path, canonical({"bridge_id":uuid.uuid4().hex,
-                     "principal_id":uuid.uuid4().hex,"permissions":["read","chat"]}))
+                     "principal_id":uuid.uuid4().hex,"permissions":list(initial_permissions)}),
+                            current_owner=self.current_owner)
         identity = json.loads(_private_read(identity_path),object_pairs_hook=no_duplicates)
         if (type(identity) is not dict or set(identity)!={"bridge_id","principal_id","permissions"}
                 or not all(type(identity[k]) is str and RID.fullmatch(identity[k]) for k in ("bridge_id","principal_id"))
@@ -229,7 +284,8 @@ class ClientBridge:
         self.bridge_id,self.principal,self.permissions = identity["bridge_id"],identity["principal_id"],tuple(identity["permissions"])
         self.token_path = private_path(self.folder/TOKEN_NAME)
         if not self.token_path.exists():
-            _private_create(self.token_path,secrets.token_urlsafe(48).encode("ascii"))
+            _private_create(self.token_path,secrets.token_urlsafe(48).encode("ascii"),
+                            current_owner=self.current_owner)
         self._token()
         self.launch_id = uuid.uuid4().hex
         self.journal = Journal(self.folder)
@@ -254,7 +310,8 @@ class ClientBridge:
     def publish(self, port):
         _private_replace(self.discovery_path,canonical({"bridge_id":self.bridge_id,
             "protocol_version":VERSION,"origin":"http://127.0.0.1:"+str(port),
-            "credential_ref":TOKEN_NAME,"launch_identity":self.launch_id}))
+            "credential_ref":TOKEN_NAME,"launch_identity":self.launch_id}),
+            current_owner=self.current_owner)
 
     def unpublish(self):
         try:
@@ -626,3 +683,316 @@ def dispatch(handler,bridge,port):
         return reject(err)
     except (sqlite3.Error,OSError,ValueError,PermissionError):
         return reject(BridgeError("internal_error",503))
+
+
+# Local owner UI lifecycle. The v1 routes, identity and journal are unchanged.
+# This is not another listener, browser bearer transport, or restart mechanism.
+OPT_IN_NAME = "studio-bridge-opt-in.json"
+
+
+def _studio_private(folder, files=()):
+    """Explicit-operation check, aligned with Studio's discovery security boundary."""
+    import ctypes
+    folder = Path(folder).absolute()
+    if folder.resolve(strict=True) != folder or not folder.is_dir():
+        raise PermissionError("unsafe_profile_path")
+    for part in (folder, *folder.parents):
+        st = part.lstat()
+        if part.is_symlink() or getattr(st, "st_file_attributes", 0) & 0x400:
+            raise PermissionError("unsafe_profile_reparse")
+    paths = [folder]
+    for path in files:
+        p = Path(path)
+        st = p.lstat()
+        if (p.parent != folder or p.resolve(strict=True) != p or p.is_symlink()
+                or getattr(st, "st_file_attributes", 0) & 0x400
+                or not stat.S_ISREG(st.st_mode) or st.st_nlink != 1 or st.st_size > 4096):
+            raise PermissionError("unsafe_private_file")
+        paths.append(p)
+    if os.name != "nt":
+        if any(p.stat().st_uid != os.getuid() or p.stat().st_mode & 0o077 for p in paths):
+            raise PermissionError("unsafe_profile_acl")
+        return
+    get_drive_type = ctypes.windll.kernel32.GetDriveTypeW
+    get_drive_type.argtypes = [ctypes.c_wchar_p]
+    get_drive_type.restype = ctypes.c_uint
+    if get_drive_type(folder.anchor) != 3:
+        raise PermissionError("unsafe_profile_drive")
+    # One bounded, hidden ACL metadata operation on explicit enable/check/restore;
+    # no polling, no repair or changes to the ACL, no secret contents.
+    from pairing_client import _run_windows_powershell
+    literals = ",".join("'" + str(p).replace("'", "''") + "'" for p in paths)
+    script = (
+        "$ErrorActionPreference='Stop';"
+        "$sid=[Security.Principal.WindowsIdentity]::GetCurrent().User.Value;"
+        "$trusted=@($sid,'S-1-5-18','S-1-5-32-544','S-1-3-4','S-1-3-0');"
+        "foreach($p in @(" + literals + ")){"
+        "$a=Get-Acl -LiteralPath $p;"
+        "$d=[Security.AccessControl.RawSecurityDescriptor]::new($a.GetSecurityDescriptorBinaryForm(),0);"
+        "if($d.Owner.Value -ne $sid){exit 7};"
+        "if($null -eq $d.DiscretionaryAcl -or $d.DiscretionaryAcl.Count -gt 128){exit 11};"
+        "foreach($ace in $d.DiscretionaryAcl){"
+        "if($ace.AceType -notin @('AccessAllowed','AccessDenied')){exit 8};"
+        "if($ace.AceType -eq 'AccessAllowed' -and $ace.SecurityIdentifier.Value -notin $trusted){exit 9}"
+        "}};exit 0"
+    )
+    result = _run_windows_powershell(["-Command", script], timeout=12)
+    if result.returncode:
+        code = {7:"unsafe_profile_owner", 8:"unsafe_profile_ace",
+                9:"unsafe_profile_acl", 11:"unsafe_profile_dacl"}.get(result.returncode, "acl_probe_failed")
+        raise PermissionError(code)
+
+
+# Public diagnostic codes are deliberately allowlisted. Do not serialize
+# exception text, path, raw ACL, token, or a subprocess response.
+_STUDIO_PRIVATE_CODES = frozenset({
+    "unsafe_profile_path", "unsafe_profile_reparse", "unsafe_private_file",
+    "unsafe_profile_acl", "unsafe_profile_drive", "unsafe_profile_owner",
+    "unsafe_profile_ace", "unsafe_profile_dacl", "acl_probe_failed", "new_file_owner_failed",
+    "identity_mismatch", "bridge_check_failed", "invalid_opt_in"
+})
+
+
+def _studio_diagnostic(stage, exc):
+    code = exc.args[0] if exc.args and isinstance(exc.args[0], str) else None
+    if code not in _STUDIO_PRIVATE_CODES:
+        code = ("permission_denied" if isinstance(exc, PermissionError) else
+                "storage_error" if isinstance(exc, (OSError, sqlite3.Error)) else
+                "invalid_data" if isinstance(exc, (ValueError, TypeError, KeyError)) else
+                "operation_failed")
+    return stage + ":" + code
+
+
+class StudioBridgeControl:
+    """Own the existing Bridge inside the existing Web Client process."""
+
+    def __init__(self, folder, port_getter, *, factory=None, security=_studio_private):
+        self.folder = Path(folder).absolute()
+        self.port_getter = port_getter
+        self.factory = factory or (lambda p: ClientBridge(p, initial_permissions=("read",), current_owner=True))
+        self.security = security
+        self.lock = threading.RLock()
+        self.bridge = None
+        self.inflight = 0
+        self.checking = False
+        self.state = "disabled"
+        self.error = None
+        self.diagnostic = None
+        self.checked_at = None
+        self.checked_monotonic = None
+        self.setting = self.folder / OPT_IN_NAME
+
+    def _existing(self, *names):
+        return [self.folder / name for name in names
+                if os.path.lexists(self.folder / name)]
+
+    def _read_setting(self):
+        if not os.path.lexists(self.setting):
+            return None
+        self.security(self.folder, [self.setting])
+        data = json.loads(_private_read(self.setting), object_pairs_hook=no_duplicates)
+        if type(data) is not dict or set(data) != {"enabled"} or type(data["enabled"]) is not bool:
+            raise ValueError("invalid_opt_in")
+        return data["enabled"]
+
+    def _persist(self, enabled):
+        self.security(self.folder, self._existing(OPT_IN_NAME))
+        _private_replace(self.setting, canonical({"enabled": enabled}), current_owner=True)
+        self.security(self.folder, [self.setting])
+
+    def _metadata(self, b):
+        files = [self.folder / name for name in (IDENTITY_NAME, TOKEN_NAME, DISCOVERY_NAME)]
+        files += self._existing(OPT_IN_NAME)
+        self.security(self.folder, files)
+        identity = json.loads(_private_read(files[0]), object_pairs_hook=no_duplicates)
+        discovery = json.loads(_private_read(files[2]), object_pairs_hook=no_duplicates)
+        if identity != {"bridge_id": b.bridge_id, "principal_id": b.principal,
+                        "permissions": list(b.permissions)} or "read" not in b.permissions:
+            raise ValueError("identity_mismatch")
+        expected = {"bridge_id": b.bridge_id, "protocol_version": VERSION,
+                    "origin": "http://127.0.0.1:" + str(self.port_getter()),
+                    "credential_ref": TOKEN_NAME, "launch_identity": b.launch_id}
+        if discovery != expected:
+            raise ValueError("identity_mismatch")
+        credential = b._token()
+        self.security(self.folder, files)
+        return credential
+
+    def _failure(self, code, stage=None, exc=None):
+        self.state, self.error, self.checked_at = "error", code, None
+        self.diagnostic = _studio_diagnostic(stage, exc) if stage is not None else None
+
+    def _activate(self, *, persist):
+        if self.bridge is not None:
+            return
+        candidate = None
+        stage = "preflight"
+        try:
+            self.security(self.folder, self._existing(OPT_IN_NAME, IDENTITY_NAME, TOKEN_NAME))
+            # Graceful shutdown removes its own discovery. Never overwrite
+            # an unknown/stale descriptor, which could belong to another process.
+            if os.path.lexists(self.folder / DISCOVERY_NAME):
+                self._failure("discovery_conflict")
+                return
+            stage = "create_identity"
+            candidate = self.factory(self.folder)
+            stage = "publish"
+            candidate.publish(self.port_getter())
+            stage = "validate_metadata"
+            self._metadata(candidate)
+            if persist:
+                stage = "persist"
+                self._persist(True)
+            self.bridge = candidate
+            self.state, self.error, self.checked_at, self.diagnostic = "unverified", None, None, None
+        except Exception as exc:
+            if candidate is not None:
+                candidate.unpublish()
+            self._failure("activation_failed", stage, exc)
+
+    def restore(self, legacy_opt_in=False):
+        with self.lock:
+            try:
+                enabled = self._read_setting()
+                if enabled is True or (enabled is None and legacy_opt_in):
+                    self._activate(persist=enabled is None)
+            except Exception as exc:
+                self._failure("opt_in_unavailable", "restore", exc)
+
+    def _busy(self):
+        if self.inflight or self.checking:
+            return True
+        if self.bridge is not None:
+            with self.bridge.lock:
+                return bool(self.bridge.active)
+        return False
+
+    def _disable(self):
+        if self._busy():
+            raise ChatClientError("bridge_busy", 409)
+        # Revoke this process's route even if durable preference is unavailable.
+        if self.bridge is not None:
+            old = self.bridge
+            self.bridge = None
+            old.unpublish()
+        self.state, self.error, self.checked_at, self.diagnostic = "disabled", None, None, None
+        try:
+            self._read_setting()
+            self._persist(False)
+        except Exception as exc:
+            self._failure("disable_not_persisted", "disable", exc)
+            return
+        if os.path.lexists(self.folder / DISCOVERY_NAME):
+            self._failure("discovery_conflict")
+
+    def close(self):
+        with self.lock:
+            if self.bridge is not None:
+                self.bridge.unpublish()
+                self.bridge = None
+
+    def route(self, handler):
+        with self.lock:
+            b = self.bridge
+            if b is not None:
+                self.inflight += 1
+        try:
+            return dispatch(handler, b, self.port_getter())
+        finally:
+            if b is not None:
+                with self.lock:
+                    self.inflight -= 1
+
+    def public(self):
+        with self.lock:
+            b = self.bridge
+            state = "checking" if self.checking else self.state
+            if state in ("verified", "degraded") and (self.checked_monotonic is None or
+                    time.monotonic() - self.checked_monotonic >= 60):
+                state = "unverified"
+            reveal = b is not None and state in ("unverified", "verified", "degraded")
+            return {"enabled": b is not None, "state": state, "protocol_version": VERSION,
+                    "profile_path": str(self.folder) if reveal else None,
+                    "bridge_id": b.bridge_id if reveal else None,
+                    "checked_at": self.checked_at, "error": self.error,
+                    "diagnostic": self.diagnostic}
+
+    def _get(self, path, credential):
+        # Actual v1 HTTP GET against this exact listener, without proxies,
+        # redirects, fallback, browser credentials, or model inference.
+        import http.client
+        conn = http.client.HTTPConnection("127.0.0.1", self.port_getter(), timeout=30)
+        try:
+            conn.request("GET", path, headers={"Authorization": "Bearer " + credential})
+            response = conn.getresponse()
+            raw = response.read(4 * 1024 * 1024 + 1)
+            if response.status != 200 or len(raw) > 4 * 1024 * 1024:
+                raise ValueError("bridge_check_failed")
+            return json.loads(raw, object_pairs_hook=no_duplicates)
+        finally:
+            conn.close()
+
+    def _check(self):
+        with self.lock:
+            if self.bridge is None:
+                raise ChatClientError("bridge_disabled", 409)
+            if self.checking:
+                raise ChatClientError("bridge_busy", 409)
+            self.checking = True
+            b = self.bridge
+        stage = "metadata"
+        try:
+            credential = self._metadata(b)
+            stage = "catalog"
+            catalog = self._get("/bridge/v1/models", credential)
+            stage = "health"
+            health = self._get("/bridge/v1/health", credential)
+            stage = "validate_result"
+            if (type(catalog) is not dict or type(health) is not dict
+                    or any(x.get("bridge_id") != b.bridge_id or x.get("protocol_version") != VERSION
+                           for x in (catalog, health))
+                    or health.get("permissions") != list(b.permissions)
+                    or health.get("status") not in ("READY", "DEGRADED")
+                    or type(catalog.get("targets")) is not list
+                    or any(type(t) is not dict or t.get("bridge_id") != b.bridge_id for t in catalog["targets"])
+                    or type(catalog.get("catalog_revision")) is not str
+                    or health.get("catalog_revision") != catalog["catalog_revision"]
+                    or self._metadata(b) != credential):
+                raise ValueError("bridge_check_failed")
+            from bridge_core import now
+            with self.lock:
+                self.state = "verified" if health["status"] == "READY" else "degraded"
+                self.checked_at, self.error, self.diagnostic = now(), None, None
+                self.checked_monotonic = time.monotonic()
+        except Exception as exc:
+            with self.lock:
+                self._failure("verification_failed", stage, exc)
+        finally:
+            with self.lock:
+                self.checking = False
+        return self.public()
+
+    def command(self, payload):
+        action = payload.get("action") if type(payload) is dict else None
+        if action in ("enable", "disable"):
+            if set(payload) != {"action", "confirmed"} or payload["confirmed"] is not True:
+                raise ChatClientError("confirmation_required", 400)
+        elif action in ("status", "check"):
+            if set(payload) != {"action"}:
+                raise ChatClientError("invalid_bridge_action", 400)
+        else:
+            raise ChatClientError("invalid_bridge_action", 400)
+        if action == "check":
+            return self._check()
+        with self.lock:
+            if action == "enable":
+                if self._busy():
+                    raise ChatClientError("bridge_busy", 409)
+                try:
+                    self._read_setting()
+                    self._activate(persist=True)
+                except Exception as exc:
+                    self._failure("opt_in_unavailable", "read_opt_in", exc)
+            elif action == "disable":
+                self._disable()
+            return self.public()

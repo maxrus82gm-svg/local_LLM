@@ -13,6 +13,7 @@
   <div class="sidebar-section">РАБОЧАЯ ОБЛАСТЬ</div>
   <nav class="nav"><a class="nav-item selected" id="nav-overview" href="#overview"><span>▦</span> Обзор серверов</a>
   <button class="nav-item" type="button" id="nav-chats"><span>◉</span> Чаты Нейрополис</button>
+  <button class="nav-item" type="button" id="nav-studio"><span>↔</span> Подключение к Студии</button>
   <button class="nav-item" type="button" id="nav-add"><span>＋</span> Подключить Manager</button>
   <button class="nav-item hidden" type="button" id="nav-pairing-admin"><span>◈</span> Заявки на доступ</button></nav>
   <div class="sidebar-bottom"><button class="quit-client" type="button" id="quit-client">⏻ Завершить Web Client</button><div class="privacy"><span class="privacy-dot"></span><div><b>Локальный клиент</b><small>127.0.0.1 · защищённая сеть</small></div></div><p>Токены хранятся на этом компьютере и не передаются в браузер.</p><span class="version">НЕЙРОПОЛИС · WEB P1</span></div>
@@ -31,6 +32,26 @@
     <div class="manager-grid" id="managers"><div class="placeholder">Получаем данные с серверов…</div></div>
   </section>
 <footer>Нейрополис Web Client · Данные по HTTPS · Управление моделями требует разрешения Manager</footer>
+</main>
+<main class="main hidden" id="studio-view">
+  <div class="top-line"><span>Рабочая область <i>/</i> Подключение к Студии</span></div>
+  <header class="hero"><div><div class="eyebrow">NEUROPOLIS STUDIO · CLIENT BRIDGE</div>
+    <h1>Подключение к <span>Студии</span></h1>
+    <p>Передайте каталог доступных вычислительных узлов в Студию Нейрополис. Manager и модели остаются под управлением Клиента.</p></div></header>
+  <section class="studio-card" aria-label="Подключение к Студии">
+    <div class="studio-state-row"><div><div class="eyebrow">CLIENT BRIDGE</div><h2 id="studio-state" class="studio-state" role="status" aria-live="polite">Не проверено</h2><p id="studio-checked" class="studio-hint"></p></div>
+    <span class="counter">Протокол <strong id="studio-version">—</strong></span></div>
+    <div class="studio-actions"><button id="studio-toggle" class="btn primary" type="button" disabled>Включить Bridge</button>
+      <button id="studio-check" class="btn secondary" type="button" disabled>Проверить подключение</button></div>
+    <p class="studio-hint">Настройка сохраняется. Перезапуск Client, остановка Manager или моделей не требуется.</p>
+    <div id="studio-error" class="notice hidden" role="alert"></div>
+    <div class="studio-data"><label for="studio-path">Защищённый путь профиля Client</label><div class="studio-field"><input id="studio-path" readonly autocomplete="off" value="" placeholder="Включите Bridge"><button id="studio-copy-path" type="button" class="btn secondary" disabled>Копировать путь</button></div>
+    <label for="studio-id">Bridge ID</label><div class="studio-field"><input id="studio-id" readonly autocomplete="off" value="" placeholder="Включите Bridge"><button id="studio-copy-id" type="button" class="btn secondary" disabled>Копировать ID</button></div>
+    <button id="studio-copy-all" class="btn secondary" type="button" disabled>Скопировать данные подключения</button><p id="studio-copy-note" class="studio-hint" role="status"></p></div>
+  </section>
+  <section class="studio-card"><div class="eyebrow">ИНСТРУКЦИЯ</div><h2>Как подключить Клиент</h2>
+    <ol class="studio-steps"><li>Включите Bridge и нажмите «Проверить подключение».</li><li>Откройте Студию → EVM → «Локальные LLM» → «Клиент Нейрополис».</li><li>Вставьте путь защищённого профиля и Bridge ID в соответствующие поля.</li><li>Нажмите «Подключить» и подтвердите чтение каталога.</li></ol>
+    <p class="studio-hint">Токен не отображается и не копируется. Текущий этап Studio — READ_ONLY: каталог без генерации и управления моделями. При новом launch identity Студия потребует повторного подключения.</p></section>
 </main>
 <main class="main hidden" id="chat-view">
   <div class="top-line"><span>Рабочая область <i>/</i> Чаты Нейрополис</span><span class="live-pill">● РЕАЛЬНЫЕ МОДЕЛИ</span></div>

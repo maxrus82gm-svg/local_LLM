@@ -984,6 +984,8 @@ function conversation(id) {
 function showOverview(event) {
   if (event) event.preventDefault();
   chatOpen = false;
+  byId("studio-view").classList.add("hidden");
+  byId("nav-studio").classList.remove("selected");
   byId("overview").classList.remove("hidden");
   byId("chat-view").classList.add("hidden");
   byId("nav-overview").classList.add("selected");
@@ -991,6 +993,8 @@ function showOverview(event) {
 }
 async function showChats() {
   chatOpen = true;
+  byId("studio-view").classList.add("hidden");
+  byId("nav-studio").classList.remove("selected");
   byId("overview").classList.add("hidden");
   byId("chat-view").classList.remove("hidden");
   byId("nav-overview").classList.remove("selected");
@@ -2668,3 +2672,113 @@ function chatModeBadge(mode) {
   new MutationObserver(() => { if (owner && (!owner.isConnected || !owner.getClientRects().length)) hideTip(); })
     .observe(document.body,{childList:true,subtree:true});
 }
+
+
+// Explicit owner actions only. No background ACL checks or bearer in JS.
+let studioBridgeState = null;
+let studioBridgePending = false;
+const studioErrors = {
+  activation_failed:"Не удалось активировать Bridge. Проверьте защищённый профиль и права доступа.",
+  discovery_conflict:"Обнаружена конфликтующая или устаревшая discovery. Не удаляйте её вручную; требуется диагностика.",
+  opt_in_unavailable:"Не удалось прочитать или сохранить защищённую настройку Bridge.",
+  disable_not_persisted:"Bridge отключён в текущем процессе, но настройку не удалось сохранить. Не перезапускайте Client до диагностики.",
+  verification_failed:"Проверка не пройдена: недоступный Bridge, discovery, identity, ACL или каталог.",
+  bridge_busy:"Bridge занят. Дождитесь завершения активных запросов.",
+  bridge_disabled:"Bridge отключён.",
+  studio_bridge_unavailable:"Установленная версия Client не поддерживает управление Bridge."
+};
+function renderStudioBridge(data) {
+  studioBridgeState = data;
+  const labels={disabled:"Отключён",unverified:"Активирован · требуется проверка",
+    checking:"Проверяется…",verified:"Проверка успешна",degraded:"Bridge отвечает · часть Manager недоступна",error:"Ошибка"};
+  const state=byId("studio-state");
+  state.textContent=labels[data.state] || "Неизвестно";
+  state.dataset.state=data.state;
+  byId("studio-version").textContent=data.protocol_version || "—";
+  byId("studio-path").value=data.profile_path || "";
+  byId("studio-id").value=data.bridge_id || "";
+  byId("studio-toggle").textContent=data.enabled?"Отключить Bridge":"Включить Bridge";
+  byId("studio-checked").textContent=data.checked_at?"Последняя проверка: "+new Date(data.checked_at).toLocaleString():"Работоспособность ещё не подтверждена.";
+  const error=byId("studio-error");
+  error.textContent=data.error?(studioErrors[data.error] || "Не удалось выполнить операцию."):"";
+  if(data.error && typeof data.diagnostic==="string" && /^[a-z_]+:[a-z_]+$/.test(data.diagnostic))
+    error.textContent+=" ("+data.diagnostic+")";
+  error.classList.toggle("hidden",!data.error);
+  studioBridgeControls();
+  if(["verified","degraded"].includes(data.state)&&data.checked_at){
+    const wait=Math.max(0,60000-(Date.now()-Date.parse(data.checked_at)));
+    setTimeout(()=>{
+      if(studioBridgeState===data&&!studioBridgePending)
+        renderStudioBridge({...data,state:"unverified"});
+    },Number.isFinite(wait)?wait:0);
+  }
+}
+function studioBridgeControls() {
+  const s=studioBridgeState;
+  byId("studio-toggle").disabled=studioBridgePending || !s;
+  byId("studio-check").disabled=studioBridgePending || !s?.enabled;
+  for(const id of ["studio-copy-path","studio-copy-id","studio-copy-all"])
+    byId(id).disabled=studioBridgePending || !s?.profile_path || !s?.bridge_id;
+}
+async function studioAction(action) {
+  if(studioBridgePending) return;
+  if(["enable","disable"].includes(action)){
+    const message=action==="enable"?
+      "Разрешить подключение Студии к существующему локальному Bridge? Права действующего профиля сохраняются.":
+      "Отключить Bridge? Manager и запущенные модели не будут остановлены.";
+    if(!window.confirm(message))return;
+  }
+  studioBridgePending=true;
+  studioBridgeControls();
+  byId("studio-copy-note").textContent="";
+  if(action==="check"){
+    byId("studio-state").textContent="Проверяется…";
+    byId("studio-state").dataset.state="checking";
+  }
+  try {
+    if(!csrf)csrf=(await api("/api/session")).csrf;
+    const body={action};
+    if(["enable","disable"].includes(action))body.confirmed=true;
+    renderStudioBridge(await pairingPost("/api/studio-bridge",body));
+  } catch(error) {
+    // A failed HTTP request is not evidence that the Bridge was disabled.
+    const box=byId("studio-error");
+    box.textContent=studioErrors[error.message] || "Не удалось получить состояние Client Bridge.";
+    box.classList.remove("hidden");
+    byId("studio-state").textContent="Состояние не подтверждено";
+    byId("studio-state").dataset.state="error";
+    if(studioBridgeState)studioBridgeState={...studioBridgeState,profile_path:null,bridge_id:null};
+    byId("studio-path").value="";byId("studio-id").value="";
+  } finally {
+    studioBridgePending=false;
+    studioBridgeControls();
+  }
+}
+function showStudioBridge(){
+  chatOpen=false;
+  byId("overview").classList.add("hidden");
+  byId("chat-view").classList.add("hidden");
+  byId("studio-view").classList.remove("hidden");
+  byId("nav-overview").classList.remove("selected");
+  byId("nav-chats").classList.remove("selected");
+  byId("nav-studio").classList.add("selected");
+  studioAction("status");
+}
+async function copyStudioBridge(kind) {
+  const s=studioBridgeState;
+  if(studioBridgePending || !s?.profile_path || !s?.bridge_id)return;
+  const value=kind==="path"?s.profile_path:kind==="id"?s.bridge_id:
+    "Защищённый путь профиля: "+s.profile_path+"\nBridge ID: "+s.bridge_id;
+  try{
+    await navigator.clipboard.writeText(value);
+    byId("studio-copy-note").textContent="Скопировано.";
+  }catch{
+    byId("studio-copy-note").textContent="Не удалось скопировать. Выделите нужное поле и скопируйте вручную.";
+  }
+}
+byId("nav-studio").addEventListener("click",showStudioBridge);
+byId("studio-toggle").addEventListener("click",()=>studioAction(studioBridgeState?.enabled?"disable":"enable"));
+byId("studio-check").addEventListener("click",()=>studioAction("check"));
+byId("studio-copy-path").addEventListener("click",()=>copyStudioBridge("path"));
+byId("studio-copy-id").addEventListener("click",()=>copyStudioBridge("id"));
+byId("studio-copy-all").addEventListener("click",()=>copyStudioBridge("all"));

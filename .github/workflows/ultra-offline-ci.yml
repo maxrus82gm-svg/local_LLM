@@ -98,6 +98,12 @@ jobs:
         run: |
           node Client_Ultra_LLM/test_browser_independent_chats.mjs
           exit $LASTEXITCODE
+      - name: Chrome Studio Bridge owner UI and protected profile
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        run: |
+          node Client_Ultra_LLM/test_browser_studio_bridge.mjs
+          exit $LASTEXITCODE
       - name: Document exact ZIP and hosted-runner scope
         if: always()
         shell: pwsh
@@ -116,5 +122,6 @@ jobs:
             Test/ci/results/*.json
             Test/ci/results/*.xml
             Client_Ultra_LLM/stream_slots_browser.png
+            Test/ci/results/studio-bridge.png
           if-no-files-found: error
           retention-days: 7
