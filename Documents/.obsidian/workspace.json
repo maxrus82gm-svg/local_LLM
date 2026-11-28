@@ -11,17 +11,14 @@
             "id": "b830a0ae8b2d0ac5",
             "type": "leaf",
             "state": {
-              "type": "canvas",
+              "type": "markdown",
               "state": {
-                "file": "Без названия 1.canvas",
-                "viewState": {
-                  "x": -12506.809068186898,
-                  "y": 1782.9189947969066,
-                  "zoom": -0.6666666666666665
-                }
+                "file": "07_Задачи Codex.md",
+                "mode": "source",
+                "source": false
               },
-              "icon": "lucide-layout-dashboard",
-              "title": "Без названия 1"
+              "icon": "lucide-file",
+              "title": "07_Задачи Codex"
             }
           }
         ]
@@ -190,10 +187,14 @@
   },
   "active": "b830a0ae8b2d0ac5",
   "lastOpenFiles": [
+    "Reports/CODEX-UL-STUDIO-CLIPBOARD-20261128-001/WorkEvidence/README.md",
+    "Reports/CODEX-UL-STUDIO-CLIPBOARD-20261128-001/WorkEvidence",
+    "Reports/CODEX-UL-STUDIO-CLIPBOARD-20261128-001",
+    "Без названия 1.canvas",
+    "24_Настройка и оптимизация запуска LLM.md",
     "Pasted image 20261127222749.png",
     "Pasted image 20261127222729.png",
     "2026-11-27.md",
-    "Без названия 1.canvas",
     "00_Старт.md",
     "2026-11-25.md",
     "Без названия.canvas",
@@ -210,8 +211,6 @@
     "Reports/CODEX-UL-CHAT-CONTEXT-REASONING-UX-20261119-001/WorkEvidence/manifest.json",
     "Reports/CODEX-UL-CHAT-CONTEXT-REASONING-UX-20261119-001/WorkEvidence/colibri-ab.py",
     "Reports/CODEX-UL-CHAT-CONTEXT-REASONING-UX-20261119-001/WorkEvidence/summary.json",
-    "Reports/CODEX-UL-CHAT-CONTEXT-REASONING-UX-20261119-001/WorkEvidence",
-    "Reports/CODEX-UL-CHAT-CONTEXT-REASONING-UX-20261119-001/Final",
     "Reports/CODEX-UL-R5-MULTI-LLM-CONTROL-ENTER-20261119-001/Final/coordinator-client-production-deploy-20261119.md",
     "Reports/CODEX-UL-R5-MULTI-LLM-CONTROL-ENTER-20261119-001/Final/owner-cpu-addendum.md",
     "Reports/CODEX-UL-R5-MULTI-LLM-CONTROL-ENTER-20261119-001/Final/REPRODUCE.md",
@@ -230,7 +229,6 @@
     "19.1_Qwen3.6-35B-A3B_кратко.md",
     "19_Qwen3.6-35B-A3B.md",
     "Reports/QWEN38_COLIBRI_MENU_INTEGRATION_20261102.md",
-    "Инструкция_GGUF_Ollama_Colibri_Qwen38_2026-11-01.md",
-    "Reports/KAT-Coder_MAYAK-47_R3_Старт.md"
+    "Инструкция_GGUF_Ollama_Colibri_Qwen38_2026-11-01.md"
   ]
 }
