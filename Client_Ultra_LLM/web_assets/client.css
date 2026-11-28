@@ -313,3 +313,16 @@ dialog{color:#ebf1fc;background:transparent;border:0;max-width:min(650px,calc(10
 #chat-view .gpu-mode-label select{font-size:11px;padding:3px}
 #chat-view .gpu-device-label,#chat-view .gpu-device-detail{font-size:10px}
 #cuda-prelaunch-dialog .gpu-picker .cuda-status{font-size:12px;color:#bfcbdc;margin:0}
+
+.studio-card{max-width:980px;margin:0 0 20px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px}
+.studio-card h2{margin:10px 0;font-size:21px;font-weight:680}
+.studio-state-row,.studio-field,.studio-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.studio-state-row{justify-content:space-between;margin-bottom:18px}
+.studio-state{color:var(--muted)}.studio-state[data-state=verified]{color:var(--green)}
+.studio-state[data-state=error]{color:#ff777d}.studio-state[data-state=checking],.studio-state[data-state=unverified],.studio-state[data-state=degraded]{color:#f3cc7c}
+.studio-hint{color:var(--muted);font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+.studio-data{display:grid;gap:10px;margin-top:24px;border-top:1px solid var(--line);padding-top:20px}
+.studio-data label{font-size:12px;color:var(--muted);font-weight:650}
+.studio-field input{flex:1;min-width:180px;border:1px solid var(--line);background:var(--bg);border-radius:9px;color:var(--text);padding:12px;user-select:text}
+.studio-data>.btn{justify-self:start}.studio-steps{font-size:14px;color:var(--text);line-height:1.8;padding-left:22px}
+@media(max-width:730px){.studio-card{padding:16px}.nav{flex-wrap:wrap}.studio-field input{width:100%}}

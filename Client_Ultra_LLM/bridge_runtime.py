@@ -214,12 +214,12 @@ def _error_from_manager(error, rid, *, seen_meta):
 
 class ClientBridge:
     def __init__(self, folder, *, snapshot=_manager_snapshot, stream=stream_chat, cancel=cancel_chat,
-                 profiles=None):
+                 profiles=None, initial_permissions=("read", "chat")):
         self.folder = Path(folder)
         identity_path = private_path(self.folder / IDENTITY_NAME)
         if not identity_path.exists():
             _private_create(identity_path, canonical({"bridge_id":uuid.uuid4().hex,
-                     "principal_id":uuid.uuid4().hex,"permissions":["read","chat"]}))
+                     "principal_id":uuid.uuid4().hex,"permissions":list(initial_permissions)}))
         identity = json.loads(_private_read(identity_path),object_pairs_hook=no_duplicates)
         if (type(identity) is not dict or set(identity)!={"bridge_id","principal_id","permissions"}
                 or not all(type(identity[k]) is str and RID.fullmatch(identity[k]) for k in ("bridge_id","principal_id"))
@@ -626,3 +626,279 @@ def dispatch(handler,bridge,port):
         return reject(err)
     except (sqlite3.Error,OSError,ValueError,PermissionError):
         return reject(BridgeError("internal_error",503))
+
+
+# Local owner UI lifecycle. The v1 routes, identity and journal are unchanged.
+# This is not another listener, browser bearer transport, or restart mechanism.
+OPT_IN_NAME = "studio-bridge-opt-in.json"
+
+
+def _studio_private(folder, files=()):
+    """Explicit-operation check, aligned with Studio's discovery security boundary."""
+    import ctypes
+    folder = Path(folder).absolute()
+    if folder.resolve(strict=True) != folder or not folder.is_dir():
+        raise PermissionError("unsafe_profile")
+    for part in (folder, *folder.parents):
+        st = part.lstat()
+        if part.is_symlink() or getattr(st, "st_file_attributes", 0) & 0x400:
+            raise PermissionError("unsafe_profile")
+    paths = [folder]
+    for path in files:
+        p = Path(path)
+        st = p.lstat()
+        if (p.parent != folder or p.resolve(strict=True) != p or p.is_symlink()
+                or getattr(st, "st_file_attributes", 0) & 0x400
+                or not stat.S_ISREG(st.st_mode) or st.st_nlink != 1 or st.st_size > 4096):
+            raise PermissionError("unsafe_profile")
+        paths.append(p)
+    if os.name != "nt":
+        if any(p.stat().st_uid != os.getuid() or p.stat().st_mode & 0o077 for p in paths):
+            raise PermissionError("unsafe_profile")
+        return
+    if ctypes.windll.kernel32.GetDriveTypeW(folder.anchor) != 3:
+        raise PermissionError("unsafe_profile")
+    # One bounded, hidden ACL metadata operation on explicit enable/check/restore;
+    # no polling, no repair or changes to the ACL, no secret contents.
+    from pairing_client import _run_windows_powershell
+    literals = ",".join("'" + str(p).replace("'", "''") + "'" for p in paths)
+    script = (
+        "$ErrorActionPreference='Stop';"
+        "$sid=[Security.Principal.WindowsIdentity]::GetCurrent().User.Value;"
+        "$trusted=@($sid,'S-1-5-18','S-1-5-32-544','S-1-3-4','S-1-3-0');"
+        "foreach($p in @(" + literals + ")){"
+        "$a=Get-Acl -LiteralPath $p;"
+        "$d=[Security.AccessControl.RawSecurityDescriptor]::new($a.GetSecurityDescriptorBinaryForm(),0);"
+        "if($d.Owner.Value -ne $sid -or $null -eq $d.DiscretionaryAcl -or "
+        "$d.DiscretionaryAcl.Count -gt 128){exit 7};"
+        "foreach($ace in $d.DiscretionaryAcl){"
+        "if($ace.AceType -notin @('AccessAllowed','AccessDenied')){exit 8};"
+        "if($ace.AceType -eq 'AccessAllowed' -and $ace.SecurityIdentifier.Value -notin $trusted){exit 9}"
+        "}};exit 0"
+    )
+    result = _run_windows_powershell(["-Command", script], timeout=12)
+    if result.returncode:
+        raise PermissionError("unsafe_profile")
+
+
+class StudioBridgeControl:
+    """Own the existing Bridge inside the existing Web Client process."""
+
+    def __init__(self, folder, port_getter, *, factory=None, security=_studio_private):
+        self.folder = Path(folder).absolute()
+        self.port_getter = port_getter
+        self.factory = factory or (lambda p: ClientBridge(p, initial_permissions=("read",)))
+        self.security = security
+        self.lock = threading.RLock()
+        self.bridge = None
+        self.inflight = 0
+        self.checking = False
+        self.state = "disabled"
+        self.error = None
+        self.checked_at = None
+        self.checked_monotonic = None
+        self.setting = self.folder / OPT_IN_NAME
+
+    def _existing(self, *names):
+        return [self.folder / name for name in names
+                if os.path.lexists(self.folder / name)]
+
+    def _read_setting(self):
+        if not os.path.lexists(self.setting):
+            return None
+        self.security(self.folder, [self.setting])
+        data = json.loads(_private_read(self.setting), object_pairs_hook=no_duplicates)
+        if type(data) is not dict or set(data) != {"enabled"} or type(data["enabled"]) is not bool:
+            raise ValueError("invalid_opt_in")
+        return data["enabled"]
+
+    def _persist(self, enabled):
+        self.security(self.folder, self._existing(OPT_IN_NAME))
+        _private_replace(self.setting, canonical({"enabled": enabled}))
+        self.security(self.folder, [self.setting])
+
+    def _metadata(self, b):
+        files = [self.folder / name for name in (IDENTITY_NAME, TOKEN_NAME, DISCOVERY_NAME)]
+        files += self._existing(OPT_IN_NAME)
+        self.security(self.folder, files)
+        identity = json.loads(_private_read(files[0]), object_pairs_hook=no_duplicates)
+        discovery = json.loads(_private_read(files[2]), object_pairs_hook=no_duplicates)
+        if identity != {"bridge_id": b.bridge_id, "principal_id": b.principal,
+                        "permissions": list(b.permissions)} or "read" not in b.permissions:
+            raise ValueError("identity_mismatch")
+        expected = {"bridge_id": b.bridge_id, "protocol_version": VERSION,
+                    "origin": "http://127.0.0.1:" + str(self.port_getter()),
+                    "credential_ref": TOKEN_NAME, "launch_identity": b.launch_id}
+        if discovery != expected:
+            raise ValueError("identity_mismatch")
+        credential = b._token()
+        self.security(self.folder, files)
+        return credential
+
+    def _failure(self, code):
+        self.state, self.error, self.checked_at = "error", code, None
+
+    def _activate(self, *, persist):
+        if self.bridge is not None:
+            return
+        candidate = None
+        try:
+            self.security(self.folder, self._existing(OPT_IN_NAME, IDENTITY_NAME, TOKEN_NAME))
+            # Graceful shutdown removes its own discovery. Never overwrite
+            # an unknown/stale descriptor, which could belong to another process.
+            if os.path.lexists(self.folder / DISCOVERY_NAME):
+                self._failure("discovery_conflict")
+                return
+            candidate = self.factory(self.folder)
+            candidate.publish(self.port_getter())
+            self._metadata(candidate)
+            if persist:
+                self._persist(True)
+            self.bridge = candidate
+            self.state, self.error, self.checked_at = "unverified", None, None
+        except Exception:
+            if candidate is not None:
+                candidate.unpublish()
+            self._failure("activation_failed")
+
+    def restore(self, legacy_opt_in=False):
+        with self.lock:
+            try:
+                enabled = self._read_setting()
+                if enabled is True or (enabled is None and legacy_opt_in):
+                    self._activate(persist=enabled is None)
+            except Exception:
+                self._failure("opt_in_unavailable")
+
+    def _busy(self):
+        if self.inflight or self.checking:
+            return True
+        if self.bridge is not None:
+            with self.bridge.lock:
+                return bool(self.bridge.active)
+        return False
+
+    def _disable(self):
+        if self._busy():
+            raise ChatClientError("bridge_busy", 409)
+        # Revoke this process's route even if durable preference is unavailable.
+        if self.bridge is not None:
+            old = self.bridge
+            self.bridge = None
+            old.unpublish()
+        self.state, self.error, self.checked_at = "disabled", None, None
+        try:
+            self._read_setting()
+            self._persist(False)
+        except Exception:
+            self._failure("disable_not_persisted")
+            return
+        if os.path.lexists(self.folder / DISCOVERY_NAME):
+            self._failure("discovery_conflict")
+
+    def close(self):
+        with self.lock:
+            if self.bridge is not None:
+                self.bridge.unpublish()
+                self.bridge = None
+
+    def route(self, handler):
+        with self.lock:
+            b = self.bridge
+            if b is not None:
+                self.inflight += 1
+        try:
+            return dispatch(handler, b, self.port_getter())
+        finally:
+            if b is not None:
+                with self.lock:
+                    self.inflight -= 1
+
+    def public(self):
+        with self.lock:
+            b = self.bridge
+            state = "checking" if self.checking else self.state
+            if state in ("verified", "degraded") and (self.checked_monotonic is None or
+                    time.monotonic() - self.checked_monotonic >= 60):
+                state = "unverified"
+            reveal = b is not None and state in ("unverified", "verified", "degraded")
+            return {"enabled": b is not None, "state": state, "protocol_version": VERSION,
+                    "profile_path": str(self.folder) if reveal else None,
+                    "bridge_id": b.bridge_id if reveal else None,
+                    "checked_at": self.checked_at, "error": self.error}
+
+    def _get(self, path, credential):
+        # Actual v1 HTTP GET against this exact listener, without proxies,
+        # redirects, fallback, browser credentials, or model inference.
+        import http.client
+        conn = http.client.HTTPConnection("127.0.0.1", self.port_getter(), timeout=30)
+        try:
+            conn.request("GET", path, headers={"Authorization": "Bearer " + credential})
+            response = conn.getresponse()
+            raw = response.read(4 * 1024 * 1024 + 1)
+            if response.status != 200 or len(raw) > 4 * 1024 * 1024:
+                raise ValueError("bridge_check_failed")
+            return json.loads(raw, object_pairs_hook=no_duplicates)
+        finally:
+            conn.close()
+
+    def _check(self):
+        with self.lock:
+            if self.bridge is None:
+                raise ChatClientError("bridge_disabled", 409)
+            if self.checking:
+                raise ChatClientError("bridge_busy", 409)
+            self.checking = True
+            b = self.bridge
+        try:
+            credential = self._metadata(b)
+            catalog = self._get("/bridge/v1/models", credential)
+            health = self._get("/bridge/v1/health", credential)
+            if (type(catalog) is not dict or type(health) is not dict
+                    or any(x.get("bridge_id") != b.bridge_id or x.get("protocol_version") != VERSION
+                           for x in (catalog, health))
+                    or health.get("permissions") != list(b.permissions)
+                    or health.get("status") not in ("READY", "DEGRADED")
+                    or type(catalog.get("targets")) is not list
+                    or any(type(t) is not dict or t.get("bridge_id") != b.bridge_id for t in catalog["targets"])
+                    or type(catalog.get("catalog_revision")) is not str
+                    or health.get("catalog_revision") != catalog["catalog_revision"]
+                    or self._metadata(b) != credential):
+                raise ValueError("bridge_check_failed")
+            from bridge_core import now
+            with self.lock:
+                self.state = "verified" if health["status"] == "READY" else "degraded"
+                self.checked_at, self.error = now(), None
+                self.checked_monotonic = time.monotonic()
+        except Exception:
+            with self.lock:
+                self._failure("verification_failed")
+        finally:
+            with self.lock:
+                self.checking = False
+        return self.public()
+
+    def command(self, payload):
+        action = payload.get("action") if type(payload) is dict else None
+        if action in ("enable", "disable"):
+            if set(payload) != {"action", "confirmed"} or payload["confirmed"] is not True:
+                raise ChatClientError("confirmation_required", 400)
+        elif action in ("status", "check"):
+            if set(payload) != {"action"}:
+                raise ChatClientError("invalid_bridge_action", 400)
+        else:
+            raise ChatClientError("invalid_bridge_action", 400)
+        if action == "check":
+            return self._check()
+        with self.lock:
+            if action == "enable":
+                if self._busy():
+                    raise ChatClientError("bridge_busy", 409)
+                try:
+                    self._read_setting()
+                    self._activate(persist=True)
+                except Exception:
+                    self._failure("opt_in_unavailable")
+            elif action == "disable":
+                self._disable()
+            return self.public()

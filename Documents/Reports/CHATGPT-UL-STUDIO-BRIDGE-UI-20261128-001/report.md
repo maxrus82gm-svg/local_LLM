@@ -1,0 +1,17 @@
+# CHATGPT-UL-STUDIO-BRIDGE-UI-20261128-001 — #171 / SOURCE CANDIDATE
+
+## 1. Scope / baseline
+OWNER requested WEB037 handoff task 28.11.2026. Pinned GPT_2_local parent 82295c849a9cb7f77d9ecf17b929adce34f604a9; main 16847895c956d0b63ab15b2d1d4b118b3fc28de6 has owner document/merge updates only. WUA main 69e0b2299c3b677016e4eb5e38b9af127eea5999; exact profile directory + Bridge ID confirmed in WEB_ALARM_START.md, live_preflight.md and colibri_bridge_transport.py. LOCAL-PLAN-01 fresh HOME helper read SHA256 b215ef9882542d5e38590965b8635b8c8039320eaf87f7626f9c7137c97831ee, archive 1071b531a3985ecb08d474651f73cedaf5aeb73cec1108b19daf764848fb4102; COLIBRI MVP1 SUBMITTED / WUA IN_PROGRESS / M1-10 HOLD. No plan change. No real Client/Manager/model touched.
+
+## 2. Source
+Existing v1 runtime gets StudioBridgeControl, one listener/process, protected saved boolean, explicit consent, strict same-origin CSRF UI, server-side identity/owner/ACL/discovery verification, exact authorized v1 GET models and health. No browser bearer, no second transport, no restart; block disabling while Bridge requests are active. Disable revokes current route even when saving fails, surfaces persistence warning. New identity read only; existing permissions preserved; no automatic new chat grant. Stale discovery fail closed. Status expires after 60 seconds; degraded is not green. Existing launch mutex remains. Browser path and ID read dynamically. User instructions Documents/23. M1-10 READ_ONLY; M1-11 NOT RUN.
+
+## 3. Tests / acceptance
+Added test_studio_bridge_control.py (real HTTP isolated snapshots, consent/CSRF, persistent setting restore, duplicate Bridge, secret isolation, busy rejection, stale and malformed discovery/identity/ACL, failed persistence).
+Added test_browser_studio_bridge.mjs and isolated offline_stream_host.py fixture; Windows Chrome actual source handler + fake TLS Manager, real clipboard, actual bad ACL and malformed discovery, sanitized screenshot artifact. Existing CI regression suite retained. Tests authored, not yet independently executed at submission. Actual Windows single-instance launch/physical restart/packaging and real HOME acceptance OPEN; unit controller restore is not a process-level proof. Exact Windows CI run/SHA/result read from GitHub after publication; screenshot only if actual test produced it. No fake PASS.
+
+## 4. Handoff from WEB037 (reported, not independently rechecked)
+Server77 Manager 010339e2ea5974d87aab83ae0eba19386f5a547b, 23/23 package file verification, Qwen slot2 state.json NUL corruption; identity recovered from pid.json, Watchdog resource release, no manual SQLite edit. HOME Client updated, Bridge v1.0.0 technical auth/ACL/catalog/negative checks, 3 Manager online, history/config preserved, owner started Qwen3.6-35B-A3B slot1 CUDA Server77. FOLLOWUP-UL-SERVER77-STATE-CORRUPTION-001 OPEN; primary cause unknown, no speculation as fact.
+
+## 5. Next / gates
+Exact Windows GitHub Actions SUCCESS before owner acceptance/merge, then HOME-only controlled Client rollout (idle active/queued evidence, backup/rollback, full reference release manifest, installed/running SHA, readback of config/history, actual UX). No Manager rollout. No change to WUA code. Report physical screenshot and installed version only after actual checks. Hand back to WEB037 for bounded M1-10 after separate authorization and gates; no inference. If blocker, stop and report.
