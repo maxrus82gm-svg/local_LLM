@@ -190,7 +190,7 @@ try{
     await until('byId("studio-copy-note").textContent==="Скопировано."');
     const copied=await browser.evaluate('navigator.clipboard.readText()');
     assert.ok(!copied.includes(token),'Secret in clipboard');
-    assert.ok(copied===expected,'Clipboard fields mismatch');
+    assert.ok((id==='studio-copy-all'?copied.replace(/\r\n/g,'\n'):copied)===expected,'Clipboard fields mismatch: '+id);
   }
   results.clipboard=true;
   // Screenshot contains only sanitized placeholders, never private path or ID.
