@@ -19,7 +19,13 @@ class StudioBridgeTests(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.folder = Path(self.tmp.name).resolve()
-        self.folder.chmod(0o700)
+        if os.name == "nt":
+            # Inherited TEMP ACLs are not equivalent to a private Client
+            # profile. Exercise the real first-run preparation on an empty
+            # child; never alter TEMP itself or an existing user profile.
+            self.folder = web_client.ensure_private_dir(self.folder / "private")
+        else:
+            self.folder.chmod(0o700)
         # Explicit fixture ACL injection for portable unit tests; physical ACL
         # is separately exercised by the source Chrome fixture on Windows.
         self.reject_acl = False
@@ -87,6 +93,15 @@ class StudioBridgeTests(unittest.TestCase):
         self.assertEqual(data["state"], "unverified")
         self.assertTrue(data["enabled"])
         return data
+
+    @unittest.skipUnless(os.name == "nt", "Windows native ACL")
+    def test_prepared_profile_allows_native_owner_and_atomic_replace(self):
+        from bridge_runtime import _private_replace
+        path = self.folder / "atomic-owner-fixture"
+        for value in (b"first", b"second", b"third"):
+            _private_replace(path, value, current_owner=True)
+            _studio_private(self.folder, [path])
+            self.assertEqual(path.read_bytes(), value)
 
     def test_opt_in_verification_copy_fields_and_disable(self):
         sentinel = self.folder / "managers.json"
