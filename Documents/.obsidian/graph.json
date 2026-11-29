@@ -1,6 +1,6 @@
 {
   "collapse-filter": true,
-  "search": "-file:\"REPORT-DEEPSEEK-CONNECT-001\" -file:\"REPORT-KAT-CONNECT-001\" -file:\"ULTRA-README\" -file:\"REPORT-CODEX-ULTRA-LLM-COLIBRI-START-001\" -file:\"SERVER-STATUS\" -file:\"14.12_KAT-Coder-V2.5_МАЯК-47_ответ_раунд1\" -file:\"Шаблон_карточки_теста\" -file:\"KAT-Coder_MAYAK-47_R3_Старт\" -path:\"Reports/\" -path:\"Ideas/\" -path:\"Test/\" -path:\"WorkEvidence/\" -file:\"2026-11-25\" -file:\"2026-11-27\"",
+  "search": "-file:\"REPORT-DEEPSEEK-CONNECT-001\" -file:\"REPORT-KAT-CONNECT-001\" -file:\"ULTRA-README\" -file:\"REPORT-CODEX-ULTRA-LLM-COLIBRI-START-001\" -file:\"SERVER-STATUS\" -file:\"14.12_KAT-Coder-V2.5_МАЯК-47_ответ_раунд1\" -file:\"Шаблон_карточки_теста\" -file:\"KAT-Coder_MAYAK-47_R3_Старт\" -path:\"Reports/\" -path:\"Ideas/\" -path:\"Test/\" -path:\"WorkEvidence/\" -file:\"2026-11-25\" -file:\"2026-11-27\" -path:\"_transfer/\"",
   "showTags": false,
   "showAttachments": false,
   "hideUnresolved": true,
