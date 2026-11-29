@@ -23,6 +23,7 @@ import os
 from pathlib import Path
 import re
 import secrets
+import socket
 import sqlite3
 import ssl
 import stat
@@ -1019,19 +1020,33 @@ def _open_existing_instance(folder: Path, open_browser: bool) -> bool:
     raise RuntimeError("An existing Web Client did not respond; check its process")
 
 
-def _instance_mutex(folder: Path):
-    """Keep one browser server per Windows user/session and profile."""
+def _instance_mutex(folder: Path, *, global_scope=False):
+    """Keep legacy same-session guard; add cross-session profile exclusion."""
     if os.name != "nt":
         return None, False
     kernel = ctypes.WinDLL("kernel32", use_last_error=True)
     kernel.CreateMutexW.argtypes = [ctypes.c_void_p, ctypes.c_bool, ctypes.c_wchar_p]
     kernel.CreateMutexW.restype = ctypes.c_void_p
-    name = "Local\\UltraLLM-Web-" + hashlib.sha256(
-        str(folder).casefold().encode("utf-8")).hexdigest()[:32]
+    namespace = "Global" if global_scope else "Local"
+    key = folder.resolve(strict=True) if global_scope else folder
+    name = namespace + "\\UltraLLM-Web-" + hashlib.sha256(
+        str(key).casefold().encode("utf-8")).hexdigest()[:32]
     handle = kernel.CreateMutexW(None, False, name)
     if not handle:
         raise OSError("Cannot create Web Client single-instance mutex")
     return (kernel, handle), (ctypes.get_last_error() == 183)
+
+
+class ExclusiveClientServer(ThreadingHTTPServer):
+    # Windows SO_REUSEADDR permits conflicting binds. Do not use it for
+    # the trusted current-listener proof in stale Discovery recovery.
+    allow_reuse_address = False
+    allow_reuse_port = False
+
+    def server_bind(self):
+        if os.name == "nt":
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        super().server_bind()
 
 
 def run_server(folder: Path, *, port: int = 0, open_browser: bool = True, enable_bridge: bool = False):
@@ -1048,10 +1063,18 @@ def run_server(folder: Path, *, port: int = 0, open_browser: bool = True, enable
     holder = {"port": 0}
     port_path = folder / ".web-client.port"
     server = None
-    studio_bridge = StudioBridgeControl(folder, lambda: holder["port"])
+    studio_bridge = None
+    global_handle = None
+    owns_profile = False
     try:
+        global_handle, global_duplicate = _instance_mutex(folder, global_scope=True)
+        if global_duplicate:
+            raise RuntimeError("Web Client profile is already active in another session")
+        studio_bridge = StudioBridgeControl(folder, lambda: holder["port"])
         handler = make_handler(folder, lambda: holder["port"], session_key, studio_bridge=studio_bridge)
-        server = ThreadingHTTPServer(("127.0.0.1", port), handler)
+        server = ExclusiveClientServer(("127.0.0.1", port), handler)
+        owns_profile = True
+        studio_bridge.recovery_guard = global_handle is not None
         server.daemon_threads = True
         holder["port"] = server.server_address[1]
         address = f"http://127.0.0.1:{holder['port']}/"
@@ -1065,13 +1088,18 @@ def run_server(folder: Path, *, port: int = 0, open_browser: bool = True, enable
             webbrowser.open(address)
         server.serve_forever(poll_interval=0.25)
     finally:
-        if server is not None:
-            server.server_close()
-        studio_bridge.close()
-        if port_path.is_file() and port_path.read_text(encoding="ascii").strip() == str(holder["port"]):
-            port_path.unlink()
-        if handle:
-            handle[0].CloseHandle(ctypes.c_void_p(handle[1]))
+        try:
+            if server is not None:
+                server.server_close()
+            if studio_bridge is not None:
+                studio_bridge.close()
+            if owns_profile and port_path.is_file() and port_path.read_text(encoding="ascii").strip() == str(holder["port"]):
+                port_path.unlink()
+        finally:
+            if global_handle:
+                global_handle[0].CloseHandle(ctypes.c_void_p(global_handle[1]))
+            if handle:
+                handle[0].CloseHandle(ctypes.c_void_p(handle[1]))
 
 
 def main():

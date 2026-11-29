@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import readline from 'node:readline';
-import {spawn} from 'node:child_process';
+import {spawn, execFileSync} from 'node:child_process';
+import net from 'node:net';
 import {fileURLToPath} from 'node:url';
 import {chromeSession, delay} from './browser_qa_helpers.mjs';
 
@@ -25,18 +26,22 @@ const nextLine=()=>new Promise((resolve,reject)=>{
   function done(line){clearTimeout(timer);resolve(line);}
   lines.once('line',done);
 });
-function launch(){
-  const process=spawn('py',['-3.12','-X','utf8','-B',path.join(here,'web_client.py'),'--config-dir',profile,'--no-browser'],
-    {windowsHide:true,stdio:'ignore'});
+// Direct interpreter, not py.exe: killing this PID really kills the
+// Client process, so the crash test cannot leave a child running.
+const pythonExe=execFileSync('py',['-3.12','-c','import sys; print(sys.executable)'],{encoding:'utf8',windowsHide:true}).trim();
+function launch(port){
+  const args=['-X','utf8','-B',path.join(here,'web_client.py'),'--config-dir',profile,'--no-browser'];
+  if(port!==undefined)args.push('--port',String(port));
+  const process=spawn(pythonExe,args,{windowsHide:true,stdio:'ignore'});
   return {process,exit:new Promise(resolve=>process.once('exit',resolve))};
 }
-async function start(){
-  client=launch();
+async function start(expectedPort){
+  client=launch(expectedPort);
   for(let i=0;i<600;i++){
     if(client.process.exitCode!==null)throw Error('Client source process exited');
     try{
       const port=Number(await fs.readFile(path.join(profile,'.web-client.port'),'ascii'));
-      if(port>0&&port<=65535){
+      if(port>0&&port<=65535&&(expectedPort===undefined||port===expectedPort)){
         const url='http://127.0.0.1:'+port;
         if((await fetch(url+'/api/config',{signal:AbortSignal.timeout(2000)})).ok){
           client.url=url;return url;
@@ -60,6 +65,22 @@ async function stop(){
     const timer=setTimeout(()=>current.process.kill(),5000);
     try{assert.equal(await current.exit,0,'Client did not exit normally');}finally{clearTimeout(timer);client=null;}
   }
+}
+async function crash(){
+  const current=client;
+  assert.ok(current?.url && current.process.exitCode===null,'No Client to crash');
+  assert.equal(current.process.kill(),true,'Crash signal not sent');
+  const guard=setTimeout(()=>current.process.kill(),5000);
+  try{await current.exit;}finally{clearTimeout(guard);client=null;}
+  await assert.rejects(fetch(current.url+'/api/config',{signal:AbortSignal.timeout(3000)}));
+}
+async function unusedPort(except){
+  const server=net.createServer();
+  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve);});
+  const port=server.address().port;
+  await new Promise(resolve=>server.close(resolve));
+  if(port===except)return unusedPort(except);
+  return port;
 }
 async function post(url,endpoint,data){
   const {csrf}=await(await fetch(url+'/api/session')).json();
@@ -130,7 +151,9 @@ async function seedHistory(){
 }
 try{
   await fs.mkdir(resultDir,{recursive:true});
-  await nextLine();
+  const fixtureInfo=JSON.parse(await nextLine());
+  const inferenceCount=async()=> (await(await fetch(fixtureInfo.upstream+'/__qa/metrics')).json()).requests;
+  assert.equal(await inferenceCount(),0,'Unexpected generation at fixture start');
   stage='start';
   let url=await start();
   for(const name of ['managers.json','qa-cert.pem','qa-token.txt'])
@@ -226,6 +249,48 @@ try{
   await check('verified');
   assert.deepEqual(await getHistory(url),beforeHistory);
   results.restore_enabled=true;
+  // Kill the actual source PID, leave the valid descriptor/opt-in on disk,
+  // and restart on a different port: no manual removal or re-consent.
+  stage='crash_recovery';
+  await browser.close();browser=null;
+  const beforeCrash=JSON.parse(await fs.readFile(discoveryPath,'utf8'));
+  const identityPath=path.join(profile,'bridge-identity.json');
+  const beforeIdentity=await fs.readFile(identityPath);
+  const beforeToken=await fs.readFile(tokenPath);
+  const beforeOptIn=await fs.readFile(path.join(profile,'studio-bridge-opt-in.json'));
+  const oldPort=Number(new URL(url).port);
+  await crash();
+  assert.deepEqual(JSON.parse(await fs.readFile(discoveryPath,'utf8')),beforeCrash,'Crash fixture lost stale descriptor');
+  url=await start(await unusedPort(oldPort));
+  assert.notEqual(Number(new URL(url).port),oldPort);
+  const recovered=await post(url,'/api/studio-bridge',{action:'status'});
+  const safeRecoveryCode=v=>typeof v==='string'&&/^[a-z_:]{1,100}$/.test(v)?v:'unknown';
+  results.recovery_diagnostic={error:safeRecoveryCode(recovered.error),diagnostic:safeRecoveryCode(recovered.diagnostic)};
+  assert.equal(recovered.state,'unverified','Crash recovery: '+JSON.stringify(results.recovery_diagnostic));
+  assert.equal(recovered.enabled,true);
+  const fresh=JSON.parse(await fs.readFile(discoveryPath,'utf8'));
+  assert.ok(fresh.bridge_id===beforeCrash.bridge_id,'Bridge ID changed on crash recovery');
+  assert.ok(fresh.launch_identity!==beforeCrash.launch_identity,'Launch identity unchanged after crash');
+  assert.equal(fresh.origin,url);
+  assert.ok(beforeIdentity.equals(await fs.readFile(identityPath)),'Identity changed');
+  assert.ok(beforeToken.equals(await fs.readFile(tokenPath)),'Credential changed');
+  assert.ok(beforeOptIn.equals(await fs.readFile(path.join(profile,'studio-bridge-opt-in.json'))),'Opt-in changed');
+  assert.deepEqual(await getHistory(url),beforeHistory);
+  await openPanel(url,4);
+  await expectState('unverified');
+  await check('verified');
+  results.crash_recovery=true;
+  results.port_change=true;
+  stage='permission_revocation';
+  try{
+    const reduced=JSON.parse(beforeIdentity.toString('utf8'));
+    reduced.permissions=[];
+    await fs.writeFile(identityPath,JSON.stringify(reduced));
+    assert.equal((await fetch(url+'/bridge/v1/health',{headers:{Authorization:'Bearer '+token}})).status,403);
+    await check('error');
+  }finally{await fs.writeFile(identityPath,beforeIdentity);}
+  await check('verified');
+  results.permission_revocation=true;
   stage='disable';
   await browser.evaluate('byId("nav-overview").click()');
   await until('!byId("overview").classList.contains("hidden")');
@@ -246,6 +311,8 @@ try{
   assert.deepEqual(await getHistory(url),beforeHistory);
   assert.deepEqual(browser.errors,[]);
   results.restore_disabled=true;results.history_preserved=true;
+  assert.equal(await inferenceCount(),0,'Recovery dispatched generation');
+  results.no_generation=true;
   results.status='PASS';
   console.log('Studio Bridge Chrome scenario PASS');
 }catch(error){

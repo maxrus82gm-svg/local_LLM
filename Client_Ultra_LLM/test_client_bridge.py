@@ -279,7 +279,16 @@ class BridgeTests(unittest.TestCase):
 
     def test_permission_scopes_and_token_rotation(self):
         token=self.bridge._token()
-        self.bridge.permissions=("read",)
+        # Persistent scope revocation rejects new requests on the old
+        # process until an explicit reopen reads the reduced grant.
+        identity_path = self.folder / "bridge-identity.json"
+        identity = json.loads(identity_path.read_bytes())
+        identity["permissions"] = ["read"]
+        identity_path.write_text(json.dumps(identity), encoding="utf-8")
+        self.error("forbidden",self.bridge.authorize,{"Authorization":"Bearer "+token},"chat")
+        self.error("forbidden",self.bridge.authorize,{"Authorization":"Bearer "+token},"read")
+        self.bridge = ClientBridge(self.folder, snapshot=lambda p:deepcopy(self.snapshots[p["manager_id"]]),
+                                   stream=self.fake_stream, cancel=self.fake_cancel, profiles=lambda:PROFILES)
         self.bridge.authorize({"Authorization":"Bearer "+token},"read")
         self.error("forbidden",self.bridge.authorize,{"Authorization":"Bearer "+token},"chat")
         self.assertTrue(all(not x["allowed_operations"] for x in self.bridge.refresh()["targets"]))

@@ -16,11 +16,11 @@ $sid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
 if ($LASTEXITCODE -ne 0) { throw 'Failed to remove inherited ACLs' }
 & icacls.exe $target '/grant:r' ("*" + $sid + ":(OI)(CI)F") '*S-1-5-18:(OI)(CI)F' '*S-1-5-32-544:(OI)(CI)F' | Out-Null
 if ($LASTEXITCODE -ne 0) { throw 'Failed to install private ACL' }
-$acl = Get-Acl -LiteralPath $target
-# Only a newly prepared empty profile: Windows elevated default owner may
-# be Administrators, while the Studio descriptor requires the actual user.
-$acl.SetOwner([Security.Principal.WindowsIdentity]::GetCurrent().User)
-Set-Acl -LiteralPath $target -AclObject $acl
+# Only a newly prepared empty profile: set the owner alone, without
+# rewriting the security descriptor or requesting SeSecurityPrivilege.
+# Elevated Windows tokens may default to Administrators as owner.
+& icacls.exe $target '/setowner' ("*" + $sid) | Out-Null
+if ($LASTEXITCODE -ne 0) { throw 'Failed to set private directory owner' }
 $acl = Get-Acl -LiteralPath $target
 if ($acl.GetOwner([Security.Principal.SecurityIdentifier]).Value -ne $sid) {throw 'Private directory owner mismatch'}
 if (-not $acl.AreAccessRulesProtected) { throw 'ACL inheritance still enabled' }

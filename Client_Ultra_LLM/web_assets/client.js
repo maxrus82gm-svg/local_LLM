@@ -2679,7 +2679,7 @@ let studioBridgeState = null;
 let studioBridgePending = false;
 const studioErrors = {
   activation_failed:"Не удалось активировать Bridge. Проверьте защищённый профиль и права доступа.",
-  discovery_conflict:"Обнаружена конфликтующая или устаревшая discovery. Не удаляйте её вручную; требуется диагностика.",
+  discovery_conflict:"Не удалось безопасно восстановить Discovery. Закройте другой Client, если он открыт, и повторите включение Bridge. При повреждении, несовпадении ID или ошибке прав обратитесь к администратору. Не удаляйте файлы вручную.",
   opt_in_unavailable:"Не удалось прочитать или сохранить защищённую настройку Bridge.",
   disable_not_persisted:"Bridge отключён в текущем процессе, но настройку не удалось сохранить. Не перезапускайте Client до диагностики.",
   verification_failed:"Проверка не пройдена: недоступный Bridge, discovery, identity, ACL или каталог.",

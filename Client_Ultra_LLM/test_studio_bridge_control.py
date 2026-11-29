@@ -3,6 +3,7 @@ from http.server import ThreadingHTTPServer
 import http.client
 import json
 import os
+import socket
 from pathlib import Path
 import tempfile
 import threading
@@ -18,12 +19,19 @@ class StudioBridgeTests(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.folder = Path(self.tmp.name).resolve()
-        self.folder.chmod(0o700)
+        if os.name == "nt":
+            # Inherited TEMP ACLs are not equivalent to a private Client
+            # profile. Exercise the real first-run preparation on an empty
+            # child; never alter TEMP itself or an existing user profile.
+            self.folder = web_client.ensure_private_dir(self.folder / "private")
+        else:
+            self.folder.chmod(0o700)
         # Explicit fixture ACL injection for portable unit tests; physical ACL
         # is separately exercised by the source Chrome fixture on Windows.
         self.reject_acl = False
         self.offline = False
         self.factory_calls = 0
+        self.inference_calls = []
         self.port = 0
         self.controller = self.new_controller()
         self.server = ThreadingHTTPServer(("127.0.0.1", 0), web_client.make_handler(
@@ -39,6 +47,7 @@ class StudioBridgeTests(unittest.TestCase):
         self.server.shutdown()
         self.server.server_close()
         self.thread.join(3)
+        self.assertEqual(self.inference_calls, [])
 
     def security(self, folder, files=()):
         if self.reject_acl:
@@ -53,10 +62,15 @@ class StudioBridgeTests(unittest.TestCase):
             if self.offline:
                 raise OSError("offline fixture")
             return snapshot(profile)
-        return ClientBridge(folder, profiles=lambda: PROFILES, snapshot=get, initial_permissions=("read",))
+        def forbidden_inference(*args, **kwargs):
+            self.inference_calls.append(True)
+            raise AssertionError("recovery must not dispatch inference or cancellation")
+        return ClientBridge(folder, profiles=lambda: PROFILES, snapshot=get, initial_permissions=("read",),
+                            stream=forbidden_inference, cancel=forbidden_inference)
 
-    def new_controller(self):
-        return StudioBridgeControl(self.folder, lambda: self.port, factory=self.factory, security=self.security)
+    def new_controller(self, *, recovery_guard=True):
+        return StudioBridgeControl(self.folder, lambda: self.port, factory=self.factory,
+                                   security=self.security, recovery_guard=recovery_guard)
 
     def request(self, action, *, confirmed=None, csrf="fixture-csrf", origin=True):
         data = {"action": action}
@@ -79,6 +93,15 @@ class StudioBridgeTests(unittest.TestCase):
         self.assertEqual(data["state"], "unverified")
         self.assertTrue(data["enabled"])
         return data
+
+    @unittest.skipUnless(os.name == "nt", "Windows native ACL")
+    def test_prepared_profile_allows_native_owner_and_atomic_replace(self):
+        from bridge_runtime import _private_replace
+        path = self.folder / "atomic-owner-fixture"
+        for value in (b"first", b"second", b"third"):
+            _private_replace(path, value, current_owner=True)
+            _studio_private(self.folder, [path])
+            self.assertEqual(path.read_bytes(), value)
 
     def test_opt_in_verification_copy_fields_and_disable(self):
         sentinel = self.folder / "managers.json"
@@ -186,11 +209,194 @@ class StudioBridgeTests(unittest.TestCase):
         self.assertFalse(response["enabled"])
         self.assertFalse((self.folder / DISCOVERY_NAME).exists())
 
-    def test_stale_discovery_is_not_overwritten(self):
-        (self.folder / DISCOVERY_NAME).write_bytes(b"unknown")
-        self.assertEqual(self.request("enable", confirmed=True)[1]["error"], "discovery_conflict")
-        self.assertEqual((self.folder / DISCOVERY_NAME).read_bytes(), b"unknown")
-        self.assertEqual(self.factory_calls, 0)
+    def stale_fixture(self, origin=None):
+        initial = self.enable()
+        b = self.controller.bridge
+        path = self.folder / DISCOVERY_NAME
+        descriptor = json.loads(path.read_bytes())
+        if origin is not None:
+            descriptor["origin"] = origin
+            path.write_text(json.dumps(descriptor), encoding="utf-8")
+        # Simulate an abrupt process exit: no unpublish or DB mutation. A
+        # separate fixture controller models the successor process.
+        self.controller.bridge = None
+        return initial, b, path, descriptor
+
+    def test_corrupt_discovery_is_not_overwritten(self):
+        _, _, path, _ = self.stale_fixture()
+        path.write_bytes(b"unknown")
+        before = self.factory_calls
+        reopened = self.new_controller()
+        reopened.restore()
+        self.assertEqual(reopened.public()["error"], "discovery_conflict")
+        self.assertEqual(reopened.public()["diagnostic"], "recovery:discovery_invalid")
+        self.assertEqual(path.read_bytes(), b"unknown")
+        self.assertEqual(self.factory_calls, before)
+
+    def assert_recovered_http(self, controller):
+        # The original HTTP handler captures the predecessor controller.
+        # Rebind the fixture to the successor just as a new Client process
+        # constructs its handler with its own StudioBridgeControl.
+        self.assertIs(self.controller, controller)
+        self.assertEqual(self.request("check"), (409, {"error": "bridge_disabled"}))
+        self.server.RequestHandlerClass = web_client.make_handler(
+            self.folder, lambda: self.port, "fixture-csrf", studio_bridge=controller)
+        status, data = self.request("check")
+        self.assertEqual(status, 200, data)
+        self.assertEqual(data["state"], "verified")
+
+    def test_same_port_recovery_requires_exclusive_profile_guard(self):
+        initial, old, path, descriptor = self.stale_fixture()
+        raw = path.read_bytes()
+        blocked = self.new_controller(recovery_guard=False)
+        blocked.restore()
+        self.assertEqual(blocked.public()["diagnostic"], "recovery:recovery_guard_unavailable")
+        self.assertEqual(path.read_bytes(), raw)
+        recovered = self.new_controller()
+        self.controller = recovered
+        recovered.restore()
+        self.assertTrue(recovered.public()["enabled"])
+        self.assertEqual(recovered.bridge.bridge_id, initial["bridge_id"])
+        self.assertEqual(recovered.bridge.principal, old.principal)
+        self.assertEqual(recovered.bridge.permissions, old.permissions)
+        self.assertEqual(recovered.bridge._token(), old._token())
+        self.assertNotEqual(recovered.bridge.launch_id, descriptor["launch_identity"])
+        self.assertEqual(json.loads(path.read_bytes())["origin"], descriptor["origin"])
+
+    def test_unoccupied_old_port_recovers_without_generation(self):
+        with socket.socket() as sock:
+            sock.bind(("127.0.0.1", 0))
+            old_port = sock.getsockname()[1]
+        initial, old, path, descriptor = self.stale_fixture("http://127.0.0.1:" + str(old_port))
+        config = self.folder / "managers.json"
+        config.write_bytes(b"unchanged")
+        history = self.folder / "existing-history-fixture"
+        history.write_bytes(b"saved history")
+        identity_path = self.folder / IDENTITY_NAME
+        grant = json.loads(identity_path.read_bytes())
+        grant["permissions"] = ["read", "chat"]
+        identity_path.write_text(json.dumps(grant), encoding="utf-8")
+        identity = identity_path.read_bytes()
+        token = (self.folder / TOKEN_NAME).read_bytes()
+        opt_in = (self.folder / OPT_IN_NAME).read_bytes()
+        reopened = self.new_controller()
+        self.controller = reopened
+        reopened.restore()
+        self.assertTrue(reopened.public()["enabled"], reopened.public()["diagnostic"])
+        self.assertEqual(reopened.bridge.bridge_id, initial["bridge_id"])
+        self.assertEqual(reopened.bridge.permissions, ("read", "chat"))
+        self.assertNotEqual(reopened.bridge.launch_id, old.launch_id)
+        self.assertEqual(json.loads(path.read_bytes())["origin"], "http://127.0.0.1:" + str(self.port))
+        self.assert_recovered_http(reopened)
+        self.assertEqual((self.folder / IDENTITY_NAME).read_bytes(), identity)
+        self.assertEqual((self.folder / TOKEN_NAME).read_bytes(), token)
+        self.assertEqual((self.folder / OPT_IN_NAME).read_bytes(), opt_in)
+        self.assertEqual(config.read_bytes(), b"unchanged")
+        self.assertEqual(history.read_bytes(), b"saved history")
+
+    def test_live_or_ambiguous_old_origin_is_never_replaced(self):
+        from unittest.mock import patch
+        with socket.socket() as listener:
+            listener.bind(("127.0.0.1", 0))
+            listener.listen(8)
+            _, _, path, _ = self.stale_fixture("http://127.0.0.1:" + str(listener.getsockname()[1]))
+            raw = path.read_bytes()
+            before = self.factory_calls
+            reopened = self.new_controller()
+            reopened.restore()
+            self.assertEqual(reopened.public()["diagnostic"], "recovery:discovery_live_or_unknown")
+            self.assertEqual(path.read_bytes(), raw)
+            self.assertEqual(self.factory_calls, before)
+        with patch("bridge_runtime._windows_listener_pids",
+                   side_effect=PermissionError("discovery_live_or_unknown")):
+            reopened.restore()
+            self.assertEqual(reopened.public()["diagnostic"], "recovery:discovery_live_or_unknown")
+            self.assertEqual(path.read_bytes(), raw)
+            self.assertEqual(self.factory_calls, before)
+        # A listener appearing between the two native observations must
+        # block publication even if the initial observation was empty.
+        with patch("bridge_runtime._windows_listener_pids", side_effect=[set(), {1234}]):
+            reopened.restore()
+            self.assertEqual(reopened.public()["diagnostic"], "recovery:discovery_live_or_unknown")
+            self.assertEqual(path.read_bytes(), raw)
+            self.assertEqual(self.factory_calls, before)
+
+    def test_native_empty_inventory_does_not_contact_old_port(self):
+        from unittest.mock import patch
+        with socket.socket() as sock:
+            sock.bind(("127.0.0.1", 0))
+            old_port = sock.getsockname()[1]
+        self.stale_fixture("http://127.0.0.1:" + str(old_port))
+        reopened = self.new_controller()
+        self.controller = reopened
+        with patch("bridge_runtime._windows_listener_pids", return_value=set()) as inventory:
+            with patch("bridge_runtime.socket.socket", side_effect=AssertionError("old origin contacted")):
+                reopened.restore()
+            self.assertEqual(inventory.call_count, 4)
+        self.assertTrue(reopened.public()["enabled"], reopened.public()["diagnostic"])
+        self.assert_recovered_http(reopened)
+
+    def test_foreign_descriptor_and_acl_block_recovery(self):
+        _, _, path, descriptor = self.stale_fixture()
+        changed = {**descriptor, "bridge_id": "1" * 32}
+        path.write_text(json.dumps(changed), encoding="utf-8")
+        raw = path.read_bytes()
+        reopened = self.new_controller()
+        reopened.restore()
+        self.assertEqual(reopened.public()["diagnostic"], "recovery:discovery_identity_mismatch")
+        self.assertEqual(path.read_bytes(), raw)
+        path.write_text(json.dumps(descriptor), encoding="utf-8")
+        raw = path.read_bytes()
+        self.reject_acl = True
+        reopened.restore()
+        self.assertFalse(reopened.public()["enabled"])
+        self.assertEqual(path.read_bytes(), raw)
+
+    def test_invalid_descriptor_fields_and_missing_credential_fail_closed(self):
+        _, _, path, descriptor = self.stale_fixture()
+        reopened = self.new_controller()
+        before = self.factory_calls
+        for change in ({"origin": "http://localhost:12345"}, {"origin": "http://127.0.0.1:99999"},
+                       {"origin": "http://127.0.0.1:12345/path"}, {"protocol_version": "2.0.0"},
+                       {"credential_ref": "../secret"}, {"launch_identity": "invalid"}):
+            with self.subTest(change=change):
+                raw = json.dumps({**descriptor, **change}).encode()
+                path.write_bytes(raw)
+                reopened.restore()
+                self.assertEqual(reopened.public()["diagnostic"], "recovery:discovery_invalid")
+                self.assertEqual(path.read_bytes(), raw)
+        path.write_text(json.dumps(descriptor), encoding="utf-8")
+        raw = path.read_bytes()
+        (self.folder / TOKEN_NAME).unlink()
+        reopened.restore()
+        self.assertEqual(reopened.public()["diagnostic"], "recovery:credential_unavailable")
+        self.assertEqual(path.read_bytes(), raw)
+        self.assertFalse((self.folder / TOKEN_NAME).exists())
+        self.assertEqual(self.factory_calls, before)
+
+    def test_revoked_read_never_recreated_or_recovered(self):
+        _, _, path, _ = self.stale_fixture()
+        raw = path.read_bytes()
+        identity_path = self.folder / IDENTITY_NAME
+        identity = json.loads(identity_path.read_bytes())
+        identity["permissions"] = []
+        identity_path.write_text(json.dumps(identity), encoding="utf-8")
+        before = self.factory_calls
+        reopened = self.new_controller()
+        reopened.restore()
+        self.assertEqual(reopened.public()["diagnostic"], "preflight:read_permission_revoked")
+        self.assertEqual(path.read_bytes(), raw)
+        self.assertEqual(json.loads(identity_path.read_bytes()), identity)
+        self.assertEqual(self.factory_calls, before)
+
+    def test_disabled_preference_never_recovers_stale_record(self):
+        _, _, path, _ = self.stale_fixture()
+        raw = path.read_bytes()
+        (self.folder / OPT_IN_NAME).write_text('{"enabled":false}', encoding="utf-8")
+        reopened = self.new_controller()
+        reopened.restore(legacy_opt_in=True)
+        self.assertEqual(reopened.public()["state"], "disabled")
+        self.assertEqual(path.read_bytes(), raw)
 
     def test_corrupt_opt_in_does_not_silently_activate(self):
         (self.folder / OPT_IN_NAME).write_bytes(b"invalid")
