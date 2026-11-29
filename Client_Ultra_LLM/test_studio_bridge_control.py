@@ -218,6 +218,18 @@ class StudioBridgeTests(unittest.TestCase):
         self.assertEqual(path.read_bytes(), b"unknown")
         self.assertEqual(self.factory_calls, before)
 
+    def assert_recovered_http(self, controller):
+        # The original HTTP handler captures the predecessor controller.
+        # Rebind the fixture to the successor just as a new Client process
+        # constructs its handler with its own StudioBridgeControl.
+        self.assertIs(self.controller, controller)
+        self.assertEqual(self.request("check"), (409, {"error": "bridge_disabled"}))
+        self.server.RequestHandlerClass = web_client.make_handler(
+            self.folder, lambda: self.port, "fixture-csrf", studio_bridge=controller)
+        status, data = self.request("check")
+        self.assertEqual(status, 200, data)
+        self.assertEqual(data["state"], "verified")
+
     def test_same_port_recovery_requires_exclusive_profile_guard(self):
         initial, old, path, descriptor = self.stale_fixture()
         raw = path.read_bytes()
@@ -260,7 +272,7 @@ class StudioBridgeTests(unittest.TestCase):
         self.assertEqual(reopened.bridge.permissions, ("read", "chat"))
         self.assertNotEqual(reopened.bridge.launch_id, old.launch_id)
         self.assertEqual(json.loads(path.read_bytes())["origin"], "http://127.0.0.1:" + str(self.port))
-        self.assertEqual(self.request("check")[1]["state"], "verified")
+        self.assert_recovered_http(reopened)
         self.assertEqual((self.folder / IDENTITY_NAME).read_bytes(), identity)
         self.assertEqual((self.folder / TOKEN_NAME).read_bytes(), token)
         self.assertEqual((self.folder / OPT_IN_NAME).read_bytes(), opt_in)
@@ -307,7 +319,7 @@ class StudioBridgeTests(unittest.TestCase):
                 reopened.restore()
             self.assertEqual(inventory.call_count, 4)
         self.assertTrue(reopened.public()["enabled"], reopened.public()["diagnostic"])
-        self.assertEqual(self.request("check")[1]["state"], "verified")
+        self.assert_recovered_http(reopened)
 
     def test_foreign_descriptor_and_acl_block_recovery(self):
         _, _, path, descriptor = self.stale_fixture()
