@@ -1,0 +1,17 @@
+test_lock_busy_during_preflight_and_two_clients_are_isolated (test_chat_runtime.ChatRouteTests.test_lock_busy_during_preflight_and_two_clients_are_isolated) ... FAIL
+
+======================================================================
+FAIL: test_lock_busy_during_preflight_and_two_clients_are_isolated (test_chat_runtime.ChatRouteTests.test_lock_busy_during_preflight_and_two_clients_are_isolated)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<TEST_STAGE>\negative\Manager_Ultra_LLM\test_chat_runtime.py", line 181, in test_lock_busy_during_preflight_and_two_clients_are_isolated
+    self.assertEqual(rows["slot1"]["availability"], "busy")
+AssertionError: 'ready_unreserved' != 'busy'
+- ready_unreserved
++ busy
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.586s
+
+FAILED (failures=1)

@@ -302,7 +302,7 @@ class ClientBridge:
         self.lock = threading.RLock()
         self.catalog_lock = threading.Lock()
         self.active,self.targets,self.routes,self.manager_state = {},{},{},{}
-        self.revision = self._revision()
+        self.revision = self._revision([])
         self.discovery_path = self.folder/DISCOVERY_NAME
 
     def _load_profiles(self):
@@ -351,11 +351,38 @@ class ClientBridge:
                 or permission not in self.permissions):
             raise BridgeError("forbidden",403)
 
-    def _revision(self):
-        return hashlib.sha256(canonical([self.targets[k] for k in sorted(self.targets)])).hexdigest()
+    @staticmethod
+    def _revision(targets):
+        return hashlib.sha256(canonical(targets)).hexdigest()
+
+    def _catalog_view(self):
+        """Project producer rows and local admission into one v1 catalog.
+
+        Caller holds catalog_lock; acquire the active lock only after snapshot
+        network I/O. Never persist the local overlay into producer rows.
+        """
+        with self.lock:
+            occupied = {}
+            for active in self.active.values():
+                t = active["target"]
+                occupied.setdefault((t["manager_id"], t["slot_id"]), set()).add(t["instance_id"])
+            targets = []
+            for key in sorted(self.targets):
+                t = copy.deepcopy(self.targets[key])
+                instances = occupied.get((t["manager_id"], t["slot_id"]))
+                if instances and t["status"] in ("READY", "UNKNOWN"):
+                    # Exact instance: known local claim. A different instance on
+                    # the same physical slot is uncertain until that claim ends.
+                    t["status"] = ("BUSY" if t["instance_id"] is not None and
+                                   instances == {t["instance_id"]} else "UNKNOWN")
+                    t["allowed_operations"] = []
+                targets.append(t)
+            self.revision = self._revision(targets)
+            return targets
 
     def health(self):
         with self.catalog_lock:
+            self._catalog_view()
             return {"bridge_id":self.bridge_id,"protocol_version":VERSION,
                     "status":"READY" if all(x=="online" for x in self.manager_state.values()) else "DEGRADED",
                     "catalog_revision":self.revision,"permissions":list(self.permissions),
@@ -404,9 +431,9 @@ class ClientBridge:
                     self.targets[t["target_id"]]=t
                     if state=="online":
                         self.routes[t["target_id"]]=profile
-            self.revision=self._revision()
+            targets = self._catalog_view()
             return {"bridge_id":self.bridge_id,"protocol_version":VERSION,
-                    "catalog_revision":self.revision,"targets":[copy.deepcopy(self.targets[k]) for k in sorted(self.targets)]}
+                    "catalog_revision":self.revision,"targets":targets}
 
     def _resolve(self, req):
         rid,tid=req["request_id"],req["target_id"]
@@ -415,10 +442,10 @@ class ClientBridge:
             selected=old["manager_id"] if old else None
         self.refresh(selected)
         with self.catalog_lock:
-            t=self.targets.get(tid)
+            t=next((row for row in self._catalog_view() if row["target_id"]==tid), None)
             if t is None:
                 raise BridgeError("unknown_target",404,request_id=rid)
-            t=copy.deepcopy(t);profile=self.routes.get(tid);revision=self.revision
+            profile=self.routes.get(tid);revision=self.revision
         if t["status"]=="UNAVAILABLE":
             raise BridgeError("manager_unavailable",503,request_id=rid)
         if t["instance_id"]!=req["instance_id"]:

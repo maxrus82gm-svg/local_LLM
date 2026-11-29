@@ -48,6 +48,17 @@ def _chat_listener(port):
     return identity["pid"], "legacy-" + hashlib.sha256(encoded).hexdigest()[:32]
 
 
+def _scheduler_availability(scheduler):
+    """A scheduler sample is not a lease; unknown counters never mean READY."""
+    if (not isinstance(scheduler, dict) or
+            any(type(scheduler.get(k)) is not int or scheduler[k] < 0
+                for k in ("active", "queued", "capacity")) or
+            scheduler["capacity"] == 0):
+        return "unknown"
+    return ("busy" if scheduler["active"] >= scheduler["capacity"]
+            or scheduler["queued"] > 0 else "ready_unreserved")
+
+
 def chat_snapshot(config, principal, slot_id):
     slots = [s for s in config["slots"] if s["slot_id"] == slot_id]
     if not slots:
@@ -62,9 +73,7 @@ def chat_snapshot(config, principal, slot_id):
            "engine_state": "unknown", "availability": "unknown"}
     if isinstance(health, dict) and health.get("status") == "ok":
         row["engine_state"] = "ready"
-        q = health.get("scheduler")
-        if isinstance(q, dict) and all(type(q.get(k)) is int and q[k] >= 0 for k in ("active","queued","capacity")):
-            row["availability"] = "ready_unreserved" if q["capacity"] > q["active"] and q["queued"] == 0 else "busy"
+        row["availability"] = _scheduler_availability(health.get("scheduler"))
     if isinstance(models, dict) and isinstance(models.get("data"), list):
         row["models"] = [m["id"] for m in models["data"] if isinstance(m,dict) and type(m.get("id")) is str]
     # Verify the same process still owns the port after the metadata reads.
@@ -745,7 +754,7 @@ def _snapshot_performance(health, binding, port, listener_before):
             "request_mean_tok_s": sample.get("tok_s")}
 
 
-def live_snapshot(config, client, *, performance_bindings=None):
+def live_snapshot(config, client, *, performance_bindings=None, occupancy_witnesses=None):
     slots = config["slots"]
     result = {"schema": "ultra.manager.live.v1", "source": "LIVE_HOST",
               "manager_id": config["manager_id"],
@@ -796,11 +805,15 @@ def live_snapshot(config, client, *, performance_bindings=None):
         elif port in listening:
             binding = (performance_bindings or {}).get(slot_id) if allowed else None
             listener_before = None
-            if binding is not None:
+            if binding is not None or (allowed and occupancy_witnesses is not None):
                 try:
                     listener_before = _chat_listener(port)
                 except Exception:
                     pass
+            if allowed and occupancy_witnesses is not None:
+                # Keep the internal process witness out of the public snapshot.
+                occupancy_witnesses[slot_id] = (listener_before
+                    if listener_before is not None and listener_before[0] == row["pid"] else None)
             health = _local_api_json(port, "/health")
             if binding is not None:
                 performance = _snapshot_performance(health, binding, port, listener_before)
@@ -817,13 +830,7 @@ def live_snapshot(config, client, *, performance_bindings=None):
                     if all(type(x) is int and x >= 0 for x in vals):
                         row["scheduler"] = dict(zip(("active", "queued", "capacity"), vals))
                 if allowed:
-                    if row["scheduler"] is None or row["scheduler"]["capacity"] == 0:
-                        row["availability"] = "unknown"
-                    elif (row["scheduler"]["active"] >= row["scheduler"]["capacity"]
-                          or row["scheduler"]["queued"] > 0):
-                        row["availability"] = "busy"
-                    else:
-                        row["availability"] = "ready_unreserved"
+                    row["availability"] = _scheduler_availability(row["scheduler"])
             if allowed and isinstance(models, dict) and isinstance(models.get("data"), list):
                 row["models"] = [
                     str(m["id"])[:128] for m in models["data"][:30]
@@ -844,6 +851,12 @@ def make_handler(config_file, config, inbox, *, controller=None):
     active_streams = {}
     streams_guard = threading.Lock()
     controller = controller or ModelControl(config)
+
+    def occupied_slots():
+        # Observe the existing per-slot admission lock, never acquire it for GET.
+        # Includes preflight, non-streaming, streaming, cancellation and restart.
+        with streams_guard:
+            return {sid for sid, lock in chat_locks.items() if lock.locked()}
 
     def restart_gate(slot_id, instance_id, principal):
         # Hold the same slot lock used by all Manager chat requests until READY
@@ -1024,21 +1037,33 @@ def make_handler(config_file, config, inbox, *, controller=None):
                 if not _MAX_REQUESTS.acquire(blocking=False):
                     return self._reply(503, {"error": "busy"})
                 try:
+                    occupied_before = occupied_slots()
+                    witnesses = {}
                     with streams_guard:
                         bindings = {item[0]: item for item in active_streams.values()
                                     if item[0] in client["allowed_slots"] and not item[1].is_set()}
-                    data = (live_snapshot(current, client, performance_bindings=bindings)
-                            if bindings else live_snapshot(current, client))
+                    data = live_snapshot(current, client, performance_bindings=bindings,
+                                         occupancy_witnesses=witnesses)
                     data["control"] = controller.catalog(client)
                     by_slot = {i["slot_id"]:i for i in data["control"].get("instances",[]) if not i.get("released")}
                     for row in data["slots"]:
-                        if row["slot_id"] in by_slot:
-                            row["instance_id"] = by_slot[row["slot_id"]]["instance_id"]
-                        elif row.get("engine_state") == "ready" and row["slot_id"] in client["allowed_slots"]:
+                        sid = row["slot_id"]
+                        if sid not in client["allowed_slots"]:
+                            continue
+                        if sid in by_slot:
+                            row["instance_id"] = by_slot[sid]["instance_id"]
+                        if row.get("engine_state") == "ready":
                             try:
-                                row["instance_id"] = _chat_listener(row["api_port"])[1]
+                                listener = _chat_listener(row["api_port"])
+                                # Do not attach an old engine's scheduler to a new instance.
+                                if witnesses.get(sid) != listener:
+                                    raise ValueError("snapshot_listener_changed")
+                                managed = controller.chat_binding(sid)
+                                if managed != (by_slot[sid]["instance_id"] if sid in by_slot else None):
+                                    raise ValueError("snapshot_instance_changed")
+                                row["instance_id"] = managed or listener[1]
                             except Exception:
-                                row["instance_id"] = None
+                                row.update(instance_id=None, scheduler=None, availability="unknown")
                     # A stream may finish or restart while catalog is being read.
                     with streams_guard:
                         active = {item[0]: item for item in active_streams.values()
@@ -1052,6 +1077,15 @@ def make_handler(config_file, config, inbox, *, controller=None):
                                 or row.get("engine_state") != "ready"
                             ):
                                 row.pop("live_performance", None)
+                    # A held lock is stronger evidence than an apparently idle engine.
+                    # Sample both ends of this read; a later race remains the job of
+                    # atomic POST admission. Do not disclose another slot's occupancy.
+                    occupied = occupied_before | occupied_slots()
+                    for row in data["slots"]:
+                        if (row["slot_id"] in client["allowed_slots"] and
+                                row["slot_id"] in occupied and row.get("instance_id") and
+                                row.get("engine_state") == "ready"):
+                            row["availability"] = "busy"
                     data["chat"] = {"streaming":True, "reasoning_events":True, "live_telemetry":True,
                                     "transport_policy":chat_policy(current)}
                     self._reply(200, data)

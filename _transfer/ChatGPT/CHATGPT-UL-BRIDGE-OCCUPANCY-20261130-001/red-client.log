@@ -1,0 +1,21 @@
+test_catalog_local_claim_busy_before_dispatch_and_revision_recovers (test_client_bridge.BridgeTests.test_catalog_local_claim_busy_before_dispatch_and_revision_recovers) ... FAIL
+
+======================================================================
+FAIL: test_catalog_local_claim_busy_before_dispatch_and_revision_recovers (test_client_bridge.BridgeTests.test_catalog_local_claim_busy_before_dispatch_and_revision_recovers)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<TEST_STAGE>\negative\Client_Ultra_LLM\test_client_bridge.py", line 214, in test_catalog_local_claim_busy_before_dispatch_and_revision_recovers
+    self.assertEqual((t["status"], t["allowed_operations"]), ("BUSY", []))
+AssertionError: Tuples differ: ('READY', ['chat']) != ('BUSY', [])
+
+First differing element 0:
+'READY'
+'BUSY'
+
+- ('READY', ['chat'])
++ ('BUSY', [])
+
+----------------------------------------------------------------------
+Ran 1 test in 0.363s
+
+FAILED (failures=1)

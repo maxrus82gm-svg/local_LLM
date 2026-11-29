@@ -1,0 +1,42 @@
+test_failed_optional_hardware_probe_is_not_repeated (test_live_manager.LiveSecurityTests.test_failed_optional_hardware_probe_is_not_repeated) ... ok
+test_native_gpu_aggregation_and_unknown_counters (test_live_manager.LiveSecurityTests.test_native_gpu_aggregation_and_unknown_counters) ... ok
+test_native_snapshot_performance_identity_and_cancel (test_live_manager.LiveSecurityTests.test_native_snapshot_performance_identity_and_cancel) ... ok
+test_process_inventory_timeout_save_is_independent (test_live_manager.LiveSecurityTests.test_process_inventory_timeout_save_is_independent) ... ok
+test_ready_requires_trustworthy_scheduler (test_live_manager.LiveSecurityTests.test_ready_requires_trustworthy_scheduler) ... ok
+test_ready_unreserved_is_not_a_lease (test_live_manager.LiveSecurityTests.test_ready_unreserved_is_not_a_lease) ... ok
+test_regular_telemetry_native_and_hardware_probe_cached (test_live_manager.LiveSecurityTests.test_regular_telemetry_native_and_hardware_probe_cached) ... ok
+test_scheduler_availability_preserves_capacity_and_rejects_unknown (test_live_manager.LiveSecurityTests.test_scheduler_availability_preserves_capacity_and_rejects_unknown) ... ok
+test_snapshot_performance_respects_slot_grant (test_live_manager.LiveSecurityTests.test_snapshot_performance_respects_slot_grant) ... ok
+test_snapshot_shows_verified_optional_ddr_and_installed_capacity (test_live_manager.LiveSecurityTests.test_snapshot_shows_verified_optional_ddr_and_installed_capacity) ... ok
+test_token_digest_and_missing_bearer_fail_closed (test_live_manager.LiveSecurityTests.test_token_digest_and_missing_bearer_fail_closed) ... ok
+test_unpermitted_client_cannot_read_slot_details (test_live_manager.LiveSecurityTests.test_unpermitted_client_cannot_read_slot_details) ... ok
+test_vpn_rejects_wrong_tcp_peer_before_tls (test_live_manager.LiveSecurityTests.test_vpn_rejects_wrong_tcp_peer_before_tls) ... ok
+test_vpn_save_preserves_primary_and_requires_expected_state (test_live_manager.LiveSecurityTests.test_vpn_save_preserves_primary_and_requires_expected_state) ... ok
+test_vpn_schema_exact_peer_and_separate_identity (test_live_manager.LiveSecurityTests.test_vpn_schema_exact_peer_and_separate_identity) ... ok
+test_vpn_socket_real_tls_and_certificate_verification (test_live_manager.LiveSecurityTests.test_vpn_socket_real_tls_and_certificate_verification) ... ok
+test_vpn_tls_rejects_wrong_san (test_live_manager.LiveSecurityTests.test_vpn_tls_rejects_wrong_san) ... ok
+test_auth_slot_model_and_unknown_are_denied (test_chat_runtime.ChatRouteTests.test_auth_slot_model_and_unknown_are_denied) ... ok
+test_invalid_messages_and_start_still_denied (test_chat_runtime.ChatRouteTests.test_invalid_messages_and_start_still_denied) ... ok
+test_lock_busy_during_preflight_and_two_clients_are_isolated (test_chat_runtime.ChatRouteTests.test_lock_busy_during_preflight_and_two_clients_are_isolated) ... ok
+test_ready_unknown_or_busy_fail_closed (test_chat_runtime.ChatRouteTests.test_ready_unknown_or_busy_fail_closed) ... ok
+test_real_loopback_proxy_and_response (test_chat_runtime.ChatRouteTests.test_real_loopback_proxy_and_response) ... ok
+test_selected_chat_never_builds_the_full_overview_and_checks_instance (test_chat_runtime.ChatRouteTests.test_selected_chat_never_builds_the_full_overview_and_checks_instance) ... ok
+test_snapshot_does_not_attribute_old_scheduler_to_new_listener (test_chat_runtime.ChatRouteTests.test_snapshot_does_not_attribute_old_scheduler_to_new_listener) ... ok
+test_active_stream_outlives_idle_budget (test_streaming.StreamingTests.test_active_stream_outlives_idle_budget) ... ok
+test_bounded_output (test_streaming.StreamingTests.test_bounded_output) ... ok
+test_cancel_interrupts_upstream_read_without_waiting_for_next_token (test_streaming.StreamingTests.test_cancel_interrupts_upstream_read_without_waiting_for_next_token) ... ok
+test_combined_delta_order_and_reasoning_only_completion (test_streaming.StreamingTests.test_combined_delta_order_and_reasoning_only_completion) ... ok
+test_deadline (test_streaming.StreamingTests.test_deadline) ... ok
+test_first_real_delta_before_upstream_completes (test_streaming.StreamingTests.test_first_real_delta_before_upstream_completes) ... ok
+test_generation_options_are_explicit_and_defaults_inherit_engine (test_streaming.StreamingTests.test_generation_options_are_explicit_and_defaults_inherit_engine) ... ok
+test_idle_deadline_interrupts_wait_for_next_fragment (test_streaming.StreamingTests.test_idle_deadline_interrupts_wait_for_next_fragment) ... ok
+test_live_sample_is_bounded_and_separates_prefill_from_generation (test_streaming.StreamingTests.test_live_sample_is_bounded_and_separates_prefill_from_generation) ... ok
+test_separate_reasoning_and_measured_usage_only (test_streaming.StreamingTests.test_separate_reasoning_and_measured_usage_only) ... ok
+test_sse_keepalives_do_not_extend_semantic_idle_budget (test_streaming.StreamingTests.test_sse_keepalives_do_not_extend_semantic_idle_budget) ... ok
+test_truncated_or_unsupported_or_invalid_sse_fails (test_streaming.StreamingTests.test_truncated_or_unsupported_or_invalid_sse_fails) ... ok
+test_wrong_upstream_model_rejected (test_streaming.StreamingTests.test_wrong_upstream_model_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 37 tests in 16.859s
+
+OK

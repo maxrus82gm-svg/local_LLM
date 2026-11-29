@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 import tempfile
 import threading
+from concurrent.futures import ThreadPoolExecutor
 import unittest
 from unittest.mock import patch
 from urllib.error import HTTPError
@@ -112,17 +113,100 @@ class ChatRouteTests(unittest.TestCase):
         self.opener = build_opener(ProxyHandler({}))
         self.url = f"http://127.0.0.1:{self.server.server_address[1]}"
 
-    def req(self, payload, *, token=TOKEN, path="/v1/chat"):
+    def req(self, payload, *, token=TOKEN, path="/v1/chat", timeout=8):
         headers = {"Content-Type": "application/json"}
         if token is not None:
             headers["Authorization"] = "Bearer " + token
         request = Request(self.url + path, method="POST",
                           data=json.dumps(payload).encode(), headers=headers)
         try:
-            with self.opener.open(request, timeout=8) as response:
+            with self.opener.open(request, timeout=timeout) as response:
                 return response.status, json.loads(response.read())
         except HTTPError as error:
             return error.code, json.loads(error.read())
+
+    def snapshot(self, token=TOKEN):
+        request = Request(self.url + "/v1/snapshot",
+                          headers={"Authorization": "Bearer " + token})
+        with self.opener.open(request, timeout=8) as response:
+            return json.loads(response.read())
+
+    def test_lock_busy_during_preflight_and_two_clients_are_isolated(self):
+        second_token = TOKEN + "-second"
+        second = ThreadingHTTPServer(("127.0.0.1", 0), FakeColibri)
+        second.daemon_threads = True
+        worker = threading.Thread(target=second.serve_forever, daemon=True)
+        worker.start()
+        self.addCleanup(worker.join, 3)
+        self.addCleanup(second.server_close)
+        self.addCleanup(second.shutdown)
+        port2 = second.server_address[1]
+        cfg = json.loads(self.config_file.read_text(encoding="utf-8"))
+        cfg["slots"][1]["api_port"] = port2
+        cfg["clients"].append({"client_id": "other", "sha256": hashlib.sha256(second_token.encode()).hexdigest(),
+                               "allowed_slots": ["slot1", "slot2"]})
+        self.config_file.write_text(json.dumps(cfg), encoding="utf-8")
+        # Construct the synthetic handler against the final immutable slot list.
+        self.server.RequestHandlerClass = live_manager.make_handler(
+            self.config_file, live_manager.load_config(self.config_file), PairingInbox())
+        listeners = {self.port: (1001, "legacy-" + "a"*32), port2: (1002, "legacy-" + "b"*32)}
+        telemetry = {"total_gib": 64, "free_gib": 45,
+                     "listeners": [{"port": p, "pid": v[0]} for p, v in listeners.items()]}
+        def engine_health(port, path):
+            if port not in listeners:
+                return None
+            return ({"status": "ok", "scheduler": {"active": 0, "queued": 0, "capacity": 1}}
+                    if path == "/health" else {"data": [{"id": "test-llm"}]})
+        entered, release = threading.Event(), threading.Event()
+        real_snapshot = live_manager.chat_snapshot
+        def gate(config, principal, slot):
+            if slot == "slot1" and principal["client_id"] == "viewer":
+                entered.set()
+                if not release.wait(15):
+                    raise AssertionError("preflight barrier timed out")
+            return real_snapshot(config, principal, slot)
+        body = {"slot_id": "slot1", "model_id": "test-llm",
+                "messages": [{"role": "user", "content": "first"}]}
+        with patch.object(live_manager, "_chat_listener", side_effect=lambda p:listeners[p]), \
+             patch.object(live_manager, "_os_telemetry", return_value=telemetry), \
+             patch.object(live_manager, "_local_api_json", side_effect=engine_health), \
+             patch.object(live_manager, "chat_snapshot", side_effect=gate), \
+             ThreadPoolExecutor(max_workers=1) as pool:
+            pending = pool.submit(self.req, body, timeout=20)
+            try:
+                if not entered.wait(4):
+                    self.fail(f"request never acquired slot; result={pending.result(timeout=1)!r}")
+                rows = {r["slot_id"]:r for r in self.snapshot(second_token)["slots"]}
+                self.assertEqual(rows["slot1"]["scheduler"], {"active":0,"queued":0,"capacity":1})
+                self.assertEqual(rows["slot1"]["availability"], "busy")
+                self.assertEqual(rows["slot2"]["availability"], "ready_unreserved")
+                self.assertEqual(self.req(body, token=second_token), (409, {"error":"slot_chat_in_progress"}))
+                self.assertEqual(len(FakeColibri.calls), 0)
+                self.assertEqual(self.req({**body,"slot_id":"slot2"},token=second_token)[0], 200)
+                self.assertEqual(len(FakeColibri.calls), 1)
+                denied = {r["slot_id"]:r for r in self.snapshot()["slots"]}["slot2"]
+                self.assertEqual(denied["availability"], "denied")
+                self.assertIsNone(denied["scheduler"])
+            finally:
+                release.set()
+            self.assertEqual(pending.result(timeout=8)[0], 200)
+            self.assertEqual(len(FakeColibri.calls), 2)
+            rows = {r["slot_id"]:r for r in self.snapshot(second_token)["slots"]}
+            self.assertEqual(rows["slot1"]["availability"], "ready_unreserved")
+            self.assertEqual(rows["slot2"]["availability"], "ready_unreserved")
+            with patch.object(live_manager, "proxy_chat", side_effect=chat_runtime.ChatError("synthetic_failure", 503)):
+                self.assertEqual(self.req(body, token=second_token)[0], 503)
+            self.assertEqual(self.req(body, token=second_token)[0], 200)
+            self.assertEqual(len(FakeColibri.calls), 3)
+
+    def test_snapshot_does_not_attribute_old_scheduler_to_new_listener(self):
+        with patch.object(live_manager, "_chat_listener", side_effect=[
+                (1001, "legacy-" + "a"*32), (1001, "legacy-" + "b"*32)]):
+            row = self.snapshot()["slots"][0]
+        self.assertEqual(row["availability"], "unknown")
+        self.assertIsNone(row["scheduler"])
+        self.assertIsNone(row["instance_id"])
+        self.assertEqual(len(FakeColibri.calls), 0)
 
     def test_real_loopback_proxy_and_response(self):
         body = {"slot_id": "slot1", "model_id": "test-llm",

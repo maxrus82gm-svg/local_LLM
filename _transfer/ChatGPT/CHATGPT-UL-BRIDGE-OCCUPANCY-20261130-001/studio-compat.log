@@ -1,0 +1,4 @@
+STUDIO KNOWN BUSY: 0 physical POST, 0 synthetic upstream calls
+STUDIO READY: 1 physical POST, 1 additional synthetic upstream, validated SSE
+STUDIO LATE RACE: 1 physical POST, 1 Manager rejection, slot_busy, FAILED journal, 0 retry
+COMPAT_PASS

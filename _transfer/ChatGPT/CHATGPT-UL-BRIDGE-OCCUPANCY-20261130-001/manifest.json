@@ -1,0 +1,78 @@
+{
+  "task": "CHATGPT-UL-BRIDGE-OCCUPANCY-20261130-001",
+  "base": "1e416ec2020091e29e2d06f1558be3c376e62633",
+  "source_delta": {
+    "Manager_Ultra_LLM/live_manager.py": {
+      "old_sha": "f2dad8643e4b68cda812aaee79670913a1d3146a",
+      "new_sha": "60643027a8080fb753ffe2766ed9ab31e28f4408",
+      "sha256": "70fe77e3ee1be019aef6d1a895cc0bc723e98cf1dd15a754056621f668bdb7a2"
+    },
+    "Client_Ultra_LLM/bridge_runtime.py": {
+      "old_sha": "c031e7ff28faa05c7bc7d96e5e97e922634babca",
+      "new_sha": "6e686b27adfca608fb35b4f2bd6ba49ba776d794",
+      "sha256": "bd9a20dbdfd5b3b778caa11ba21c8bcb951d69d419abe5f9fadc68f422df106a"
+    },
+    "Manager_Ultra_LLM/test_live_manager.py": {
+      "old_sha": "23f08b1d515af87bf1e22cbdd36a76e05174e8c7",
+      "new_sha": "b0e8416dd1983b41d9ab7d265c7c6e72bbecaed0",
+      "sha256": "2bea590cbcb68d72a78595ec88638356e852024cd93c663ed43229eb2110f66a"
+    },
+    "Manager_Ultra_LLM/test_chat_runtime.py": {
+      "old_sha": "a9fb3e3e4fbf71a19448bb2066231eced72da233",
+      "new_sha": "250a37137ee70c70a5a562291a9c1b2a480693e1",
+      "sha256": "1f1c4c2825baa57717bf8c49d10e4dc67b10b216d3085ea9a140daa09cb19249"
+    },
+    "Client_Ultra_LLM/test_client_bridge.py": {
+      "old_sha": "b2dfee1b31396135af159f220c7aad098e5376e8",
+      "new_sha": "8e5c8d0c6011057a07027b0bac864fdf573ab5f6",
+      "sha256": "7666066e79754845976fc1e754164ac37b5d756f762dd5d6209afd55e33fadc8"
+    }
+  },
+  "scope": "AUTHOR OFFLINE synthetic; raw logs retained locally; paths and bearer strings sanitized; no production credentials",
+  "files": {
+    "client-final.log": {
+      "sha256": "de9126dc882ccb5b2af2bc5fd796e1d5c0e395e4e6686ebcb44498ad2f75f860",
+      "bytes": 8497
+    },
+    "client-targeted.log": {
+      "sha256": "c88a91bf648521e86138c9b0a7ad9753f3d73695aab32ab55064f37cf8e03492",
+      "bytes": 6509
+    },
+    "contract.log": {
+      "sha256": "83585d6bf6625e138a193e43c836c8389b1de8fd23e53036b5a62115e907625f",
+      "bytes": 86
+    },
+    "manager-final.log": {
+      "sha256": "9494dff2ca65948e461fc91d143bdd1a2df2790d7dd5ffef9a6192219eca0803",
+      "bytes": 5330
+    },
+    "manager-fix-targeted.log": {
+      "sha256": "4f28d8daaa7eb4e8e67544a590c06f1fbaa664ac2a11e136161472afbd27d388",
+      "bytes": 261
+    },
+    "manager-targeted-first-fail.log": {
+      "sha256": "6f93a23afe2ac03e9aac8796b688a95019aa60e1d449d65d6ecb11b3b6d83b01",
+      "bytes": 5829
+    },
+    "red-client.log": {
+      "sha256": "c42c99a1e41e831295c9cf6883f597e9a0df2bf486bf4135344da7d243137c1b",
+      "bytes": 1020
+    },
+    "red-manager.log": {
+      "sha256": "585fe9b8491c91887bbdd7f97e6dd34909991c70571d8bd1b20e85aa83a68bf5",
+      "bytes": 898
+    },
+    "studio-compat.log": {
+      "sha256": "764b61ba0cfb9c837d87dbabccf85f2906fd7bee6beec08266d007b608f8974a",
+      "bytes": 244
+    },
+    "compat_probe.py": {
+      "sha256": "77900e1deab990ab0bd856a98cadcdb090e29c4f764621c1c147c16bbefb1825",
+      "bytes": 3449
+    },
+    "results.json": {
+      "sha256": "6765a1a30939ab26084eb3e5b11c1af806f7461cba42b34a8a25c54d9fb1450c",
+      "bytes": 123
+    }
+  }
+}

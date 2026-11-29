@@ -1,0 +1,6 @@
+test_lock_busy_during_preflight_and_two_clients_are_isolated (test_chat_runtime.ChatRouteTests.test_lock_busy_during_preflight_and_two_clients_are_isolated) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.685s
+
+OK

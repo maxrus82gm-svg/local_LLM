@@ -204,6 +204,75 @@ class BridgeTests(unittest.TestCase):
         self.error("slot_busy",next,self.bridge.start(r))
         self.assertEqual(self.bridge.status(r["request_id"])["state"],"FAILED")
 
+    def test_catalog_local_claim_busy_before_dispatch_and_revision_recovers(self):
+        before = self.bridge.refresh()
+        r = self.request()
+        g = self.bridge.start(r)
+        try:
+            busy = self.bridge.refresh()
+            t = next(t for t in busy["targets"] if t["target_id"] == r["target_id"])
+            self.assertEqual((t["status"], t["allowed_operations"]), ("BUSY", []))
+            self.assertNotEqual(busy["catalog_revision"], before["catalog_revision"])
+            self.assertEqual(self.bridge.health()["catalog_revision"], busy["catalog_revision"])
+            self.assertEqual(self.calls, [])
+            self.error("slot_busy", self.bridge.start, self.request())
+            self.assertEqual(self.calls, [])
+            self.assertEqual(list(g)[-1]["state"], "SUCCEEDED")
+        finally:
+            g.close()
+        self.assertEqual(len(self.calls), 1)
+        after = self.bridge.refresh()
+        self.assertEqual(after["catalog_revision"], before["catalog_revision"])
+        self.assertEqual(self.bridge.health()["catalog_revision"], after["catalog_revision"])
+        self.error("request_already_attempted", self.bridge.start, r)
+        self.assertEqual(len(self.calls), 1)
+
+    def test_local_claim_old_instance_does_not_advertise_new_instance_ready(self):
+        r = self.request()
+        g = self.bridge.start(r)
+        try:
+            next(g)
+            self.snapshots["m1"] = snapshot(PROFILES[0], identity="b"*32)
+            t = next(t for t in self.bridge.refresh()["targets"] if t["target_id"] == r["target_id"])
+            self.assertEqual((t["instance_id"],t["status"],t["allowed_operations"]), ("b"*32,"UNKNOWN",[]))
+            self.error("stale_instance", self.bridge.start, self.request())
+            self.error("target_not_ready", self.bridge.start, self.request(instance_id="b"*32))
+            self.assertEqual(len(self.calls), 1)
+            self.assertEqual(list(g)[-1]["state"], "SUCCEEDED")
+        finally:
+            g.close()
+        t = next(t for t in self.bridge.refresh()["targets"] if t["target_id"] == r["target_id"])
+        self.assertEqual((t["instance_id"],t["status"]), ("b"*32,"READY"))
+
+    def test_claim_isolation_other_slot_same_manager_and_disconnect(self):
+        data = self.snapshots["m1"]
+        for rows in (data["slots"], data["control"]["slots"], data["control"]["instances"]):
+            row = dict(rows[0], slot_id="slot2")
+            if "instance_id" in row:
+                row["instance_id"] = "c"*32
+            rows.append(row)
+        r = self.request()
+        g = self.bridge.start(r)
+        try:
+            next(g)
+            targets = {(t["manager_id"],t["slot_id"]):t for t in self.bridge.refresh()["targets"]}
+            self.assertEqual(targets["m1","slot1"]["status"], "BUSY")
+            other = targets["m1","slot2"]
+            self.assertEqual(other["status"], "READY")
+            self.assertEqual(targets["m2","slot1"]["status"], "READY")
+            es = list(self.bridge.start(self.request(target_id=other["target_id"],instance_id=other["instance_id"])))
+            self.assertEqual(es[-1]["state"], "SUCCEEDED")
+        finally:
+            g.close()
+        self.assertEqual(len(self.calls), 2)
+        self.assertEqual(self.bridge.status(r["request_id"])["state"], "UNKNOWN")
+        self.error("request_already_attempted", self.bridge.start, r)
+        self.assertEqual(len(self.calls), 2)
+        # A fresh producer sample (not the old request journal) describes
+        # availability for a future deliberate request.
+        t = next(t for t in self.bridge.refresh()["targets"] if t["target_id"] == r["target_id"])
+        self.assertEqual(t["status"], "READY")
+
     def test_same_slot_parallel_block_and_other_manager_independent(self):
         r=self.request();g=self.bridge.start(r);next(g)
         self.error("slot_busy",self.bridge.start,self.request())

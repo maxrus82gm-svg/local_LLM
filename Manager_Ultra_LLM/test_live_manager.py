@@ -13,6 +13,22 @@ MEM = {"total_gib": 48.0, "free_gib": 30.0,
 
 
 class LiveSecurityTests(unittest.TestCase):
+    def test_scheduler_availability_preserves_capacity_and_rejects_unknown(self):
+        cases = [
+            ({"active": 0, "queued": 0, "capacity": 1}, "ready_unreserved"),
+            ({"active": 1, "queued": 0, "capacity": 2}, "ready_unreserved"),
+            ({"active": 1, "queued": 0, "capacity": 1}, "busy"),
+            ({"active": 0, "queued": 1, "capacity": 2}, "busy"),
+            ({"active": 0, "queued": 0, "capacity": 0}, "unknown"),
+            ({"active": False, "queued": 0, "capacity": 1}, "unknown"),
+            ({"active": -1, "queued": 0, "capacity": 1}, "unknown"),
+            ({"active": 0, "capacity": 1}, "unknown"),
+            (None, "unknown"),
+        ]
+        for sample, expected in cases:
+            with self.subTest(sample=sample):
+                self.assertEqual(live._scheduler_availability(sample), expected)
+
     def test_native_snapshot_performance_identity_and_cancel(self):
         import threading
         cancel = threading.Event()
