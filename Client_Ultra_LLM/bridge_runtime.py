@@ -1,12 +1,14 @@
 """Colibri Client Bridge v1 runtime. Same existing Client process, opt-in only."""
 from concurrent.futures import ThreadPoolExecutor
 import copy
+import errno
 import hashlib
 import json
 import os
 from pathlib import Path
 import re
 import secrets
+import socket
 import sqlite3
 import stat
 import threading
@@ -265,6 +267,17 @@ def _error_from_manager(error, rid, *, seen_meta):
     return BridgeError(code,status,request_id=rid,upstream_code=reason), "FAILED" if definitive else "UNKNOWN"
 
 
+def _read_identity(path):
+    value = json.loads(_private_read(path), object_pairs_hook=no_duplicates)
+    if (type(value) is not dict or set(value) != {"bridge_id", "principal_id", "permissions"}
+            or not all(type(value[k]) is str and RID.fullmatch(value[k]) for k in ("bridge_id", "principal_id"))
+            or type(value["permissions"]) is not list
+            or not all(x in ("read", "chat") for x in value["permissions"])
+            or len(set(value["permissions"])) != len(value["permissions"])):
+        raise PermissionError("invalid_bridge_identity")
+    return value
+
+
 class ClientBridge:
     def __init__(self, folder, *, snapshot=_manager_snapshot, stream=stream_chat, cancel=cancel_chat,
                  profiles=None, initial_permissions=("read", "chat"), current_owner=False):
@@ -275,12 +288,7 @@ class ClientBridge:
             _private_create(identity_path, canonical({"bridge_id":uuid.uuid4().hex,
                      "principal_id":uuid.uuid4().hex,"permissions":list(initial_permissions)}),
                             current_owner=self.current_owner)
-        identity = json.loads(_private_read(identity_path),object_pairs_hook=no_duplicates)
-        if (type(identity) is not dict or set(identity)!={"bridge_id","principal_id","permissions"}
-                or not all(type(identity[k]) is str and RID.fullmatch(identity[k]) for k in ("bridge_id","principal_id"))
-                or type(identity["permissions"]) is not list or not all(x in ("read","chat") for x in identity["permissions"])
-                or len(set(identity["permissions"]))!=len(identity["permissions"])):
-            raise PermissionError("invalid bridge identity")
+        identity = _read_identity(identity_path)
         self.bridge_id,self.principal,self.permissions = identity["bridge_id"],identity["principal_id"],tuple(identity["permissions"])
         self.token_path = private_path(self.folder/TOKEN_NAME)
         if not self.token_path.exists():
@@ -332,7 +340,15 @@ class ClientBridge:
             raise BridgeError("internal_error",503) from None
         if not valid:
             raise BridgeError("unauthorized",401)
-        if permission not in self.permissions:
+        # A durable identity/grant change must not leave cached permissions
+        # usable by a new request. Re-open explicitly; never auto-elevate.
+        try:
+            identity = _read_identity(self.folder / IDENTITY_NAME)
+        except (OSError, ValueError, TypeError, KeyError):
+            raise BridgeError("forbidden",403) from None
+        if (identity != {"bridge_id":self.bridge_id, "principal_id":self.principal,
+                         "permissions":list(self.permissions)}
+                or permission not in self.permissions):
             raise BridgeError("forbidden",403)
 
     def _revision(self):
@@ -749,7 +765,10 @@ _STUDIO_PRIVATE_CODES = frozenset({
     "unsafe_profile_path", "unsafe_profile_reparse", "unsafe_private_file",
     "unsafe_profile_acl", "unsafe_profile_drive", "unsafe_profile_owner",
     "unsafe_profile_ace", "unsafe_profile_dacl", "acl_probe_failed", "new_file_owner_failed",
-    "identity_mismatch", "bridge_check_failed", "invalid_opt_in"
+    "identity_mismatch", "bridge_check_failed", "invalid_opt_in",
+    "invalid_bridge_identity", "discovery_invalid", "discovery_identity_mismatch",
+    "discovery_live_or_unknown", "discovery_changed", "recovery_guard_unavailable",
+    "read_permission_revoked", "credential_unavailable"
 })
 
 
@@ -763,14 +782,56 @@ def _studio_diagnostic(stage, exc):
     return stage + ":" + code
 
 
+def _windows_listener_pids(port):
+    """Bounded native IPv4/IPv6 listener inventory, including wildcard binds.
+
+    Unknown inventory is a conflict, not proof of staleness. No subprocess,
+    polling, process termination, network credentials, or persistent changes.
+    """
+    if os.name != "nt":
+        return None
+    import ctypes as c
+    from ctypes import wintypes as w
+    query = c.WinDLL("iphlpapi", use_last_error=True).GetExtendedTcpTable
+    query.argtypes = [c.c_void_p, c.POINTER(w.DWORD), w.BOOL, w.ULONG, c.c_int, w.ULONG]
+    query.restype = w.DWORD
+    pids = set()
+    for family, words, port_index, pid_index in ((2, 6, 2, 5), (23, 14, 5, 13)):
+        for _ in range(3):
+            size = w.DWORD()
+            if query(None, c.byref(size), False, family, 3, 0) != 122 or not 4 <= size.value <= 16 * 1024 * 1024:
+                raise PermissionError("discovery_live_or_unknown")
+            buf = c.create_string_buffer(size.value)
+            result = query(buf, c.byref(size), False, family, 3, 0)
+            if result == 122:
+                continue
+            if result:
+                raise PermissionError("discovery_live_or_unknown")
+            count = c.cast(buf, c.POINTER(w.DWORD))[0]
+            stride = words * 4
+            if 4 + count * stride > min(size.value, c.sizeof(buf)):
+                raise PermissionError("discovery_live_or_unknown")
+            for i in range(count):
+                row = (w.DWORD * words).from_buffer(buf, 4 + i * stride)
+                if socket.ntohs(row[port_index] & 0xffff) == port:
+                    pids.add(int(row[pid_index]))
+            break
+        else:
+            raise PermissionError("discovery_live_or_unknown")
+    return pids
+
+
 class StudioBridgeControl:
     """Own the existing Bridge inside the existing Web Client process."""
 
-    def __init__(self, folder, port_getter, *, factory=None, security=_studio_private):
+    def __init__(self, folder, port_getter, *, factory=None, security=_studio_private, recovery_guard=False):
         self.folder = Path(folder).absolute()
         self.port_getter = port_getter
         self.factory = factory or (lambda p: ClientBridge(p, initial_permissions=("read",), current_owner=True))
         self.security = security
+        # Production sets this only while holding the cross-session profile
+        # mutex and an exclusive loopback listener. Unit fixtures opt in explicitly.
+        self.recovery_guard = recovery_guard
         self.lock = threading.RLock()
         self.bridge = None
         self.inflight = 0
@@ -822,21 +883,89 @@ class StudioBridgeControl:
         self.state, self.error, self.checked_at = "error", code, None
         self.diagnostic = _studio_diagnostic(stage, exc) if stage is not None else None
 
+    def _stale_descriptor(self, path):
+        # Never repair malformed, foreign or untrusted descriptors. The old
+        # address is used only for a TCP liveness probe, never for credentials.
+        files = self._existing(OPT_IN_NAME, IDENTITY_NAME, TOKEN_NAME, DISCOVERY_NAME)
+        self.security(self.folder, files)
+        if not all(os.path.lexists(self.folder / name) for name in (IDENTITY_NAME, TOKEN_NAME)):
+            raise PermissionError("credential_unavailable")
+        identity = _read_identity(self.folder / IDENTITY_NAME)
+        if "read" not in identity["permissions"]:
+            raise PermissionError("read_permission_revoked")
+        raw = _private_read(path)
+        try:
+            d = json.loads(raw, object_pairs_hook=no_duplicates)
+        except (ValueError, UnicodeError):
+            raise ValueError("discovery_invalid") from None
+        if (type(d) is not dict or set(d) != {"bridge_id", "protocol_version", "origin",
+                                             "credential_ref", "launch_identity"}
+                or d["protocol_version"] != VERSION or d["credential_ref"] != TOKEN_NAME
+                or not all(type(d[k]) is str and RID.fullmatch(d[k]) for k in ("bridge_id", "launch_identity"))
+                or type(d["origin"]) is not str):
+            raise ValueError("discovery_invalid")
+        if d["bridge_id"] != identity["bridge_id"]:
+            raise ValueError("discovery_identity_mismatch")
+        match = re.fullmatch(r"http://127\.0\.0\.1:([1-9][0-9]{3,4})", d["origin"])
+        if not match or not 1024 <= int(match[1]) <= 65535:
+            raise ValueError("discovery_invalid")
+        token = _private_read(self.folder / TOKEN_NAME).decode("ascii").strip()
+        if not re.fullmatch(r"[A-Za-z0-9_-]{43,128}", token):
+            raise PermissionError("credential_unavailable")
+        if not self.recovery_guard:
+            raise PermissionError("recovery_guard_unavailable")
+        port = int(match[1])
+        listeners = _windows_listener_pids(port)
+        if port == self.port_getter():
+            # Our exclusive listener already owns the port, and the
+            # cross-session profile mutex is held. No self-probe at startup.
+            if listeners is not None and listeners != {os.getpid()}:
+                raise PermissionError("discovery_live_or_unknown")
+        else:
+            if listeners:
+                raise PermissionError("discovery_live_or_unknown")
+            # Require both native absence of a listener (Windows) and an
+            # explicit connection refusal. No HTTP or bearer sent to old port.
+            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+                probe.settimeout(1)
+                if probe.connect_ex(("127.0.0.1", port)) not in (errno.ECONNREFUSED, 10061):
+                    raise PermissionError("discovery_live_or_unknown")
+            if _windows_listener_pids(port):
+                raise PermissionError("discovery_live_or_unknown")
+        return raw, identity, token
+
     def _activate(self, *, persist):
         if self.bridge is not None:
             return
         candidate = None
         stage = "preflight"
         try:
-            self.security(self.folder, self._existing(OPT_IN_NAME, IDENTITY_NAME, TOKEN_NAME))
-            # Graceful shutdown removes its own discovery. Never overwrite
-            # an unknown/stale descriptor, which could belong to another process.
-            if os.path.lexists(self.folder / DISCOVERY_NAME):
-                self._failure("discovery_conflict")
-                return
+            self.security(self.folder, self._existing(OPT_IN_NAME, IDENTITY_NAME, TOKEN_NAME, DISCOVERY_NAME))
+            identity_path = self.folder / IDENTITY_NAME
+            if os.path.lexists(identity_path) and "read" not in _read_identity(identity_path)["permissions"]:
+                raise PermissionError("read_permission_revoked")
+            discovery = self.folder / DISCOVERY_NAME
+            stale = None
+            if os.path.lexists(discovery):
+                stage = "recovery"
+                stale = self._stale_descriptor(discovery)
             stage = "create_identity"
             candidate = self.factory(self.folder)
             stage = "publish"
+            # Revalidate immediately before atomic publication. The profile
+            # mutex serializes all supported producers, including across sessions.
+            if stale is not None:
+                stage = "recovery"
+                if self._stale_descriptor(discovery) != stale:
+                    raise PermissionError("discovery_changed")
+                if (candidate.bridge_id != stale[1]["bridge_id"]
+                        or candidate.principal != stale[1]["principal_id"]
+                        or list(candidate.permissions) != stale[1]["permissions"]
+                        or candidate._token() != stale[2]):
+                    raise PermissionError("discovery_changed")
+                stage = "publish"
+            elif os.path.lexists(discovery):
+                raise PermissionError("discovery_changed")
             candidate.publish(self.port_getter())
             stage = "validate_metadata"
             self._metadata(candidate)
@@ -848,7 +977,7 @@ class StudioBridgeControl:
         except Exception as exc:
             if candidate is not None:
                 candidate.unpublish()
-            self._failure("activation_failed", stage, exc)
+            self._failure("discovery_conflict" if stage == "recovery" else "activation_failed", stage, exc)
 
     def restore(self, legacy_opt_in=False):
         with self.lock:
