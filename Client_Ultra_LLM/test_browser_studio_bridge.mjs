@@ -264,7 +264,9 @@ try{
   url=await start(await unusedPort(oldPort));
   assert.notEqual(Number(new URL(url).port),oldPort);
   const recovered=await post(url,'/api/studio-bridge',{action:'status'});
-  assert.equal(recovered.state,'unverified');
+  const safeRecoveryCode=v=>typeof v==='string'&&/^[a-z_:]{1,100}$/.test(v)?v:'unknown';
+  results.recovery_diagnostic={error:safeRecoveryCode(recovered.error),diagnostic:safeRecoveryCode(recovered.diagnostic)};
+  assert.equal(recovered.state,'unverified','Crash recovery: '+JSON.stringify(results.recovery_diagnostic));
   assert.equal(recovered.enabled,true);
   const fresh=JSON.parse(await fs.readFile(discoveryPath,'utf8'));
   assert.ok(fresh.bridge_id===beforeCrash.bridge_id,'Bridge ID changed on crash recovery');

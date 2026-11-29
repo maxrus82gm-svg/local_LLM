@@ -236,7 +236,7 @@ class StudioBridgeTests(unittest.TestCase):
         self.assertNotEqual(recovered.bridge.launch_id, descriptor["launch_identity"])
         self.assertEqual(json.loads(path.read_bytes())["origin"], descriptor["origin"])
 
-    def test_refused_old_port_recovers_without_generation(self):
+    def test_unoccupied_old_port_recovers_without_generation(self):
         with socket.socket() as sock:
             sock.bind(("127.0.0.1", 0))
             old_port = sock.getsockname()[1]
@@ -255,7 +255,7 @@ class StudioBridgeTests(unittest.TestCase):
         reopened = self.new_controller()
         self.controller = reopened
         reopened.restore()
-        self.assertTrue(reopened.public()["enabled"])
+        self.assertTrue(reopened.public()["enabled"], reopened.public()["diagnostic"])
         self.assertEqual(reopened.bridge.bridge_id, initial["bridge_id"])
         self.assertEqual(reopened.bridge.permissions, ("read", "chat"))
         self.assertNotEqual(reopened.bridge.launch_id, old.launch_id)
@@ -280,12 +280,34 @@ class StudioBridgeTests(unittest.TestCase):
             self.assertEqual(reopened.public()["diagnostic"], "recovery:discovery_live_or_unknown")
             self.assertEqual(path.read_bytes(), raw)
             self.assertEqual(self.factory_calls, before)
-        with patch("bridge_runtime.socket.socket") as socket_factory:
-            socket_factory.return_value.__enter__.return_value.connect_ex.return_value = 10060
+        with patch("bridge_runtime._windows_listener_pids",
+                   side_effect=PermissionError("discovery_live_or_unknown")):
             reopened.restore()
             self.assertEqual(reopened.public()["diagnostic"], "recovery:discovery_live_or_unknown")
             self.assertEqual(path.read_bytes(), raw)
             self.assertEqual(self.factory_calls, before)
+        # A listener appearing between the two native observations must
+        # block publication even if the initial observation was empty.
+        with patch("bridge_runtime._windows_listener_pids", side_effect=[set(), {1234}]):
+            reopened.restore()
+            self.assertEqual(reopened.public()["diagnostic"], "recovery:discovery_live_or_unknown")
+            self.assertEqual(path.read_bytes(), raw)
+            self.assertEqual(self.factory_calls, before)
+
+    def test_native_empty_inventory_does_not_contact_old_port(self):
+        from unittest.mock import patch
+        with socket.socket() as sock:
+            sock.bind(("127.0.0.1", 0))
+            old_port = sock.getsockname()[1]
+        self.stale_fixture("http://127.0.0.1:" + str(old_port))
+        reopened = self.new_controller()
+        self.controller = reopened
+        with patch("bridge_runtime._windows_listener_pids", return_value=set()) as inventory:
+            with patch("bridge_runtime.socket.socket", side_effect=AssertionError("old origin contacted")):
+                reopened.restore()
+            self.assertEqual(inventory.call_count, 4)
+        self.assertTrue(reopened.public()["enabled"], reopened.public()["diagnostic"])
+        self.assertEqual(self.request("check")[1]["state"], "verified")
 
     def test_foreign_descriptor_and_acl_block_recovery(self):
         _, _, path, descriptor = self.stale_fixture()

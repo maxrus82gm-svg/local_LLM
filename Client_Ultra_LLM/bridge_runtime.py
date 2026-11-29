@@ -924,14 +924,23 @@ class StudioBridgeControl:
         else:
             if listeners:
                 raise PermissionError("discovery_live_or_unknown")
-            # Require both native absence of a listener (Windows) and an
-            # explicit connection refusal. No HTTP or bearer sent to old port.
-            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
-                probe.settimeout(1)
-                if probe.connect_ex(("127.0.0.1", port)) not in (errno.ECONNREFUSED, 10061):
+            if listeners is None:
+                # Portable unit fixtures only; production Windows recovery
+                # requires native inventory and the profile exclusion guard.
+                if os.name == "nt":
                     raise PermissionError("discovery_live_or_unknown")
-            if _windows_listener_pids(port):
-                raise PermissionError("discovery_live_or_unknown")
+                with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+                    probe.settimeout(1)
+                    if probe.connect_ex(("127.0.0.1", port)) != errno.ECONNREFUSED:
+                        raise PermissionError("discovery_live_or_unknown")
+            else:
+                # The OS LISTEN table is authoritative for all local IPv4/
+                # IPv6 listeners. Do not connect to an abandoned port:
+                # Winsock refusal can exceed a short application timeout.
+                # Unknown native results raise, and any new listener blocks.
+                # _activate repeats the complete check before publication.
+                if _windows_listener_pids(port) != set():
+                    raise PermissionError("discovery_live_or_unknown")
         return raw, identity, token
 
     def _activate(self, *, persist):
