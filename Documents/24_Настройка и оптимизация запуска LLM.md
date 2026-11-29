@@ -22,7 +22,7 @@ OWNER: все пользовательские параметры запуска
 | Генерация | --ngen / max_output_tokens, thinking и параметры sampling по capability | Отдельно от контекста; отсутствие искусственного потолка не отменяет лимит движка. Изменять только поддерживаемые параметры. |
 | Телеметрия | engine health/logs, RAM, VRAM, WDDM | TTFT, prefill (tokens/s), decode current/mean, reasoning/answer, общее время; не смешивать end-to-end с decode. Dedicated VRAM и shared GPU RAM не складывать как физическую VRAM. |
 
-Текущий runner: [colibri2_runner.py](../Manager_Ultra_LLM/colibri2_runner.py), [cuda_profile.py](../Manager_Ultra_LLM/cuda_profile.py). Config review launch.threads уже передаётся runner, но UI/пер-инстанс override, аппаратный максимум и effective readback требуют реализации. Не считать 26 универсальным оптимумом: для 14700KF (20C/28T) проверить 20/24/26/28 и при необходимости физические P-cores отдельно; 26 — согласованный пробный режим. OMP ограничения не гарантируют фактическое число потоков всех ядер движка.
+Текущий runner: colibri2_runner.py (`../Manager_Ultra_LLM/colibri2_runner.py`), cuda_profile.py (`../Manager_Ultra_LLM/cuda_profile.py`). Config review launch.threads уже передаётся runner, но UI/пер-инстанс override, аппаратный максимум и effective readback требуют реализации. Не считать 26 универсальным оптимумом: для 14700KF (20C/28T) проверить 20/24/26/28 и при необходимости физические P-cores отдельно; 26 — согласованный пробный режим. OMP ограничения не гарантируют фактическое число потоков всех ядер движка.
 
 ## 3. Colibri: Multi-GPU и CUDA Chain
 
@@ -43,7 +43,7 @@ OWNER: все пользовательские параметры запуска
 | WORK CPU | 14700KF 20C/28T; KAT CUDA config threads2→26 по OWNER, Manager restart подтверждён; старый KAT instance после этого ещё имел threads2; Qwen CUDA config в момент изменения остался 2 | CONFIG READBACK, effective 26 для новой модели отдельно проверять. |
 | PCIe WORK | B760 GAMING X AX; снимки nvidia-smi: 4070 x16, 3060 x1 (gen2 на снимке), max второй по драйверу x16/gen3 | OBSERVED, физическое подключение и negotiated bandwidth под контролируемой нагрузкой OPEN. |
 
-Подробное evidence: [#167](../Test/MULTI-GPU-01/p2-asymmetric-vram-analysis.md); [#168 prototype](../Test/MULTI-GPU-01/plan.py); [CI 45888483107](https://github.com/maxrus82gm-svg/local_LLM/actions/runs/45888483107) общий Windows CI PASS, отдельный прогон plan.py не доказан. Не переносить WORK значения на HOME/Server77 без измерения.
+Подробное evidence: #167 (`../Test/MULTI-GPU-01/p2-asymmetric-vram-analysis.md`); #168 prototype (`../Test/MULTI-GPU-01/plan.py`); [CI 45888483107](https://github.com/maxrus82gm-svg/local_LLM/actions/runs/45888483107) общий Windows CI PASS, отдельный прогон plan.py не доказан. Не переносить WORK значения на HOME/Server77 без измерения.
 
 ## 5. Методика подбора / будущий оптимизатор (OPEN)
 
