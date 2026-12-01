@@ -1,0 +1,23 @@
+test_partial_catalog_and_health_do_not_wait_for_slow_manager (test_client_bridge.BridgeTests.test_partial_catalog_and_health_do_not_wait_for_slow_manager) ... FAIL
+
+======================================================================
+FAIL: test_partial_catalog_and_health_do_not_wait_for_slow_manager (test_client_bridge.BridgeTests.test_partial_catalog_and_health_do_not_wait_for_slow_manager)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<TEST_STAGE>\offline\Client_Ultra_LLM\test_client_bridge.py", line 356, in test_partial_catalog_and_health_do_not_wait_for_slow_manager
+    health.result(timeout=1.5)
+  File "<USER_HOME>\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 458, in result
+    raise TimeoutError()
+TimeoutError
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<TEST_STAGE>\offline\Client_Ultra_LLM\test_client_bridge.py", line 359, in test_partial_catalog_and_health_do_not_wait_for_slow_manager
+    self.fail("health/models waited for blocked Manager")
+AssertionError: health/models waited for blocked Manager
+
+----------------------------------------------------------------------
+Ran 1 test in 1.815s
+
+FAILED (failures=1)

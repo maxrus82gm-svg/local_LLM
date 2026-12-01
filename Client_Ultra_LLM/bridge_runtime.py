@@ -18,7 +18,7 @@ import uuid
 from bridge_core import (VERSION, RID, INSTANCE, ACTIVE, TERMINAL, BridgeError,
                          Journal, canonical, no_duplicates, private_path,
                          target_id, validate_request, usage)
-from chat_client import ChatClientError, manager_open, stream_chat, cancel_chat
+from chat_client import ChatClientError, manager_open, stream_chat, cancel_chat, stream_guard
 from live_client import load_profiles
 
 MAX_BRIDGE_BODY = 9 * 1024 * 1024   # explicit HTTP safety bound, not token ceiling
@@ -159,7 +159,8 @@ def _launch():
 
 def _manager_snapshot(profile):
     # Existing credential/TLS transport; do not follow redirects or use system proxy.
-    with manager_open(profile, "/v1/snapshot", timeout=15) as response:
+    deadline = time.perf_counter() + 15
+    with manager_open(profile, "/v1/snapshot", timeout=15) as response, stream_guard(response, deadline):
         raw = response.read(256 * 1024 + 1)
     if len(raw) > 256 * 1024:
         raise ChatClientError("invalid_snapshot",502)
@@ -280,7 +281,10 @@ def _read_identity(path):
 
 class ClientBridge:
     def __init__(self, folder, *, snapshot=_manager_snapshot, stream=stream_chat, cancel=cancel_chat,
-                 profiles=None, initial_permissions=("read", "chat"), current_owner=False):
+                 profiles=None, initial_permissions=("read", "chat"), current_owner=False,
+                 clock=time.monotonic, catalog_budget=0.8, admission_budget=16.0,
+                 poll_interval=5.0, snapshot_ttl=12.0, poll_stagger=0.05,
+                 max_poll_workers=16):
         self.folder = Path(folder)
         self.current_owner = current_owner
         identity_path = private_path(self.folder / IDENTITY_NAME)
@@ -300,10 +304,34 @@ class ClientBridge:
         self._snapshot,self._stream,self._cancel = snapshot,stream,cancel
         self._profiles = profiles if profiles is not None else self._load_profiles
         self.lock = threading.RLock()
-        self.catalog_lock = threading.Lock()
+        self.catalog_lock = threading.RLock()
+        self._changed = threading.Condition(self.catalog_lock)
+        self._profile_lock = threading.Lock()
         self.active,self.targets,self.routes,self.manager_state = {},{},{},{}
         self.revision = self._revision([])
         self.discovery_path = self.folder/DISCOVERY_NAME
+        self._clock = clock
+        self._catalog_budget = catalog_budget
+        self._admission_budget = admission_budget
+        self._poll_interval = poll_interval
+        self._snapshot_ttl = snapshot_ttl
+        self._poll_stagger = poll_stagger
+        self._max_workers = max_poll_workers
+        self._pool = None
+        self._poll_thread = None
+        self._stop = threading.Event()
+        self._closed = False
+        self._config_ok = False
+        self._configured = {}       # mid -> (immutable profile, signature, generation)
+        self._generation = 0
+        self._sequence = 0
+        self._inflight = {}         # mid -> (generation, sequence); retained until worker exits
+        self._completed = {}        # mid -> last successfully committed ticket (incl. failure)
+        self._observed = {}         # conservative sample start, monotonic
+        self._due = {}
+        self._failures = {}
+        self._known_targets = {}    # last confirmed IDs, internal only, for offline error mapping
+
 
     def _load_profiles(self):
         path = self.folder/"managers.json"
@@ -356,11 +384,11 @@ class ClientBridge:
         return hashlib.sha256(canonical(targets)).hexdigest()
 
     def _catalog_view(self):
-        """Project producer rows and local admission into one v1 catalog.
+        """One v1 projection, including freshness and existing local claims.
 
-        Caller holds catalog_lock; acquire the active lock only after snapshot
-        network I/O. Never persist the local overlay into producer rows.
+        Caller holds catalog_lock; no network I/O while either lock is held.
         """
+        now = self._clock()
         with self.lock:
             occupied = {}
             for active in self.active.values():
@@ -369,8 +397,13 @@ class ClientBridge:
             targets = []
             for key in sorted(self.targets):
                 t = copy.deepcopy(self.targets[key])
-                instances = occupied.get((t["manager_id"], t["slot_id"]))
-                if instances and t["status"] in ("READY", "UNKNOWN"):
+                mid = t["manager_id"]
+                fresh = self._fresh_locked(mid, now)
+                if not fresh:
+                    # An expired observation cannot authorize a dispatch.
+                    t["status"], t["allowed_operations"] = "UNKNOWN", []
+                instances = occupied.get((mid, t["slot_id"]))
+                if fresh and instances and t["status"] in ("READY", "UNKNOWN"):
                     # Exact instance: known local claim. A different instance on
                     # the same physical slot is uncertain until that claim ends.
                     t["status"] = ("BUSY" if t["instance_id"] is not None and
@@ -380,74 +413,274 @@ class ClientBridge:
             self.revision = self._revision(targets)
             return targets
 
+    def _fresh_locked(self, mid, now=None):
+        now = self._clock() if now is None else now
+        stamp = self._observed.get(mid)
+        return (self.manager_state.get(mid) == "online" and stamp is not None
+                and 0 <= now-stamp < self._snapshot_ttl)
+
+    def _drop_rows_locked(self, mid):
+        for tid,t in list(self.targets.items()):
+            if t["manager_id"] == mid:
+                self.targets.pop(tid)
+                self.routes.pop(tid, None)
+
+    @staticmethod
+    def _profile_signature(profile):
+        # Private credential/CA bytes are never logged or published. Their
+        # fingerprints detect same-path replacement as a new generation.
+        parts = []
+        for field in ("token_file", "ca_cert"):
+            if field in profile:
+                try:
+                    with Path(profile[field]).open("rb") as stream:
+                        raw = stream.read(256*1024+1)
+                    if len(raw) > 256*1024:
+                        raise ValueError("profile material too large")
+                    parts.append((field, hashlib.sha256(raw).digest()))
+                except (OSError,ValueError,TypeError):
+                    parts.append((field,None))
+        return tuple(parts)
+
+    def _current_read_grant(self):
+        try:
+            identity = _read_identity(self.folder / IDENTITY_NAME)
+            return identity == {"bridge_id":self.bridge_id,
+                "principal_id":self.principal,"permissions":list(self.permissions)} and "read" in self.permissions
+        except (OSError,ValueError,KeyError,TypeError,AttributeError):
+            return False
+
+    def _sync_profiles(self):
+        # Serialize local config reads, not network work. Health never waits
+        # for this lock; workers re-read config before publishing.
+        if self._closed:
+            return
+        with self._profile_lock:
+            if self._closed:
+                return
+            try:
+                ok = self._current_read_grant()
+                profiles = ({p["manager_id"]: (copy.deepcopy(p), self._profile_signature(p))
+                             for p in self._profiles()} if ok else {})
+            except (OSError,ValueError,KeyError,TypeError,AttributeError):
+                profiles,ok = {},False
+            with self._changed:
+                if self._closed:
+                    return
+                self._config_ok = ok
+                for mid,old in list(self._configured.items()):
+                    if mid not in profiles or profiles[mid] != old[:2]:
+                        self._drop_rows_locked(mid)
+                        self._configured.pop(mid)
+                        for mapping in (self.manager_state,self._observed,self._due,
+                                        self._failures,self._completed,self._known_targets):
+                            mapping.pop(mid,None)
+                for index,(mid,(profile,signature)) in enumerate(profiles.items()):
+                    if mid not in self._configured:
+                        self._generation += 1
+                        self._configured[mid] = (profile,signature,self._generation)
+                        self.manager_state[mid] = "pending"
+                        self._due[mid] = self._clock() + (index % self._max_workers)*self._poll_stagger
+                self._changed.notify_all()
+
+    def _query(self, mid, profile, ticket):
+        with self._changed:
+            if self._closed:
+                if self._inflight.get(mid)==ticket:
+                    self._inflight.pop(mid)
+                self._changed.notify_all()
+                return
+        began = self._clock()
+        try:
+            if not self._current_read_grant():
+                raise ChatClientError("forbidden",403)
+            data = self._snapshot(profile)
+            state,rows = "online",targets_from_snapshot(self.bridge_id,profile,data)
+        except ChatClientError as exc:
+            state,rows = ("denied" if exc.status in (401,403) else "offline"),[]
+        except Exception:
+            # One malformed/unreachable producer must not poison its peers.
+            state,rows = "offline",[]
+        try:
+            self._sync_profiles()
+            # Protect against the durable Bridge grant being changed while a
+            # snapshot was in flight. All HTTP routes also authorize afresh.
+            permitted = self._current_read_grant()
+        except Exception:
+            permitted = False
+        with self._changed:
+            try:
+                current = self._configured.get(mid)
+                if self._closed or current is None or current[2] != ticket[0]:
+                    return
+                self._drop_rows_locked(mid)
+                if not permitted:
+                    state,rows = "denied",[]
+                self.manager_state[mid] = state
+                self._completed[mid] = ticket
+                if state == "online":
+                    self._observed[mid] = began
+                    self._failures[mid] = 0
+                    self._known_targets[mid] = {t["target_id"] for t in rows}
+                    for t in rows:
+                        if "chat" not in self.permissions:
+                            t = {**t,"allowed_operations":[]}
+                        self.targets[t["target_id"]] = t
+                        self.routes[t["target_id"]] = current[0]
+                    delay = self._poll_interval
+                else:
+                    self._observed.pop(mid,None)
+                    if state == "denied":
+                        self._known_targets.pop(mid,None)
+                    n = min(4,self._failures.get(mid,0)+1)
+                    self._failures[mid] = n
+                    delay = min(60.0,self._poll_interval*2**n)
+                # Independent due times; no all-Manager refresh barrier.
+                skew = int(hashlib.sha256(mid.encode()).hexdigest()[:4],16)/65535
+                self._due[mid] = self._clock() + delay + skew*self._poll_interval*0.2
+            finally:
+                if self._inflight.get(mid) == ticket:
+                    self._inflight.pop(mid)
+                self._changed.notify_all()
+
+    def _schedule_locked(self, selected=None, *, force=False):
+        if self._closed:
+            return {}
+        now = self._clock()
+        ids = ([selected] if selected in self._configured else []) if selected is not None else sorted(
+            self._configured, key=lambda mid:self._due.get(mid,now))
+        tickets = {}
+        for mid in ids:
+            if mid in self._inflight:
+                tickets[mid] = self._inflight[mid]
+                continue
+            if not force and self._due.get(mid,now)>now:
+                continue
+            if len(self._inflight)>=self._max_workers:
+                continue  # no unbounded executor queue; next scheduler tick retries due nodes
+            profile,_,generation = self._configured[mid]
+            self._sequence += 1
+            ticket = (generation,self._sequence)
+            self._inflight[mid] = ticket
+            if self._pool is None:
+                self._pool = ThreadPoolExecutor(max_workers=self._max_workers,thread_name_prefix="bridge-snapshot")
+            try:
+                self._pool.submit(self._query,mid,profile,ticket)
+            except RuntimeError:
+                self._inflight.pop(mid,None)
+                self.manager_state[mid] = "offline"
+                self._drop_rows_locked(mid)
+                self._observed.pop(mid,None)
+                continue
+            tickets[mid] = ticket
+        return tickets
+
+    def _wait_locked(self, tickets, budget):
+        # HTTP waiter deadline uses real monotonic time even with an injected
+        # sample clock in deterministic tests.
+        deadline = time.monotonic()+budget
+        while any(self._inflight.get(mid)==ticket for mid,ticket in tickets.items()):
+            remaining = deadline-time.monotonic()
+            if remaining<=0 or self._closed:
+                break
+            self._changed.wait(remaining)
+
+    def _poll_loop(self):
+        next_scan = 0.0
+        while not self._stop.is_set():
+            now = time.monotonic()
+            if now >= next_scan:
+                self._sync_profiles()
+                next_scan = now + 1.0
+            with self._changed:
+                self._schedule_locked()
+            self._stop.wait(0.1)
+
+    def start_polling(self):
+        with self._changed:
+            if self._closed or self._poll_thread is not None:
+                return
+            self._poll_thread = threading.Thread(target=self._poll_loop,
+                name="bridge-poll",daemon=True)
+            self._poll_thread.start()
+
+    def close(self):
+        # Retire this launch; already-running read-only workers may finish,
+        # but cannot publish. Do not block listener shutdown on network I/O.
+        with self._changed:
+            self._closed = True
+            self._stop.set()
+            pool = self._pool
+            self.targets.clear()
+            self.routes.clear()
+            self._changed.notify_all()
+        if pool is not None:
+            # Let any not-yet-started bounded worker run its closed check
+            # and remove its ticket; cancelling a queued future would leak
+            # that ticket and prevent a later explicit enable.
+            pool.shutdown(wait=False,cancel_futures=False)
+
     def health(self):
         with self.catalog_lock:
             self._catalog_view()
+            ready = (not self._closed and self._config_ok and bool(self._configured)
+                     and all(self._fresh_locked(mid) for mid in self._configured))
             return {"bridge_id":self.bridge_id,"protocol_version":VERSION,
-                    "status":"READY" if all(x=="online" for x in self.manager_state.values()) else "DEGRADED",
+                    "status":"READY" if ready else "DEGRADED",
                     "catalog_revision":self.revision,"permissions":list(self.permissions),
                     "capabilities":dict(UNSUPPORTED)}
 
     def refresh(self, selected=None):
-        # Snapshot network I/O outside journal/cancel lock.
-        with self.catalog_lock:
-            try:
-                profiles = self._profiles()
-            except (OSError,ValueError,KeyError):
-                raise BridgeError("manager_unavailable",503) from None
-            valid = {p["manager_id"]:p for p in profiles}
-            def query(profile):
-                try:
-                    data = self._snapshot(profile)
-                    return profile,"online",targets_from_snapshot(self.bridge_id,profile,data)
-                except ChatClientError as e:
-                    return profile,"denied" if e.status in (401,403) else "offline",[]
-                except (OSError,ValueError,KeyError,TypeError,AttributeError):
-                    return profile,"offline",[]
-            todo = list(valid.values()) if selected is None else [valid[selected]] if selected in valid else []
-            if todo:
-                with ThreadPoolExecutor(max_workers=min(8,len(todo))) as pool:
-                    results = list(pool.map(query,todo))
+        self._sync_profiles()
+        with self._changed:
+            # Direct/manual instances support an explicit refresh. The
+            # production polling lifecycle shares due work and its backoff;
+            # repeated GETs do not override the schedule.
+            manual = self._poll_thread is None
+            tickets = self._schedule_locked(selected,force=manual)
+            if manual:
+                self._wait_locked(tickets,self._catalog_budget)
             else:
-                results=[]
-            for mid in list(self.manager_state):
-                if mid not in valid:
-                    del self.manager_state[mid]
-            for tid,t in list(self.targets.items()):
-                if t["manager_id"] not in valid:
-                    self.targets.pop(tid);self.routes.pop(tid,None)
-            for profile,state,rows in results:
-                mid=profile["manager_id"]
-                previous=[t for t in self.targets.values() if t["manager_id"]==mid]
-                for t in previous:
-                    self.targets.pop(t["target_id"],None);self.routes.pop(t["target_id"],None)
-                self.manager_state[mid]=state
-                if state=="offline":
-                    # Keep previously visible stable targets, but not stale readiness or credentials.
-                    rows=[{**t,"status":"UNAVAILABLE","instance_id":None,"allowed_operations":[]} for t in previous]
-                for t in rows:
-                    if "chat" not in self.permissions:
-                        t={**t,"allowed_operations":[]}
-                    self.targets[t["target_id"]]=t
-                    if state=="online":
-                        self.routes[t["target_id"]]=profile
+                # A cold start may have staggered not-yet-due nodes. Give
+                # fast nodes a chance to publish within ONE reader budget.
+                # Never wait past the budget or force offline/backoff polls.
+                deadline = time.monotonic()+self._catalog_budget
+                while not self._closed:
+                    pending = any(self.manager_state.get(mid)=="pending"
+                                  for mid in self._configured
+                                  if selected is None or mid==selected)
+                    working = any(self._inflight.get(mid)==ticket
+                                  for mid,ticket in tickets.items())
+                    remaining = deadline-time.monotonic()
+                    if remaining<=0 or not (pending or working):
+                        break
+                    self._changed.wait(min(remaining,0.05))
+                    tickets.update(self._schedule_locked(selected))
             targets = self._catalog_view()
             return {"bridge_id":self.bridge_id,"protocol_version":VERSION,
                     "catalog_revision":self.revision,"targets":targets}
 
     def _resolve(self, req):
         rid,tid=req["request_id"],req["target_id"]
-        with self.catalog_lock:
-            old=self.targets.get(tid)
-            selected=old["manager_id"] if old else None
-        self.refresh(selected)
-        with self.catalog_lock:
+        self._sync_profiles()
+        with self._changed:
+            old = self.targets.get(tid)
+            if old is None:
+                code,status = ("manager_unavailable",503) if any(
+                    tid in ids for ids in self._known_targets.values()) else ("unknown_target",404)
+                raise BridgeError(code,status,request_id=rid)
+            mid = old["manager_id"]
+            # Exact selected Manager only; never wait for the full catalog.
+            tickets = self._schedule_locked(mid,force=True)
+            self._wait_locked(tickets,self._admission_budget)
+            ticket = tickets.get(mid)
+            if (self._closed or ticket is None or self._completed.get(mid)!=ticket
+                    or self.manager_state.get(mid)!="online" or not self._fresh_locked(mid)):
+                raise BridgeError("manager_unavailable",503,request_id=rid)
             t=next((row for row in self._catalog_view() if row["target_id"]==tid), None)
             if t is None:
                 raise BridgeError("unknown_target",404,request_id=rid)
             profile=self.routes.get(tid);revision=self.revision
-        if t["status"]=="UNAVAILABLE":
-            raise BridgeError("manager_unavailable",503,request_id=rid)
         if t["instance_id"]!=req["instance_id"]:
             raise BridgeError("stale_instance",409,request_id=rid)
         if t["status"]=="BUSY":
@@ -482,6 +715,8 @@ class ClientBridge:
         self.journal.check_duplicate(self.principal,req)
         t,profile,rev=self._resolve(req)
         self._admit(req,t)
+        if not self._current_read_grant() or "chat" not in self.permissions:
+            raise BridgeError("forbidden",403,request_id=rid)
         with self.lock:
             self.journal.check_duplicate(self.principal,req)
             if any((a["target"]["manager_id"],a["target"]["slot_id"])==(t["manager_id"],t["slot_id"]) for a in self.active.values()):
@@ -861,6 +1096,7 @@ class StudioBridgeControl:
         self.recovery_guard = recovery_guard
         self.lock = threading.RLock()
         self.bridge = None
+        self.retired = None
         self.inflight = 0
         self.checking = False
         self.state = "disabled"
@@ -973,6 +1209,11 @@ class StudioBridgeControl:
     def _activate(self, *, persist):
         if self.bridge is not None:
             return
+        if self.retired is not None:
+            with self.retired.catalog_lock:
+                if self.retired._inflight:
+                    raise ChatClientError("bridge_busy",409)
+            self.retired = None
         candidate = None
         stage = "preflight"
         try:
@@ -1009,10 +1250,14 @@ class StudioBridgeControl:
                 stage = "persist"
                 self._persist(True)
             self.bridge = candidate
+            candidate.start_polling()
             self.state, self.error, self.checked_at, self.diagnostic = "unverified", None, None, None
         except Exception as exc:
             if candidate is not None:
+                candidate.close()
                 candidate.unpublish()
+                if self.bridge is candidate:
+                    self.bridge = None
             self._failure("discovery_conflict" if stage == "recovery" else "activation_failed", stage, exc)
 
     def restore(self, legacy_opt_in=False):
@@ -1039,6 +1284,8 @@ class StudioBridgeControl:
         if self.bridge is not None:
             old = self.bridge
             self.bridge = None
+            old.close()
+            self.retired = old
             old.unpublish()
         self.state, self.error, self.checked_at, self.diagnostic = "disabled", None, None, None
         try:
@@ -1053,6 +1300,7 @@ class StudioBridgeControl:
     def close(self):
         with self.lock:
             if self.bridge is not None:
+                self.bridge.close()
                 self.bridge.unpublish()
                 self.bridge = None
 
@@ -1082,11 +1330,11 @@ class StudioBridgeControl:
                     "checked_at": self.checked_at, "error": self.error,
                     "diagnostic": self.diagnostic}
 
-    def _get(self, path, credential):
+    def _get(self, path, credential, *, timeout=3.0):
         # Actual v1 HTTP GET against this exact listener, without proxies,
         # redirects, fallback, browser credentials, or model inference.
         import http.client
-        conn = http.client.HTTPConnection("127.0.0.1", self.port_getter(), timeout=30)
+        conn = http.client.HTTPConnection("127.0.0.1", self.port_getter(), timeout=timeout)
         try:
             conn.request("GET", path, headers={"Authorization": "Bearer " + credential})
             response = conn.getresponse()
@@ -1108,10 +1356,20 @@ class StudioBridgeControl:
         stage = "metadata"
         try:
             credential = self._metadata(b)
-            stage = "catalog"
-            catalog = self._get("/bridge/v1/models", credential)
-            stage = "health"
-            health = self._get("/bridge/v1/health", credential)
+            deadline = time.monotonic()+3.0
+            def remaining():
+                budget = deadline-time.monotonic()
+                if budget<=0:
+                    raise TimeoutError("bridge_check_timeout")
+                return budget
+            for _ in range(3):
+                stage = "catalog"
+                catalog = self._get("/bridge/v1/models", credential,timeout=remaining())
+                stage = "health"
+                health = self._get("/bridge/v1/health", credential,timeout=remaining())
+                if (type(catalog) is dict and type(health) is dict and
+                        catalog.get("catalog_revision") == health.get("catalog_revision")):
+                    break
             stage = "validate_result"
             if (type(catalog) is not dict or type(health) is not dict
                     or any(x.get("bridge_id") != b.bridge_id or x.get("protocol_version") != VERSION
@@ -1156,6 +1414,8 @@ class StudioBridgeControl:
                 try:
                     self._read_setting()
                     self._activate(persist=True)
+                except ChatClientError:
+                    raise
                 except Exception as exc:
                     self._failure("opt_in_unavailable", "read_opt_in", exc)
             elif action == "disable":

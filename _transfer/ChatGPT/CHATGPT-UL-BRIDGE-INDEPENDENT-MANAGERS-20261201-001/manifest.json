@@ -1,0 +1,89 @@
+{
+  "task": "CHATGPT-UL-BRIDGE-INDEPENDENT-MANAGERS-20261201-001",
+  "base": "ac329e6e768558edaefd8b06f475fe7f1e6cc860",
+  "source_delta": {
+    "Client_Ultra_LLM/bridge_runtime.py": {
+      "old_sha": "6e686b27adfca608fb35b4f2bd6ba49ba776d794",
+      "new_sha": "595ddb55e10b44d5d28efed79d85a44ee0075b19",
+      "sha256": "53a5a0ecaf5d91afeb5768a726ac65a3ba15701e85406c32bd29f3679b3bc637"
+    },
+    "Client_Ultra_LLM/web_client.py": {
+      "old_sha": "bb4312ad844965aa567375a3f43cc4855e3b460d",
+      "new_sha": "95cd1ee50a3f15da58fff52a86b7413d5e2a5b96",
+      "sha256": "f3a58a985e6f5f2b60a574c899bc264b85373b67ae718e89d1b68f508a737b8e"
+    },
+    "Client_Ultra_LLM/test_client_bridge.py": {
+      "old_sha": "8e5c8d0c6011057a07027b0bac864fdf573ab5f6",
+      "new_sha": "ba553d8516ea1ea1410a27b91048804daa9b2c10",
+      "sha256": "f7c4fe15a73d9e6f73806b45fbe686ff2485429f6eb4ecc5c0f5ce6d45471508"
+    },
+    "Client_Ultra_LLM/test_studio_bridge_control.py": {
+      "old_sha": "1dcf2318d2a18f6e6c9c1667b2f9aeee0592e5d5",
+      "new_sha": "cf5652784f11f549acf2a38f9b1e05b2fcad1a05",
+      "sha256": "141c30d770b9d724b1074008d20ca6e5cdeade80d438d311d846fa210729eafc"
+    }
+  },
+  "scope": "AUTHOR OFFLINE only; sanitized logs; no real inference or settings changes",
+  "files": {
+    "browser-final.log": {
+      "sha256": "a13521913c3721df96c4b1d597c1c3aa0ba16814d037199c881e1300e264c4f1",
+      "bytes": 35
+    },
+    "client-final.log": {
+      "sha256": "f51d1f5f7f31a5722dda6352e2db5e014bd0c73e3099f6b1ba792f5cef5ac256",
+      "bytes": 12467
+    },
+    "compat-final.log": {
+      "sha256": "d8898133a981d4b0ca7133204b018a7305406e9e2e61f9b2aec8e831fce90f57",
+      "bytes": 500
+    },
+    "compat-first.log": {
+      "sha256": "69f58c99c748b35f37db9abd22af57161802427fc464f8d9769bdd37fbd06072",
+      "bytes": 559
+    },
+    "contract-final.log": {
+      "sha256": "83585d6bf6625e138a193e43c836c8389b1de8fd23e53036b5a62115e907625f",
+      "bytes": 86
+    },
+    "green-first.log": {
+      "sha256": "575a60f0be518b7cd429a6d7f56ee50f2b0e4e0c34b468b905e4f62d3ce1eb52",
+      "bytes": 10104
+    },
+    "green-second.log": {
+      "sha256": "b77e67e4d261faa20d5de23908746448610d0cbc5be963f099d0681541a1656c",
+      "bytes": 7557
+    },
+    "manager-final.log": {
+      "sha256": "67829d2cd9ea51d3aabc072cddb44713ab490cd716e6f382616676f1278bc730",
+      "bytes": 5330
+    },
+    "new-edge-cases.log": {
+      "sha256": "0f2d856dc9111d761b9579b781c1e91553774fbada1a0a4e6b3ee6120691b2cc",
+      "bytes": 602
+    },
+    "red-b2.log": {
+      "sha256": "c53cff29fa57d66d128b3cb0122cb263ecb39b12e620eca74588fe109686d262",
+      "bytes": 1308
+    },
+    "red-b3.log": {
+      "sha256": "439282ddd77d319797c3f90e0c7f94ac7c295f900c008cb2c5d30fe0afca0400",
+      "bytes": 892
+    },
+    "compat_probe.py": {
+      "sha256": "9412465db45f8de97b9b53598d8b464481bcb1bb91e872fcb80f6df34f9829f9",
+      "bytes": 6291
+    },
+    "results.json": {
+      "sha256": "ee5c8698940e20d226e5d524495752619638570941db403bb99acce9bdd1459e",
+      "bytes": 111
+    },
+    "browser-result.json": {
+      "sha256": "65e63e3f374aa9fb3b8d42076bc65ee806843c9cae8fba3d83013ad8bce325dd",
+      "bytes": 422
+    },
+    "commands.md": {
+      "sha256": "99652a7fc7b861c6d0e0d61a9f0f551e643e50baee7bf92ac6ac305a33126d74",
+      "bytes": 1636
+    }
+  }
+}

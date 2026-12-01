@@ -1,0 +1,7 @@
+STUDIO KNOWN BUSY: 0 physical POST, 0 synthetic upstream calls
+STUDIO READY: 1 physical POST, 1 additional synthetic upstream, validated SSE
+STUDIO LATE RACE: 1 physical POST, 1 Manager rejection, slot_busy, FAILED journal, 0 retry
+READ_ONLY PARTIAL: exact Studio transport 1.156s, health 0.172s, 1 visible Manager, DEGRADED, 0 POST
+LEGACY STANDARD DEGRADED GATE: chat_permission_required 0 POST
+DIRECT v1 DEGRADED: 1 physical POST / 1 synthetic upstream on healthy Manager, peer blocked
+COMPAT_PASS

@@ -1043,10 +1043,19 @@ class ExclusiveClientServer(ThreadingHTTPServer):
     allow_reuse_address = False
     allow_reuse_port = False
 
+    def __init__(self,*args,**kwargs):
+        self.http_loop_ready = threading.Event()
+        super().__init__(*args,**kwargs)
+
     def server_bind(self):
         if os.name == "nt":
             self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
         super().server_bind()
+
+    def service_actions(self):
+        # BaseServer invokes this from the running HTTP serve_forever loop.
+        self.http_loop_ready.set()
+        super().service_actions()
 
 
 def run_server(folder: Path, *, port: int = 0, open_browser: bool = True, enable_bridge: bool = False):
@@ -1063,6 +1072,8 @@ def run_server(folder: Path, *, port: int = 0, open_browser: bool = True, enable
     holder = {"port": 0}
     port_path = folder / ".web-client.port"
     server = None
+    server_thread = None
+    server_errors = []
     studio_bridge = None
     global_handle = None
     owns_profile = False
@@ -1078,6 +1089,21 @@ def run_server(folder: Path, *, port: int = 0, open_browser: bool = True, enable
         server.daemon_threads = True
         holder["port"] = server.server_address[1]
         address = f"http://127.0.0.1:{holder['port']}/"
+        # A bound socket alone is not evidence that HTTP requests are being
+        # handled. Start serving before publishing the protected Discovery.
+        def serve():
+            try:
+                server.serve_forever(poll_interval=0.1)
+            except Exception as exc:
+                server_errors.append(exc)
+        server_thread = threading.Thread(target=serve,name="client-http",daemon=True)
+        server_thread.start()
+        deadline = time.monotonic()+5
+        while not server.http_loop_ready.wait(0.05):
+            if not server_thread.is_alive() or time.monotonic()>=deadline:
+                raise RuntimeError("Client HTTP loop not ready")
+        if not server_thread.is_alive():
+            raise RuntimeError("Client HTTP loop stopped")
         port_path.write_text(str(holder["port"]), encoding="ascii")
         studio_bridge.restore(legacy_opt_in=enable_bridge)
         # --windowed/--noconsole PyInstaller sets sys.stdout to None.
@@ -1086,11 +1112,18 @@ def run_server(folder: Path, *, port: int = 0, open_browser: bool = True, enable
             print("ULTRA_WEB_CLIENT_READY", address, flush=True)
         if open_browser:
             webbrowser.open(address)
-        server.serve_forever(poll_interval=0.25)
+        server_thread.join()
+        if server_errors:
+            raise RuntimeError("Client HTTP loop failed") from server_errors[0]
     finally:
         try:
             if server is not None:
+                if (server_thread is not None and server_thread.is_alive()
+                        and server.http_loop_ready.is_set()):
+                    server.shutdown()
                 server.server_close()
+                if server_thread is not None:
+                    server_thread.join(2)
             if studio_bridge is not None:
                 studio_bridge.close()
             if owns_profile and port_path.is_file() and port_path.read_text(encoding="ascii").strip() == str(holder["port"]):

@@ -7,6 +7,7 @@ import socket
 from pathlib import Path
 import tempfile
 import threading
+import time
 import unittest
 
 from bridge_runtime import ClientBridge, StudioBridgeControl, DISCOVERY_NAME, TOKEN_NAME, IDENTITY_NAME, OPT_IN_NAME, _studio_private
@@ -66,7 +67,8 @@ class StudioBridgeTests(unittest.TestCase):
             self.inference_calls.append(True)
             raise AssertionError("recovery must not dispatch inference or cancellation")
         return ClientBridge(folder, profiles=lambda: PROFILES, snapshot=get, initial_permissions=("read",),
-                            stream=forbidden_inference, cancel=forbidden_inference)
+                            stream=forbidden_inference, cancel=forbidden_inference,
+                            poll_interval=0.15, poll_stagger=0.01)
 
     def new_controller(self, *, recovery_guard=True):
         return StudioBridgeControl(self.folder, lambda: self.port, factory=self.factory,
@@ -102,6 +104,97 @@ class StudioBridgeTests(unittest.TestCase):
             _private_replace(path, value, current_owner=True)
             _studio_private(self.folder, [path])
             self.assertEqual(path.read_bytes(), value)
+
+    def test_startup_discovery_waits_for_http_loop(self):
+        from unittest.mock import patch
+        entered, release, published = threading.Event(), threading.Event(), threading.Event()
+        folder = self.folder / "startup-fixture"
+        folder.mkdir()
+        if os.name != "nt":
+            folder.chmod(0o700)
+        servers, errors = [], []
+        real_server = web_client.ExclusiveClientServer
+        class DelayedServer(real_server):
+            def serve_forever(self, *args, **kwargs):
+                entered.set()
+                if not release.wait(8):
+                    raise AssertionError("startup barrier expired")
+                return super().serve_forever(*args, **kwargs)
+        def new_server(*args, **kwargs):
+            server = DelayedServer(*args, **kwargs)
+            servers.append(server)
+            return server
+        def factory(path):
+            bridge = ClientBridge(path, profiles=lambda: [], initial_permissions=("read",))
+            publish = bridge.publish
+            def marked(port):
+                publish(port)
+                published.set()
+            bridge.publish = marked
+            return bridge
+        def control(path, port_getter):
+            return StudioBridgeControl(path, port_getter, factory=factory,
+                                       security=self.security)
+        def run():
+            try:
+                web_client.run_server(folder, open_browser=False, enable_bridge=True)
+            except Exception as exc:
+                errors.append(type(exc).__name__)
+        with patch.object(web_client,"ensure_private_dir",return_value=folder), \
+             patch.object(web_client,"_instance_mutex",return_value=(None,False)), \
+             patch.object(web_client,"ExclusiveClientServer",side_effect=new_server), \
+             patch.object(web_client,"StudioBridgeControl",side_effect=control):
+            thread = threading.Thread(target=run, daemon=True)
+            thread.start()
+            try:
+                self.assertTrue(entered.wait(3))
+                self.assertFalse((folder/DISCOVERY_NAME).exists(),
+                                 "Discovery published before HTTP loop readiness")
+                release.set()
+                self.assertTrue(published.wait(5))
+                d = json.loads((folder/DISCOVERY_NAME).read_bytes())
+                conn = http.client.HTTPConnection("127.0.0.1",int(d["origin"].rsplit(":",1)[1]),timeout=2)
+                try:
+                    conn.request("GET","/bridge/v1/health",headers={
+                        "Authorization":"Bearer "+(folder/TOKEN_NAME).read_text().strip()})
+                    response=conn.getresponse()
+                    self.assertEqual(response.status,200)
+                    response.read()
+                finally:
+                    conn.close()
+            finally:
+                release.set()
+                if servers:
+                    servers[0].shutdown()
+                thread.join(5)
+            self.assertFalse(thread.is_alive())
+            self.assertEqual(errors,[])
+            self.assertFalse((folder/DISCOVERY_NAME).exists())
+
+    def test_startup_abort_preserves_preexisting_discovery(self):
+        from unittest.mock import patch
+        folder=self.folder/"startup-abort-fixture"
+        folder.mkdir()
+        if os.name!="nt":
+            folder.chmod(0o700)
+        sentinel=folder/DISCOVERY_NAME
+        sentinel.write_bytes(b"untouched previous descriptor")
+        class FailedServer(web_client.ExclusiveClientServer):
+            def serve_forever(self,*args,**kwargs):
+                raise RuntimeError("synthetic start failure")
+        def control(path,port_getter):
+            return StudioBridgeControl(path,port_getter,factory=self.factory,
+                                       security=self.security)
+        before=self.factory_calls
+        with patch.object(web_client,"ensure_private_dir",return_value=folder), \
+             patch.object(web_client,"_instance_mutex",return_value=(None,False)), \
+             patch.object(web_client,"ExclusiveClientServer",FailedServer), \
+             patch.object(web_client,"StudioBridgeControl",side_effect=control):
+            with self.assertRaisesRegex(RuntimeError,"HTTP loop not ready"):
+                web_client.run_server(folder,open_browser=False,enable_bridge=True)
+        self.assertEqual(sentinel.read_bytes(),b"untouched previous descriptor")
+        self.assertFalse((folder/".web-client.port").exists())
+        self.assertEqual(self.factory_calls,before)
 
     def test_opt_in_verification_copy_fields_and_disable(self):
         sentinel = self.folder / "managers.json"
@@ -171,8 +264,14 @@ class StudioBridgeTests(unittest.TestCase):
     def test_degraded_unavailable_and_no_restart_during_activity(self):
         self.enable()
         self.offline = True
-        self.assertEqual(self.request("check")[1]["state"], "degraded")
         b = self.controller.bridge
+        deadline = time.monotonic()+3
+        with b._changed:
+            while not b.manager_state or any(v!="offline" for v in b.manager_state.values()):
+                remaining=deadline-time.monotonic()
+                self.assertGreater(remaining,0)
+                b._changed.wait(remaining)
+        self.assertEqual(self.request("check")[1]["state"], "degraded")
         b.active["fixture"] = {}
         self.assertEqual(self.request("disable", confirmed=True)[0], 409)
         self.assertIs(self.controller.bridge, b)

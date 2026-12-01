@@ -1,0 +1,8 @@
+test_periodic_reads_share_backoff_and_close_discards_late_result (test_client_bridge.BridgeTests.test_periodic_reads_share_backoff_and_close_discards_late_result) ... ok
+test_revoked_manager_and_bridge_grant_fail_closed_after_delayed_read (test_client_bridge.BridgeTests.test_revoked_manager_and_bridge_grant_fail_closed_after_delayed_read) ... ok
+test_startup_abort_preserves_preexisting_discovery (test_studio_bridge_control.StudioBridgeTests.test_startup_abort_preserves_preexisting_discovery) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 2.040s
+
+OK

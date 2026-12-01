@@ -1,0 +1,15 @@
+test_startup_discovery_waits_for_http_loop (test_studio_bridge_control.StudioBridgeTests.test_startup_discovery_waits_for_http_loop) ... ULTRA_WEB_CLIENT_READY http://127.0.0.1:60101/
+FAIL
+
+======================================================================
+FAIL: test_startup_discovery_waits_for_http_loop (test_studio_bridge_control.StudioBridgeTests.test_startup_discovery_waits_for_http_loop)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<TEST_STAGE>\offline\Client_Ultra_LLM\test_studio_bridge_control.py", line 149, in test_startup_discovery_waits_for_http_loop
+    self.assertFalse((folder/DISCOVERY_NAME).exists(),
+AssertionError: True is not false : Discovery published before HTTP loop readiness
+
+----------------------------------------------------------------------
+Ran 1 test in 1.642s
+
+FAILED (failures=1)

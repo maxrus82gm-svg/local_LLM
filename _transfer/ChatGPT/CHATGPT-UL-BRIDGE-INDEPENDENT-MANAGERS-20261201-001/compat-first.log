@@ -1,0 +1,8 @@
+STUDIO KNOWN BUSY: 0 physical POST, 0 synthetic upstream calls
+STUDIO READY: 1 physical POST, 1 additional synthetic upstream, validated SSE
+STUDIO LATE RACE: 1 physical POST, 1 Manager rejection, slot_busy, FAILED journal, 0 retry
+READ_ONLY PARTIAL: exact Studio transport 1.203s, 1 visible Manager, DEGRADED, 0 POST
+Traceback (most recent call last):
+  File "<TEST_STAGE>\compat\compat_probe.py", line 110, in <module>
+    raise AssertionError("pinned Standard unexpectedly accepted degraded")
+AssertionError: pinned Standard unexpectedly accepted degraded
