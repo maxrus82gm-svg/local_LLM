@@ -1,0 +1,76 @@
+TAP version 13
+# Subtest: clean profile reads unconfigured without creating files
+ok 1 - clean profile reads unconfigured without creating files
+  ---
+  duration_ms: 3.0546
+  type: 'test'
+  ...
+# Subtest: missing profile directory stays absent until explicit save
+ok 2 - missing profile directory stays absent until explicit save
+  ---
+  duration_ms: 69.4991
+  type: 'test'
+  ...
+# Subtest: explicit save, readback after store recreation, then edit
+ok 3 - explicit save, readback after store recreation, then edit
+  ---
+  duration_ms: 145.6963
+  type: 'test'
+  ...
+# Subtest: invalid draft does not create profile file
+ok 4 - invalid draft does not create profile file
+  ---
+  duration_ms: 1.3113
+  type: 'test'
+  ...
+# Subtest: reject missing, extra and secret or control fields
+ok 5 - reject missing, extra and secret or control fields
+  ---
+  duration_ms: 0.399
+  type: 'test'
+  ...
+# Subtest: identity/name match core bounds; no hidden defaults
+ok 6 - identity/name match core bounds; no hidden defaults
+  ---
+  duration_ms: 0.4433
+  type: 'test'
+  ...
+# Subtest: reject relative, UNC, traversal, device paths and invalid characters
+ok 7 - reject relative, UNC, traversal, device paths and invalid characters
+  ---
+  duration_ms: 0.4192
+  type: 'test'
+  ...
+# Subtest: invalid edit preserves previous file
+ok 8 - invalid edit preserves previous file
+  ---
+  duration_ms: 67.8259
+  type: 'test'
+  ...
+# Subtest: corrupt and unknown schema fail closed and remain unchanged
+ok 9 - corrupt and unknown schema fail closed and remain unchanged
+  ---
+  duration_ms: 78.1435
+  type: 'test'
+  ...
+# Subtest: separate profiles never share drafts
+ok 10 - separate profiles never share drafts
+  ---
+  duration_ms: 65.4018
+  type: 'test'
+  ...
+# Subtest: hard-linked draft is refused
+ok 11 - hard-linked draft is refused
+  ---
+  duration_ms: 67.0409
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 579.1659

@@ -5,7 +5,7 @@ const { BrowserWindow, screen, session, ipcMain } = require("electron");
 const {readLocalHardware,projectManager}=require("./observation.cjs");
 const {createSnapshotReader}=require("./snapshot-transport.cjs");
 
-async function createWindow({localReader=readLocalHardware,managerReader=null,managerProfile=null}={}) {
+async function createWindow({localReader=readLocalHardware,managerReader=null,managerProfile=null,setupStore=null}={}) {
   // Trusted main-process provisioning only. Default launch remains disconnected;
   // no automatic discovery of the installed Manager or Client credentials.
   if(managerProfile!==null){
@@ -55,7 +55,7 @@ async function createWindow({localReader=readLocalHardware,managerReader=null,ma
   win.webContents.on("will-navigate", event => event.preventDefault());
   win.webContents.on("will-redirect", event => event.preventDefault());
   win.webContents.on("will-attach-webview", event => event.preventDefault());
-  // A single read-only IPC channel, no paths/commands/credentials supplied by renderer.
+  // Observation remains read-only. Setup IPC can write only the isolated draft, never core config.
   // managerReader/profile is a trusted main-process dependency; default launch remains unbound.
   let pending=null;
   const channel="mgui:read-observation";
@@ -80,7 +80,26 @@ async function createWindow({localReader=readLocalHardware,managerReader=null,ma
     return pending;
   };
   ipcMain.handle(channel,read);
-  win.once("closed",()=>ipcMain.removeHandler(channel));
+  const setupChannels=["mgui:setup-read","mgui:setup-save"];
+  function authorize(event){
+    if(event.sender!==win.webContents||!event.senderFrame||
+       event.senderFrame!==win.webContents.mainFrame||
+       event.senderFrame.url!==pathToFileURL(entry).href)throw Error("Setup denied");
+  }
+  ipcMain.handle(setupChannels[0],(event,...args)=>{
+    authorize(event);if(args.length)throw Error("Setup denied");
+    if(!setupStore)return {state:"unavailable",draft:null};
+    try{return setupStore.read();}catch(_){return {state:"error",draft:null};}
+  });
+  ipcMain.handle(setupChannels[1],(event,...args)=>{
+    authorize(event);if(args.length!==1||!setupStore)throw Error("Setup denied");
+    try{return setupStore.save(args[0]);}catch(error){
+      // Never return paths, raw I/O errors or file contents.
+      const allowed=new Set(["invalid_fields","invalid_manager_id","invalid_display_name","invalid_colibri_root","invalid_models_root"]);
+      return {state:"error",draft:null,reason:allowed.has(error.message)?error.message:"save_failed"};
+    }
+  });
+  win.once("closed",()=>[channel,...setupChannels].forEach(c=>ipcMain.removeHandler(c)));
   try {
     await win.loadFile(entry);
     win.show();

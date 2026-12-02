@@ -5,6 +5,7 @@ const fs=require("node:fs");
 const path=require("node:path");
 const {app,Menu,nativeImage,shell}=require("electron");
 const {createWindow}=require("./window.cjs");
+const {createDraftStore}=require("./setup-draft.cjs");
 const out=process.env.NEUROPOLIS_MGUI_QA_DIR;
 if(!out||!path.isAbsolute(out))throw new Error("Missing isolated QA output directory");
 const profile=path.join(out,"electron-test-profile");
@@ -45,7 +46,8 @@ async function run(){
   await assert.rejects(createWindow({managerProfile:{},managerReader:async()=>null}),/Ambiguous observation source/);
   win=await createWindow({
     localReader:async()=>{localReads++;return {cpu:{logical:12,model:"Synthetic CPU",utilization:25},ram:{total:64,free:40}};},
-    managerReader:async()=>observationFixture
+    managerReader:async()=>observationFixture,
+    setupStore:createDraftStore(profile)
   });
   await wait(200);
   await check("MGUI-NATIVE-SHELL",async()=>{
@@ -220,6 +222,32 @@ async function run(){
     assert.equal(await js('document.getElementById("metric-cpu").textContent'),"—");
     assert.equal(await js('document.getElementById("observe-toggle").getAttribute("aria-pressed")'),"false");
     return {synthetic:true,localReads,identityMismatch:"cleared",deniedSlot:"not exposed",preview:"isolated",screenshot:screenshotResult};
+  });
+  await check("MGUI-SETUP-DRAFT-IPC",async()=>{
+    await click("#nav-settings");
+    const keys=["manager_id","display_name","colibri_root","models_root"];
+    assert.deepEqual(await js('Object.keys(window.managerSetup)'),["read","save"]);
+    assert.deepEqual(await js('window.managerSetup.read()'),{state:"unconfigured",draft:null});
+    assert.equal(await js('document.getElementById("save-setup").disabled'),false);
+    assert.deepEqual(await js('Array.from(document.querySelectorAll("#setup-fields input"),e=>e.value)'),["","","",""]);
+    const fixture={manager_id:"ui-test",display_name:"Тестовый Manager",colibri_root:"C:\\synthetic\\Colibri",models_root:"D:\\synthetic\\models"};
+    const rejected=await js("window.managerSetup.save("+JSON.stringify({...fixture,token:"forbidden"})+")");
+    assert.equal(rejected.reason,"invalid_fields");
+    assert.deepEqual(await js('window.managerSetup.read()'),{state:"unconfigured",draft:null});
+    for(const key of keys)await js("document.getElementById("+JSON.stringify("setup-"+key)+").value="+JSON.stringify(fixture[key]));
+    await click("#save-setup");
+    for(let i=0;i<100;i++){
+      if((await js('window.managerSetup.read()')).state==="draft")break;
+      await wait(50);
+    }
+    assert.deepEqual(await js('window.managerSetup.read()'),{state:"draft",draft:fixture});
+    assert.deepEqual(createDraftStore(profile).read(),{state:"draft",draft:fixture});
+    await click("#preview-toggle");
+    assert.equal(await js('document.getElementById("save-setup").disabled'),true);
+    await click("#preview-toggle");
+    assert.equal(await js('document.getElementById("manager-status").textContent'),"НЕИЗВЕСТНО");
+    assert.equal(await js('[...document.querySelectorAll("[data-operation]")].every(e=>e.disabled)'),true);
+    return {profile:"isolated fixture",startup:"unconfigured",save:"draft only",credentialField:"rejected",core:"unbound"};
   });
   await check("MGUI-SHORTCUT-INDEPENDENT-READBACK",async()=>{
     // Read the actual .lnk through Chromium's native implementation, not

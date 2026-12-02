@@ -1,0 +1,23 @@
+{
+  "task_id": "CHATGPT-UL-MGUI-03A-20261202-001",
+  "commit_number": 200,
+  "tested_candidate": "76b7ec2d297d7179ec13fcaf06dcc1a827cdad78",
+  "files": [
+    {
+      "path": "setup-draft-test.log",
+      "git_blob": "612c1bd16f693db65ba63aaea2d00c6c6d1f82cd",
+      "sha256": "c7daf58f5fcebb90fb14d876a1da21e0992cb89249462207e6966b0240755acb",
+      "bytes": 1967
+    },
+    {
+      "path": "evidence-200.json",
+      "git_blob": "fb88046eaa7fb992fa1a7a8cf88f6ba54aa68f79"
+    }
+  ],
+  "source_blobs": {
+    "Manager_Ultra_LLM/Desktop/setup-draft.cjs": "568ed028823be1d15347df92a992cb23c06ff802",
+    "Manager_Ultra_LLM/Desktop/qa/setup-draft.test.cjs": "92943b39f9d2e6d532c1fd2004f0648dfe42a122"
+  },
+  "status": "AUTHOR PASS / CI & independent PENDING / LIVE HOLD",
+  "open": "Windows CI exact final candidate; independent review; choose folders and complete schema/Colibri/core lifecycle; separate mutual HOME go before backup/cutover."
+}

@@ -33,7 +33,7 @@ $resources = Join-Path $dist 'resources'
 $app = Join-Path $resources 'app'
 if (Test-Path -LiteralPath $app) { throw 'Unexpected app directory in vendor runtime.' }
 New-Item -ItemType Directory -Path $app,(Join-Path $app 'ui') | Out-Null
-foreach ($name in @('package.json','main.cjs','window.cjs','observation.cjs','snapshot-transport.cjs','preload.cjs','neuropolis.ico')) {
+foreach ($name in @('package.json','main.cjs','window.cjs','observation.cjs','snapshot-transport.cjs','setup-draft.cjs','preload.cjs','neuropolis.ico')) {
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot $name) -Destination (Join-Path $app $name)
 }
 foreach ($name in @('index.html','manager.css','manager.js')) {
@@ -58,7 +58,7 @@ $zipHash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvari
 $source = $env:GITHUB_SHA
 if (-not $source) { $source = 'local-unattested' }
 @{ source_sha=$source; architecture=$Architecture; electron=$version; electron_sha256=$actual
-   zip_sha256=$zipHash; scope='MGUI-02b read-only observation and local HTTPS adapter; default launch unbound; not Manager installer; no project signing' } |
+   zip_sha256=$zipHash; scope='MGUI-03A isolated setup draft plus read-only observation; default core unbound; not Manager installer; no project signing' } |
     ConvertTo-Json | Set-Content -LiteralPath (Join-Path $out 'build.json') -Encoding UTF8
 if (-not $ElectronArchive) { Remove-Item -LiteralPath $download }
 Write-Output ("DESKTOP_BUILD_PASS="+$dist)

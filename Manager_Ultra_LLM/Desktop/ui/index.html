@@ -27,7 +27,7 @@
     </nav>
     <div class="sidebar-bottom">
       <div class="local-state"><span class="status-dot" aria-hidden="true"></span><span class="side-label"><b>Локальное окно</b><small>Без подключения к ядру</small></span></div>
-      <p class="side-label version">MANAGER · MGUI-02a</p>
+      <p class="side-label version">MANAGER · MGUI-03A</p>
     </div>
   </aside>
   <main class="workspace" id="workspace">
@@ -41,6 +41,7 @@
     </header>
     <div class="content" id="content">
       <div id="preview-banner" class="notice preview" role="status" hidden><b>Демонстрационные данные</b> — это не подключение к Manager. Запуск и изменение настроек недоступны.</div>
+      <div id="setup-banner" class="notice" role="status" hidden><b id="setup-banner-text">Manager не настроен.</b> <button id="open-setup" class="btn secondary" type="button">Первоначальная настройка</button></div>
       <section id="page-overview" class="page" aria-labelledby="overview-title">
         <div class="hero">
           <div><p class="eyebrow">ЛОКАЛЬНЫЙ ВЫЧИСЛИТЕЛЬНЫЙ УЗЕЛ</p><h1 id="overview-title">Нейрополис <span>Manager</span></h1><p class="sub">Состояние сервера, модели и ресурсы в одном окне.</p></div>
@@ -112,7 +113,16 @@
       <section id="page-settings" class="page" aria-labelledby="settings-title" hidden>
         <div class="hero"><div><p class="eyebrow">ПРИЛОЖЕНИЕ</p><h1 id="settings-title">Настройки <span>Manager</span></h1><p class="sub">Локальная оболочка, запуск и интеграция с действующим ядром.</p></div></div>
         <article class="card"><h2>Оболочка</h2><dl class="details"><div><dt>Тип</dt><dd>Electron · отдельное окно</dd></div><div><dt>Вид</dt><dd>Тёмный · Neuropolis</dd></div><div><dt>Режим</dt><dd id="settings-mode">OFFLINE · интерфейс</dd></div><div><dt>Ядро Manager</dt><dd>Не подключено</dd></div></dl><p class="muted">Закрытие окна не завершает Manager или модели. Параметры запуска и автозапуска не меняются.</p></article>
-        <article class="card lower"><h2>Профили и запуск</h2><p class="muted">Доступ появится после подключения проверенных механизмов управления, без переноса настроек между компьютерами.</p><button type="button" class="btn secondary" data-operation disabled>Выбрать конфигурацию</button></article>
+        <article class="card lower" id="setup-card"><h2>Первоначальная настройка · 1 из 3</h2><p class="muted">Создайте отдельный черновик. Каталоги пока проверяются только по формату; ядро и модели не запускаются. Подключение, TLS, порты и разрешения — следующие шаги.</p>
+          <div class="field-grid" id="setup-fields">
+            <div class="field"><label for="setup-manager_id">Идентификатор Manager (латиница)</label><input id="setup-manager_id" maxlength="64" autocomplete="off"></div>
+            <div class="field"><label for="setup-display_name">Отображаемое имя</label><input id="setup-display_name" maxlength="160" autocomplete="off"></div>
+            <div class="field"><label for="setup-colibri_root">Каталог Colibri (локальный абсолютный путь)</label><input id="setup-colibri_root" maxlength="1024" autocomplete="off"></div>
+            <div class="field"><label for="setup-models_root">Каталог моделей (локальный абсолютный путь)</label><input id="setup-models_root" maxlength="1024" autocomplete="off"></div>
+          </div>
+          <p class="muted" id="setup-status" role="status" aria-live="polite">Проверка отдельного профиля…</p>
+          <button type="button" class="btn primary" id="save-setup" disabled>Сохранить черновик</button>
+        </article>
       </section>
     </div>
   </main>

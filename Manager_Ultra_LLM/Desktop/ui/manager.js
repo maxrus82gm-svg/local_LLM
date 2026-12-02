@@ -13,6 +13,42 @@
   const fields = ["context","threads","output","ram","gpu","vram","chain","preset"];
   let preview = false, selected = null, mode = null, wideCollapsed = false;
   let observing=false, observationEpoch=0, timer=null, observation=null;
+  const setupKeys=["manager_id","display_name","colibri_root","models_root"];
+  let setupState="loading",setupBusy=false;
+  const setupErrors={invalid_fields:"Проверьте все поля.",invalid_manager_id:"Идентификатор: 1–64 символа, латиница, цифры, точка, дефис или подчёркивание; первый символ — буква или цифра.",invalid_display_name:"Укажите имя длиной 1–80 символов.",invalid_colibri_root:"Укажите абсолютный локальный путь к Colibri.",invalid_models_root:"Укажите абсолютный локальный путь к моделям.",save_failed:"Черновик не сохранён. Проверьте доступность отдельного профиля."};
+  function renderSetup(){
+    const available=["unconfigured","draft"].includes(setupState);
+    $("setup-banner").hidden=preview||!["unconfigured","draft","error"].includes(setupState);
+    $("setup-banner-text").textContent=setupState==="draft"?"Черновик сохранён. Ядро не настроено.":setupState==="error"?"Черновик недоступен. Ядро не настроено.":"Manager не настроен.";
+    $("save-setup").disabled=preview||setupBusy||!available;
+    for(const key of setupKeys)$("setup-"+key).disabled=preview||setupBusy||!available;
+  }
+  async function loadSetup(){
+    try{
+      const result=await window.managerSetup.read();
+      setupState=result.state;
+      if(setupState==="draft")for(const key of setupKeys)$("setup-"+key).value=result.draft[key];
+      $("setup-status").textContent=setupState==="draft"?"Черновик восстановлен. Подключение не выполнено.":setupState==="unconfigured"?"Профиль пуст. Заполните поля.":"Отдельный профиль недоступен; сохранение заблокировано.";
+    }catch(_){setupState="error";$("setup-status").textContent="Не удалось прочитать черновик. Сохранение заблокировано.";}
+    renderSetup();
+  }
+  async function saveSetup(){
+    if(preview||setupBusy||!["unconfigured","draft"].includes(setupState))return;
+    const draft=Object.fromEntries(setupKeys.map(key=>[key,$("setup-"+key).value]));
+    setupBusy=true;renderSetup();
+    try{
+      const result=await window.managerSetup.save(draft);
+      if(result.state==="draft"){
+        setupState="draft";
+        for(const key of setupKeys)$("setup-"+key).value=result.draft[key];
+        $("setup-status").textContent="Черновик сохранён. Доступность каталогов и подключение ещё не проверены.";
+      }else{
+        $("setup-status").textContent=setupErrors[result.reason]||setupErrors.save_failed;
+        if(!result.reason||result.reason==="save_failed")setupState="error";
+      }
+    }catch(_){setupState="error";$("setup-status").textContent=setupErrors.save_failed;}
+    finally{setupBusy=false;renderSetup();}
+  }
   const narrow = matchMedia('(max-width:760px)');
   function setCollapsed(value) {
     $('shell').classList.toggle('collapsed',value);
@@ -160,7 +196,10 @@
     $("settings-mode").textContent=value?"Демонстрационные данные · OFFLINE":"Локальное наблюдение · чтение";
     drawModels();
     if(!value)drawObservation();
+    renderSetup();
   }
+  $("open-setup").addEventListener("click",()=>showPage("settings"));
+  $("save-setup").addEventListener("click",saveSetup);
   $("observe-toggle").addEventListener("click",toggleObservation);
   $("navigation").addEventListener("click",event=>{
     const button=event.target.closest("button[data-page]");
@@ -180,4 +219,5 @@
   setCollapsed(narrow.matches||wideCollapsed);
   setPreview(false);
   showPage("overview");
+  loadSetup();
 })();
