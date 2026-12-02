@@ -8,6 +8,13 @@
   "collapse-color-groups": true,
   "colorGroups": [
     {
+      "query": "file:\"26_Графический интерфейс Нейрополис Manager\"",
+      "color": {
+        "a": 1,
+        "rgb": 5587368
+      }
+    },
+    {
       "query": "file:\"000_Задачи для агента\" OR file:\"07_Задачи Codex\" OR file:\"07.00_История_задач_Codex\"",
       "color": {
         "a": 1,
@@ -53,6 +60,6 @@
   "repelStrength": 11.2498724619937,
   "linkStrength": 0.737756097560976,
   "linkDistance": 148,
-  "scale": 0.713275462622429,
+  "scale": 0.7132754626224165,
   "close": false
 }
