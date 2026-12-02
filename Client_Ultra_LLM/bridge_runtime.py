@@ -306,7 +306,8 @@ class ClientBridge:
         self.lock = threading.RLock()
         self.catalog_lock = threading.RLock()
         self._changed = threading.Condition(self.catalog_lock)
-        self._profile_lock = threading.Lock()
+        # Local profile/grant I/O only; reentrant for _sync_profiles.
+        self._profile_lock = threading.RLock()
         self.active,self.targets,self.routes,self.manager_state = {},{},{},{}
         self.revision = self._revision([])
         self.discovery_path = self.folder/DISCOVERY_NAME
@@ -443,12 +444,20 @@ class ClientBridge:
         return tuple(parts)
 
     def _current_read_grant(self):
-        try:
-            identity = _read_identity(self.folder / IDENTITY_NAME)
-            return identity == {"bridge_id":self.bridge_id,
-                "principal_id":self.principal,"permissions":list(self.permissions)} and "read" in self.permissions
-        except (OSError,ValueError,KeyError,TypeError,AttributeError):
+        # A retired poll worker must not reopen the private identity file.
+        # The local-I/O fence in close() drains any read already in progress.
+        if self._closed:
             return False
+        with self._profile_lock:
+            if self._closed:
+                return False
+            try:
+                identity = _read_identity(self.folder / IDENTITY_NAME)
+                return (not self._closed and identity == {"bridge_id":self.bridge_id,
+                    "principal_id":self.principal,"permissions":list(self.permissions)}
+                    and "read" in self.permissions)
+            except (OSError,ValueError,KeyError,TypeError,AttributeError):
+                return False
 
     def _sync_profiles(self):
         # Serialize local config reads, not network work. Health never waits
@@ -614,6 +623,11 @@ class ClientBridge:
             self.targets.clear()
             self.routes.clear()
             self._changed.notify_all()
+        # Drain only local profile/grant reads that began before retirement.
+        # Do not hold catalog_lock here: _sync_profiles takes profile_lock
+        # before catalog_lock. Never join network workers or the poll thread.
+        with self._profile_lock:
+            pass
         if pool is not None:
             # Let any not-yet-started bounded worker run its closed check
             # and remove its ticket; cancelling a queued future would leak
