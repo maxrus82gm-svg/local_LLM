@@ -16,6 +16,8 @@ app.commandLine.appendSwitch("disable-background-networking");
 const results=[];
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 let win;
+let observationFixture=null;
+let localReads=0;
 async function check(id,fn){
   const started=Date.now();
   try{const detail=await fn();results.push({id,status:"PASS",ms:Date.now()-started,detail});}
@@ -38,7 +40,10 @@ async function screenshot(name){
 async function run(){
   await app.whenReady();
   Menu.setApplicationMenu(null);
-  win=await createWindow();
+  win=await createWindow({
+    localReader:async()=>{localReads++;return {cpu:{logical:12,model:"Synthetic CPU",utilization:25},ram:{total:64,free:40}};},
+    managerReader:async()=>observationFixture
+  });
   await wait(200);
   await check("MGUI-NATIVE-SHELL",async()=>{
     assert.ok(win.isVisible()&&win.isResizable()&&win.isMaximizable()&&win.isMinimizable());
@@ -156,6 +161,62 @@ async function run(){
     await click("#nav-overview");
     const overview=await screenshot("desktop-overview.png");
     return {measurements,compact,wide,overview,physicalDpi:"NOT RUN — Chromium zoom simulation"};
+  });
+  await check("MGUI-OBSERVATION-READ-ONLY",async()=>{
+    const waitFor=async expression=>{
+      for(let i=0;i<100;i++){if(await js(expression))return;await wait(50);}
+      throw Error("Observation DOM deadline: "+expression);
+    };
+    // Previous layout test intentionally leaves preview active.
+    await click("#preview-toggle");
+    await click("#nav-overview");
+    assert.equal(localReads,0,"No hardware probe without explicit observation");
+    await click("#observe-toggle");
+    await waitFor('document.getElementById("metric-cpu").textContent==="25%"');
+    assert.equal(await js('document.getElementById("metric-ram").textContent'),"24 / 64 GiB");
+    assert.equal(await js('document.getElementById("manager-status").textContent'),"НЕИЗВЕСТНО");
+    assert.equal(await js('document.getElementById("metric-vram").textContent'),"—");
+    assert.equal(await js('document.getElementById("metric-models").textContent'),"—");
+    assert.deepEqual(await js('Object.keys(window.managerObservation)'),["read"]);
+    assert.equal(await js('typeof window.managerObservation.send'),"undefined");
+    const now=new Date().toISOString();
+    observationFixture={identity:{manager_id:"m1",client_id:"c1"},snapshot:{
+      schema:"ultra.manager.live.v1",source:"LIVE_HOST",manager_id:"m1",viewer_id:"c1",
+      display_name:"Synthetic Manager",generated_at_utc:now,admission_enabled:false,reservation_granted:false,
+      memory:{state:"live",total_gib:64,free_gib:40},
+      slots:[
+        {slot_id:"s1",instance_id:"instance1",engine_state:"ready",availability:"busy",context_tokens:65536},
+        {slot_id:"denied",instance_id:"private",engine_state:"ready",availability:"denied"}
+      ],
+      control:{manager_id:"m1",slots:[{slot_id:"s1",authorized:true},{slot_id:"denied",authorized:false}],
+        instances:[{slot_id:"s1",instance_id:"instance1",released:false,model_id:"test-model",mode:"cuda",state:"READY"},
+          {slot_id:"denied",instance_id:"private",released:false,model_id:"DO-NOT-DISPLAY",mode:"cpu",state:"READY"}],
+        gpu:{age_seconds:0,devices:[{uuid:"GPU-1",name:"Synthetic GPU A",total_gib:16,used_gib:4},
+          {uuid:"GPU-2",name:"Synthetic GPU B",total_gib:8,used_gib:2}]}}
+    }};
+    await waitFor('document.getElementById("manager-status").textContent==="ONLINE"');
+    assert.equal(await js('document.getElementById("metric-vram").textContent'),"6 / 24 GiB");
+    assert.equal(await js('document.getElementById("metric-models").textContent'),"1 / 1");
+    assert.match(await js('document.getElementById("observed-slots").textContent'),/test-model.*CUDA.*BUSY.*65536/);
+    assert.ok(!(await js('document.getElementById("observed-slots").textContent')).includes("DO-NOT-DISPLAY"));
+    assert.equal(await js('document.querySelectorAll("#observed-gpus li").length'),2);
+    assert.equal(await js('[...document.querySelectorAll("[data-operation]")].every(e=>e.disabled)'),true);
+    const screenshotResult=await screenshot("desktop-observation-synthetic.png");
+    // A changed identity invalidates the entire prior manager view on the next poll.
+    observationFixture.identity.client_id="other";
+    await waitFor('document.getElementById("manager-status").textContent==="НЕИЗВЕСТНО"');
+    assert.equal(await js('document.getElementById("metric-vram").textContent'),"—");
+    assert.equal(await js('document.getElementById("observation-details").hidden'),true);
+    await click("#preview-toggle");
+    assert.equal(await js('document.getElementById("observe-toggle").disabled'),true);
+    assert.equal(await js('document.getElementById("metric-cpu").textContent'),"22%");
+    const reads=localReads;
+    await wait(3200);
+    assert.equal(localReads,reads,"Preview must stop observation polling");
+    await click("#preview-toggle");
+    assert.equal(await js('document.getElementById("metric-cpu").textContent'),"—");
+    assert.equal(await js('document.getElementById("observe-toggle").getAttribute("aria-pressed")'),"false");
+    return {synthetic:true,localReads,identityMismatch:"cleared",deniedSlot:"not exposed",preview:"isolated",screenshot:screenshotResult};
   });
   await check("MGUI-SHORTCUT-INDEPENDENT-READBACK",async()=>{
     // Read the actual .lnk through Chromium's native implementation, not

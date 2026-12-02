@@ -1,9 +1,10 @@
 "use strict";
 const path = require("node:path");
 const { pathToFileURL } = require("node:url");
-const { BrowserWindow, screen, session } = require("electron");
+const { BrowserWindow, screen, session, ipcMain } = require("electron");
+const {readLocalHardware,projectManager}=require("./observation.cjs");
 
-async function createWindow() {
+async function createWindow({localReader=readLocalHardware,managerReader=null}={}) {
   const ui = path.join(__dirname, "ui");
   const entry = path.join(ui, "index.html");
   const allowed = new Set(["index.html", "manager.css", "manager.js"]
@@ -32,6 +33,7 @@ async function createWindow() {
     icon: path.join(__dirname, "neuropolis.ico"),
     webPreferences: {
       session: isolated,
+      preload: path.join(__dirname,"preload.cjs"),
       nodeIntegration: false,
       contextIsolation: true,
       sandbox: true,
@@ -46,6 +48,32 @@ async function createWindow() {
   win.webContents.on("will-navigate", event => event.preventDefault());
   win.webContents.on("will-redirect", event => event.preventDefault());
   win.webContents.on("will-attach-webview", event => event.preventDefault());
+  // A single read-only IPC channel, no paths/commands/credentials supplied by renderer.
+  // managerReader is a trusted main-process dependency; production remains unbound.
+  let pending=null;
+  const channel="mgui:read-observation";
+  const read=async(event,...args)=>{
+    if(args.length||event.sender!==win.webContents||!event.senderFrame||
+        event.senderFrame!==win.webContents.mainFrame||
+        event.senderFrame.url!==pathToFileURL(entry).href)throw Error("Observation denied");
+    if(!pending){
+      pending=(async()=>{
+        const local=await Promise.resolve().then(localReader).catch(()=>({cpu:null,ram:null}));
+        let manager=null;
+        if(managerReader){
+          try{
+            const value=await managerReader();
+            manager=projectManager(value?.snapshot,value?.identity);
+          }catch(_){}
+        }
+        // Local reader is internal; no private fields passed to renderer.
+        return {local:{cpu:local?.cpu??null,ram:local?.ram??null},manager};
+      })().finally(()=>{pending=null;});
+    }
+    return pending;
+  };
+  ipcMain.handle(channel,read);
+  win.once("closed",()=>ipcMain.removeHandler(channel));
   try {
     await win.loadFile(entry);
     win.show();

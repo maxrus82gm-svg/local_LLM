@@ -1,0 +1,74 @@
+{
+  "task": "CHATGPT-UL-MGUI-01-ELECTRON-20261202-001",
+  "candidate": 195,
+  "stage": "MGUI-02a",
+  "base": "22377e7f456938c753ef8387d57ae0b979eddcfc",
+  "scope": "OFFLINE synthetic only; no real hardware, installed Manager/Client, credentials, LLM or network tests",
+  "plan_read": {
+    "time": "2026-12-02T13:24:16+05:00",
+    "sha256": "bb90a6ee765a42c598c82a1fec92d3f8cbf7afc8d746aa6d964ba72b0ec77df0",
+    "exit": 0,
+    "impact": "Independent Manager GUI; shared plan unchanged"
+  },
+  "previous": {
+    "core194": {
+      "run": 46828451538,
+      "job": 143279266940,
+      "status": "SUCCESS",
+      "manager": {
+        "tests": 472,
+        "pass": 471,
+        "skip": 1
+      },
+      "client": {
+        "tests": 118,
+        "pass": 117,
+        "skip": 1
+      },
+      "browser": "5/5 PASS"
+    },
+    "desktop192": {
+      "run": 46820942736,
+      "status": "SUCCESS",
+      "scope": "baseline evidence, not candidate rerun"
+    }
+  },
+  "source_blobs": {
+    "observation": "4599d310dd76d43e5d70c583d27f8c25a9aaaaab",
+    "unit_tests": "f1f15ab4c3534414bdbd97587667d58e2bfd4e04",
+    "window": "c7810e90fca5870ebbf0eb39c0abd12ed16bef94",
+    "preload": "5240f55817d92e3e4c465c840d5dfcaa7855a18c",
+    "renderer": "e2e63e0a56879e0b8f3bb3d6d2e510c0f248a23a",
+    "renderer_qa": "e3691672bf035579151f5790b69411cc6c037d07"
+  },
+  "home": {
+    "node": "v22.23.4",
+    "isolation": "ignored Test/mgui/observation-195-unit; two exact files, git hash-object --no-filters matched both; finally cleanup",
+    "command": "node --test qa/observation.test.cjs",
+    "tests": 7,
+    "pass": 7,
+    "fail": 0,
+    "skip": 0,
+    "exit": 0,
+    "duration_ms": 126.5222,
+    "case_names": [
+      "CPU deltas, genuine zero, reset and unknown",
+      "local hardware uses injected OS source; failure not zero",
+      "shared snapshot projects exact instance and per-device VRAM",
+      "foreign identity, contract mismatch and stale snapshot fail closed",
+      "denied slots and missing legacy authorization do not expose identity",
+      "stale instance never READY; stopped, busy and transitional states",
+      "GPU stale, invalid, duplicate, GPU0 fallback; unknown RAM"
+    ],
+    "verdict": "AUTHOR PASS"
+  },
+  "pending": [
+    "exact Desktop CI (8 required Electron UI gates)",
+    "independent review",
+    "actual authenticated Manager attachment and joint producer/consumer tests",
+    "physical CPU/GPU and owner UX",
+    "intermittent Chrome legacy/detach cause"
+  ],
+  "production_manager_reader": "null",
+  "next": "Protected Manager attachment; preserve current shared API and access controls; agree material Client/API changes before implementation. No installation, LIVE or merge."
+}

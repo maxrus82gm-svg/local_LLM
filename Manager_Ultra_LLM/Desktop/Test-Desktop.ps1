@@ -231,7 +231,8 @@ try {
     $env:NEUROPOLIS_MGUI_QA_DIR = $out
     Start-Checked (Join-Path $fixture 'NeuropolisManager.exe') $fixture $false
     $ui = Get-Content -LiteralPath (Join-Path $out 'ui-results.json') -Raw | ConvertFrom-Json
-    if ($ui.status -ne 'PASS' -or @($ui.results).Count -ne 7 -or
+    if ($ui.status -ne 'PASS' -or @($ui.results).Count -ne 8 -or
+        @($ui.results | Where-Object { $_.id -eq 'MGUI-OBSERVATION-READ-ONLY' -and $_.status -eq 'PASS' }).Count -ne 1 -or
         @($ui.results | Where-Object { $_.id -eq 'MGUI-SHORTCUT-INDEPENDENT-READBACK' -and $_.status -eq 'PASS' }).Count -ne 1) { throw 'UI or independent shortcut QA missing or incomplete.' }
     Add-Check 'MGUI-UI-FIXTURE' 'PASS' 'Six real Electron renderer/window checks; actual screenshots in evidence.'
     Add-Check 'MGUI-SHORTCUT-INDEPENDENT-READBACK' 'PASS' 'Electron shell.readShortcutLink verified all five real links and rejected malformed link.'

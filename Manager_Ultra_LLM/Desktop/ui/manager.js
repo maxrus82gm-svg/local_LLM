@@ -12,6 +12,7 @@
   ];
   const fields = ["context","threads","output","ram","gpu","vram","chain","preset"];
   let preview = false, selected = null, mode = null, wideCollapsed = false;
+  let observing=false, observationEpoch=0, timer=null, observation=null;
   const narrow = matchMedia('(max-width:760px)');
   function setCollapsed(value) {
     $('shell').classList.toggle('collapsed',value);
@@ -74,7 +75,74 @@
     fields.forEach((field,index)=>{$("field-"+field).value=selected&&mode?selected[mode][index]:"—";});
     $("profile-hint").textContent=selected?"Демонстрационный профиль. Ничего не сохраняется и не применяется.":"Параметры не подтверждены. Сохранение и применение подключаются на MGUI-05.";
   }
+  const num=n=>typeof n==="number"&&Number.isFinite(n);
+  const fmt=n=>num(n)?n.toFixed(1).replace(/\.0$/,""):"—";
+  function drawObservation(){
+    if(preview)return;
+    const local=observation?.local, manager=observation?.manager;
+    const cpu=local?.cpu, ram=local?.ram, gpu=manager?.gpu, slots=manager?.slots;
+    const metric=(id,label,note,percentage)=>{
+      $("metric-"+id).textContent=label;
+      $("metric-"+id+"-note").textContent=note;
+      const bar=$("bar-"+id);
+      bar.dataset.fill="";
+      // CSS buckets avoid inline style under strict CSP; rounded 5% visual only.
+      if(num(percentage))bar.dataset.fill=String(Math.round(Math.min(100,Math.max(0,percentage))/5)*5);
+    };
+    metric("cpu",num(cpu?.utilization)?fmt(cpu.utilization)+"%":"—",
+      cpu?cpu.logical+" логич. CPU · локальная ОС"+(cpu.model?" · "+cpu.model:""):"Не измерено",cpu?.utilization);
+    metric("ram",ram?fmt(ram.total-ram.free)+" / "+fmt(ram.total)+" GiB":"—",
+      ram?"Локальная ОС · доступно "+fmt(ram.free)+" GiB":"Не измерено",ram?100*(ram.total-ram.free)/ram.total:null);
+    metric("vram",gpu?fmt(gpu.used)+" / "+fmt(gpu.total)+" GiB":"—",
+      gpu?(gpu.scope==="gpu0"?"Только GPU 0":"GPU: "+gpu.devices.length+" · сумма физических объёмов"):"Нет подтверждённых данных Manager",
+      gpu?100*gpu.used/gpu.total:null);
+    const ready=Array.isArray(slots)?slots.filter(s=>["READY","BUSY"].includes(s.state)).length:null;
+    const known=Array.isArray(slots)&&slots.every(s=>s.state!=="UNKNOWN");
+    metric("models",known&&slots.length?ready+" / "+slots.length:"—",known?(slots.length?"READY/BUSY · разрешённые слоты":"Нет разрешённых слотов"):"Нет подтверждённого каталога",known&&slots.length?100*ready/slots.length:null);
+    const renderRows=(id,lines)=>{
+      const parent=$(id);parent.replaceChildren();
+      for(const line of lines){const li=document.createElement("li");li.textContent=line;parent.append(li);}
+    };
+    $("observation-details").hidden=!manager;
+    $("manager-ram").textContent=manager?.ram?"RAM Manager: "+fmt(manager.ram.total-manager.ram.free)+" / "+fmt(manager.ram.total)+" GiB":"RAM Manager: —";
+    renderRows("observed-gpus",gpu?.devices?gpu.devices.map(d=>d.name+" · "+fmt(d.used)+" / "+fmt(d.total)+" GiB"):[gpu?"GPU 0 · "+fmt(gpu.used)+" / "+fmt(gpu.total)+" GiB":"Нет подтверждённых данных"]);
+    renderRows("observed-slots",Array.isArray(slots)?(slots.length?slots.map(s=>s.slot+" · "+(s.model||"—")+" · "+(s.mode||"—")+" · "+s.state+(s.context?" · "+s.context+" ток.":"")):["Нет разрешённых слотов"]):["Нет подтверждённых данных"]);
+    status($("manager-status"),manager?"ONLINE":"НЕИЗВЕСТНО",manager?"ready":"");
+    $("manager-name").textContent=manager?.name||"Локальный Manager";
+    $("manager-detail").textContent=manager?"Получен авторизованный snapshot · "+new Date(manager.stamp).toLocaleTimeString():"Ядро не подключено; состояние не подтверждено.";
+    status($("shell-status"),observation?"НАБЛЮДЕНИЕ":"НЕ ПРОВЕРЕНО");
+    $("observation-source").textContent=observing?(observation?"Локальные ресурсы ОС · "+(manager?"snapshot Manager получен.":"Manager не подключён."):"Ожидаем измерение…"):"Измерения отключены. Источник Manager не подключён.";
+  }
+  async function poll(epoch){
+    if(!observing||preview||epoch!==observationEpoch)return;
+    try{
+      const data=await window.managerObservation.read();
+      if(epoch!==observationEpoch||!observing||preview)return;
+      observation=data;
+    }catch(_){
+      if(epoch!==observationEpoch||!observing||preview)return;
+      observation=null;
+    }
+    drawObservation();
+    timer=setTimeout(()=>poll(epoch),3000);
+  }
+  function stopObservation(){
+    observing=false;observationEpoch++;clearTimeout(timer);timer=null;observation=null;
+    $("observe-toggle").setAttribute("aria-pressed","false");
+    $("observe-toggle").textContent="Ресурсы: обновлять";
+  }
+  function toggleObservation(){
+    if(preview)return;
+    if(observing){stopObservation();drawObservation();return;}
+    observing=true;observationEpoch++;
+    $("observe-toggle").setAttribute("aria-pressed","true");
+    $("observe-toggle").textContent="Ресурсы: остановить";
+    drawObservation();poll(observationEpoch);
+  }
   function setPreview(value) {
+    stopObservation();
+    $("observe-toggle").disabled=value;
+    $("observation-details").hidden=true;
     preview=value;selected=value?examples[0]:null;mode=selected?.mode||null;
     $("preview-banner").hidden=!value;
     $("preview-toggle").setAttribute("aria-pressed",String(value));
@@ -89,9 +157,11 @@
       $("metric-"+id+"-note").textContent=value?"Демонстрационные данные":id==="models"?"Каталог не подключён":"Не измерено";
       $("bar-"+id).dataset.fill=value?fill:"";
     }
-    $("settings-mode").textContent=value?"Демонстрационные данные · OFFLINE":"OFFLINE · интерфейс";
+    $("settings-mode").textContent=value?"Демонстрационные данные · OFFLINE":"Локальное наблюдение · чтение";
     drawModels();
+    if(!value)drawObservation();
   }
+  $("observe-toggle").addEventListener("click",toggleObservation);
   $("navigation").addEventListener("click",event=>{
     const button=event.target.closest("button[data-page]");
     if (button) showPage(button.dataset.page);

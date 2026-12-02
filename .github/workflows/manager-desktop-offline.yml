@@ -44,6 +44,11 @@ jobs:
             node --check $file.FullName
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
+      - name: Synthetic observation projection and local hardware adapter
+        shell: pwsh
+        run: |
+          node --test Manager_Ultra_LLM/Desktop/qa/observation.test.cjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: PowerShell parser regression before packaging
         shell: pwsh
         run: |
@@ -87,7 +92,7 @@ jobs:
         if: always()
         shell: pwsh
         run: |
-          "MGUI-01: no real Manager, profile, network or model operations." | Out-File -Append $env:GITHUB_STEP_SUMMARY
+          "MGUI-02a: synthetic observation fixtures only; no real Manager, profile, network or model operations." | Out-File -Append $env:GITHUB_STEP_SUMMARY
           if ('${{ matrix.arch }}' -eq 'arm64') { "ARM64: package build/hash only; native ARM64 runtime NOT RUN." | Out-File -Append $env:GITHUB_STEP_SUMMARY }
           else { "x64: exact ZIP smoke and isolated Electron UI QA; physical owner UX/DPI and installed Manager NOT RUN." | Out-File -Append $env:GITHUB_STEP_SUMMARY }
       - name: Upload portable package
