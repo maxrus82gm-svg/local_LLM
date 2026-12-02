@@ -1,0 +1,170 @@
+"use strict";
+// Copied only into the isolated QA fixture; never shipped.
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const path=require("node:path");
+const {app,Menu,nativeImage}=require("electron");
+const {createWindow}=require("./window.cjs");
+const out=process.env.NEUROPOLIS_MGUI_QA_DIR;
+if(!out||!path.isAbsolute(out))throw new Error("Missing isolated QA output directory");
+const profile=path.join(out,"electron-test-profile");
+fs.mkdirSync(profile,{recursive:true});
+app.setPath("userData",profile);
+app.setPath("sessionData",profile);
+app.disableHardwareAcceleration();
+app.commandLine.appendSwitch("disable-background-networking");
+const results=[];
+const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+let win;
+async function check(id,fn){
+  const started=Date.now();
+  try{const detail=await fn();results.push({id,status:"PASS",ms:Date.now()-started,detail});}
+  catch(error){results.push({id,status:"FAIL",ms:Date.now()-started,error:String(error.message)});throw error;}
+}
+const js=code=>win.webContents.executeJavaScript(typeof code==="function"?"("+code.toString()+")()":code);
+async function click(selector){
+  await js("document.querySelector("+JSON.stringify(selector)+").click()");
+  await wait(35);
+}
+async function screenshot(name){
+  const image=await win.webContents.capturePage();
+  assert.ok(!image.isEmpty(),"Empty screenshot");
+  const bitmap=image.toBitmap(),colors=new Set();
+  for(let i=0;i+4<=bitmap.length;i+=4*97)colors.add(bitmap.readUInt32LE(i));
+  assert.ok(colors.size>20,"Screenshot lacks rendered UI");
+  fs.writeFileSync(path.join(out,name),image.toPNG());
+  return {size:image.getSize(),sampledColors:colors.size};
+}
+async function run(){
+  await app.whenReady();
+  Menu.setApplicationMenu(null);
+  win=await createWindow();
+  await wait(200);
+  await check("MGUI-NATIVE-SHELL",async()=>{
+    assert.ok(win.isVisible()&&win.isResizable()&&win.isMaximizable()&&win.isMinimizable());
+    assert.match(win.getTitle(),/Нейрополис/);
+    const icon=nativeImage.createFromPath(path.join(__dirname,"neuropolis.ico"));
+    assert.ok(!icon.isEmpty(),"Custom icon failed to load");
+    return {electron:process.versions.electron,platform:process.platform,arch:process.arch,bounds:win.getBounds(),icon:icon.getSize()};
+  });
+  await check("MGUI-NORMAL-FAIL-CLOSED",async()=>{
+    const r=await js(()=>({
+      status:document.getElementById("shell-status").textContent,
+      manager:document.getElementById("manager-status").textContent,
+      metrics:[...document.querySelectorAll(".metric strong")].map(e=>e.textContent),
+      banner:document.getElementById("preview-banner").hidden,
+      models:document.querySelectorAll(".model-row").length,
+      operations:[...document.querySelectorAll("[data-operation]")].map(e=>e.disabled)
+    }));
+    assert.equal(r.status,"НЕ ПРОВЕРЕНО");
+    assert.equal(r.manager,"НЕИЗВЕСТНО");
+    assert.deepEqual(r.metrics,["—","—","—","—"]);
+    assert.equal(r.banner,true);assert.equal(r.models,0);
+    assert.ok(r.operations.length>=10&&r.operations.every(Boolean));
+    return {disabledOperations:r.operations.length};
+  });
+  await check("MGUI-SECURITY-NEGATIVE",async()=>{
+    const prefs=win.webContents.getLastWebPreferences();
+    assert.equal(prefs.nodeIntegration,false);
+    assert.equal(prefs.contextIsolation,true);
+    assert.equal(prefs.sandbox,true);
+    assert.equal(prefs.webSecurity,true);
+    const r=await js(async()=>({
+      require:typeof require,process:typeof process,
+      popup:window.open("https://example.invalid")===null,
+      fetchDenied:await fetch("https://example.invalid").then(()=>false,()=>true),
+      csp:document.querySelector("meta[http-equiv='Content-Security-Policy']").content
+    }));
+    assert.equal(r.require,"undefined");assert.equal(r.process,"undefined");
+    assert.equal(r.popup,true);assert.equal(r.fetchDenied,true);
+    assert.match(r.csp,/connect-src 'none'/);
+    const original=win.webContents.getURL();
+    await js("location.href='https://example.invalid'; true");
+    await wait(200);
+    assert.equal(win.webContents.getURL(),original);
+    assert.equal(await js("document.getElementById('shell-status').textContent"),"НЕ ПРОВЕРЕНО");
+    return {rendererNode:false,remoteNavigation:"denied",popup:"denied",network:"denied"};
+  });
+  await check("MGUI-NAVIGATION",async()=>{
+    for(const page of ["models","clients","events","settings","overview"]){
+      await click("#nav-"+page);
+      const state=await js(()=>({
+        visible:[...document.querySelectorAll(".page")].filter(e=>!e.hidden).map(e=>e.id),
+        selected:[...document.querySelectorAll("[aria-current=page]")].map(e=>e.id)
+      }));
+      assert.deepEqual(state.visible,["page-"+page]);
+      assert.deepEqual(state.selected,["nav-"+page]);
+    }
+    await click("#open-models");
+    assert.equal(await js("document.getElementById('page-models').hidden"),false);
+    return {pages:5};
+  });
+  await check("MGUI-PREVIEW-ISOLATION",async()=>{
+    await click("#preview-toggle");
+    assert.equal(await js("document.getElementById('preview-banner').hidden"),false);
+    assert.equal(await js("document.querySelectorAll('.model-row').length"),3);
+    await click("[data-model=kat]");
+    assert.match(await js("document.getElementById('selected-name').textContent"),/KAT-Coder/);
+    assert.equal(await js("document.getElementById('field-context').value"),"16384");
+    await click("#mode-cuda");
+    assert.equal(await js("document.getElementById('field-context').value"),"32768");
+    assert.equal(await js("document.getElementById('field-preset').value"),"CUDA · пример");
+    assert.equal(await js("[...document.querySelectorAll('[data-operation]')].every(e=>e.disabled)"),true);
+    await click("#preview-toggle");
+    assert.equal(await js("document.querySelectorAll('.model-row').length"),0);
+    assert.equal(await js("document.getElementById('field-context').value"),"—");
+    assert.equal(await js("document.getElementById('mode-cuda').disabled"),true);
+    assert.equal(await js("document.getElementById('preview-banner').hidden"),true);
+    return {sampleSelection:"PASS",sampleModes:"PASS",noPersistentData:true};
+  });
+  await check("MGUI-RESIZE-AND-ZOOM",async()=>{
+    const measurements=[];
+    win.setContentSize(1120,700);await wait(150);
+    const before=await js("document.getElementById('toggle-nav').getAttribute('aria-expanded')");
+    await click("#toggle-nav");
+    assert.notEqual(await js("document.getElementById('toggle-nav').getAttribute('aria-expanded')"),before);
+    await click("#toggle-nav");
+    await click("#preview-toggle");
+    for(const [width,height,zoom] of [[1120,700,1],[840,580,1],[720,480,1],[840,580,1.5],[800,540,2]]){
+      win.setContentSize(width,height);
+      win.webContents.setZoomFactor(zoom);
+      await wait(140);
+      const m=await js(()=>{
+        const w=document.getElementById("workspace"),content=document.getElementById("content"),bounds=w.getBoundingClientRect();
+        const over=[...content.querySelectorAll("button,input,.card,.metric")].filter(e=>{
+          const r=e.getBoundingClientRect();
+          return r.width>0&&r.height>0&&(r.left<bounds.left-2||r.right>bounds.right+2);
+        }).map(e=>e.id||e.className||e.tagName);
+        return {viewport:[innerWidth,innerHeight],workspace:[w.clientWidth,w.scrollWidth],content:[content.clientWidth,content.scrollWidth],over};
+      });
+      assert.ok(m.workspace[1]<=m.workspace[0]+2,JSON.stringify(m));
+      assert.ok(m.content[1]<=m.content[0]+2,JSON.stringify(m));
+      assert.deepEqual(m.over,[],JSON.stringify(m));
+      measurements.push({requested:[width,height],zoom,...m});
+    }
+    win.webContents.setZoomFactor(1);
+    win.setContentSize(720,520);await wait(150);
+    assert.equal(await js("document.getElementById('toggle-nav').getAttribute('aria-expanded')"),"false");
+    await click("#toggle-nav");
+    assert.equal(await js("document.getElementById('toggle-nav').getAttribute('aria-expanded')"),"true");
+    await click("#nav-models");
+    assert.equal(await js("document.getElementById('toggle-nav').getAttribute('aria-expanded')"),"false");
+    win.setContentSize(800,560);await wait(180);
+    const compact=await screenshot("desktop-compact.png");
+    win.setContentSize(1320,800);await wait(180);
+    const wide=await screenshot("desktop-models.png");
+    await click("#nav-overview");
+    const overview=await screenshot("desktop-overview.png");
+    return {measurements,compact,wide,overview,physicalDpi:"NOT RUN — Chromium zoom simulation"};
+  });
+}
+run().then(()=>{
+  fs.writeFileSync(path.join(out,"ui-results.json"),JSON.stringify({status:"PASS",results},null,2));
+  if(win&&!win.isDestroyed())win.destroy();
+  app.exit(0);
+}).catch(async error=>{
+  try{if(win&&!win.isDestroyed())await screenshot("desktop-failure.png");}catch(_){}
+  fs.writeFileSync(path.join(out,"ui-results.json"),JSON.stringify({status:"FAIL",results,error:String(error.message)},null,2));
+  if(win&&!win.isDestroyed())win.destroy();
+  app.exit(1);
+});

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; frame-src 'none'; form-action 'none'">
+  <title>Нейрополис — Manager</title>
+  <link rel="stylesheet" href="manager.css">
+  <script src="manager.js" defer></script>
+</head>
+<body>
+<div class="shell" id="shell">
+  <aside class="sidebar" aria-label="Навигация">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">N</span>
+      <span class="brand-copy"><strong>НЕЙРОПОЛИС</strong><small>MANAGER</small></span>
+    </div>
+    <button class="collapse icon-button" id="toggle-nav" type="button" aria-label="Свернуть меню" aria-expanded="true" title="Свернуть меню"><span aria-hidden="true">☰</span></button>
+    <div class="nav-caption">РАБОЧАЯ ОБЛАСТЬ</div>
+    <nav id="navigation">
+      <button id="nav-overview" class="nav-item selected" data-page="overview" type="button" aria-current="page" aria-label="Обзор" title="Обзор"><span class="nav-icon" aria-hidden="true">▦</span><span class="nav-label">Обзор</span></button>
+      <button id="nav-models" class="nav-item" data-page="models" type="button" aria-label="Модели LLM" title="Модели LLM"><span class="nav-icon" aria-hidden="true">◈</span><span class="nav-label">Модели LLM</span></button>
+      <button id="nav-clients" class="nav-item" data-page="clients" type="button" aria-label="Подключения" title="Подключения"><span class="nav-icon" aria-hidden="true">↔</span><span class="nav-label">Подключения</span></button>
+      <button id="nav-events" class="nav-item" data-page="events" type="button" aria-label="События" title="События"><span class="nav-icon" aria-hidden="true">≡</span><span class="nav-label">События</span></button>
+      <button id="nav-settings" class="nav-item" data-page="settings" type="button" aria-label="Настройки" title="Настройки"><span class="nav-icon" aria-hidden="true">⚙</span><span class="nav-label">Настройки</span></button>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="local-state"><span class="status-dot" aria-hidden="true"></span><span class="side-label"><b>Локальное окно</b><small>Без подключения к ядру</small></span></div>
+      <p class="side-label version">MANAGER · MGUI-01</p>
+    </div>
+  </aside>
+  <main class="workspace" id="workspace">
+    <header class="topbar">
+      <div class="breadcrumb"><span>Рабочая область</span><span aria-hidden="true"> / </span><b id="page-name">Обзор</b></div>
+      <div class="top-actions">
+        <span class="status-pill" id="shell-status">НЕ ПРОВЕРЕНО</span>
+        <button id="preview-toggle" type="button" class="btn secondary" aria-pressed="false">Пример интерфейса</button>
+      </div>
+    </header>
+    <div class="content" id="content">
+      <div id="preview-banner" class="notice preview" role="status" hidden><b>Демонстрационные данные</b> — это не подключение к Manager. Запуск и изменение настроек недоступны.</div>
+      <section id="page-overview" class="page" aria-labelledby="overview-title">
+        <div class="hero">
+          <div><p class="eyebrow">ЛОКАЛЬНЫЙ ВЫЧИСЛИТЕЛЬНЫЙ УЗЕЛ</p><h1 id="overview-title">Нейрополис <span>Manager</span></h1><p class="sub">Состояние сервера, модели и ресурсы в одном окне.</p></div>
+          <div class="actions"><button type="button" class="btn primary" data-operation disabled title="Подключение штатного lifecycle — следующий этап">▶ Запустить Manager</button><button type="button" class="btn secondary" data-operation disabled title="Не подключено к ядру">■ Остановить</button></div>
+        </div>
+        <div class="metrics" aria-label="Ресурсы компьютера">
+          <article class="metric"><span>ПРОЦЕССОР</span><strong id="metric-cpu">—</strong><small id="metric-cpu-note">Не измерено</small><span class="meter" aria-hidden="true"><i id="bar-cpu"></i></span></article>
+          <article class="metric"><span>ОПЕРАТИВНАЯ ПАМЯТЬ</span><strong id="metric-ram">—</strong><small id="metric-ram-note">Не измерено</small><span class="meter" aria-hidden="true"><i id="bar-ram"></i></span></article>
+          <article class="metric"><span>ВИДЕОПАМЯТЬ</span><strong id="metric-vram">—</strong><small id="metric-vram-note">Не измерено</small><span class="meter" aria-hidden="true"><i id="bar-vram"></i></span></article>
+          <article class="metric"><span>ЭКЗЕМПЛЯРЫ LLM</span><strong id="metric-models">—</strong><small id="metric-models-note">Каталог не подключён</small><span class="meter" aria-hidden="true"><i id="bar-models"></i></span></article>
+        </div>
+        <div class="section-head"><div><p class="eyebrow">УПРАВЛЕНИЕ УЗЛОМ</p><h2>Состояние Manager</h2></div></div>
+        <article class="card manager-card">
+          <div class="manager-summary"><span class="server-mark" aria-hidden="true">▤</span><div><h3 id="manager-name">Локальный Manager</h3><p class="muted" id="manager-detail">Работающий процесс ещё не проверен.</p></div><span class="status-pill" id="manager-status">НЕИЗВЕСТНО</span></div>
+          <div class="divider"></div>
+          <div class="manager-footer"><label class="check"><input type="checkbox" data-operation disabled> Автозапуск с Windows</label><button class="btn secondary" id="open-models" type="button">Открыть модели →</button></div>
+        </article>
+        <p class="footnote">MGUI-01 · интерфейс не запускает, не останавливает и не перенастраивает Manager.</p>
+      </section>
+      <section id="page-models" class="page" aria-labelledby="models-title" hidden>
+        <div class="hero">
+          <div><p class="eyebrow">МОДЕЛИ И ЭКЗЕМПЛЯРЫ</p><h1 id="models-title">Модели <span>LLM</span></h1><p class="sub">Профили CPU и CUDA, независимые слоты и фактические параметры.</p></div>
+          <button type="button" class="btn primary" data-operation disabled>＋ Добавить модель</button>
+        </div>
+        <div class="model-layout">
+          <article class="card model-list-card">
+            <div class="section-head compact"><h2>Каталог</h2><span class="counter" id="model-count">—</span></div>
+            <div id="model-empty" class="empty">Каталог пока не подключён. Включите пример, чтобы посмотреть компоновку.</div>
+            <div id="model-list" class="model-list" aria-label="Модели"></div>
+          </article>
+          <article class="card inspector" aria-labelledby="selected-name">
+            <div class="section-head compact"><div><p class="eyebrow">ПРОФИЛЬ МОДЕЛИ</p><h2 id="selected-name">Модель не выбрана</h2></div><span class="status-pill" id="selected-state">НЕИЗВЕСТНО</span></div>
+            <div class="model-meta" id="selected-meta">Фактические параметры не получены.</div>
+            <div class="segmented" aria-label="Режим профиля">
+              <button type="button" id="mode-cpu" aria-pressed="false" disabled>CPU</button>
+              <button type="button" id="mode-cuda" aria-pressed="false" disabled>CUDA</button>
+            </div>
+            <div class="field-grid" aria-label="Параметры профиля">
+              <div class="field"><label for="field-context">Контекст</label><input id="field-context" readonly value="—"></div>
+              <div class="field"><label for="field-threads">Потоки CPU</label><input id="field-threads" readonly value="—"></div>
+              <div class="field"><label for="field-output">Лимит ответа</label><input id="field-output" readonly value="—"></div>
+              <div class="field"><label for="field-ram">Бюджет RAM</label><input id="field-ram" readonly value="—"></div>
+              <div class="field"><label for="field-gpu">Видеокарты</label><input id="field-gpu" readonly value="—"></div>
+              <div class="field"><label for="field-vram">Бюджет VRAM</label><input id="field-vram" readonly value="—"></div>
+              <div class="field"><label for="field-chain">CUDA Chain</label><input id="field-chain" readonly value="—"></div>
+              <div class="field"><label for="field-preset">Пресет</label><input id="field-preset" readonly value="—"></div>
+            </div>
+            <p class="footnote" id="profile-hint">Параметры не подтверждены. Сохранение и применение подключаются на MGUI-05.</p>
+            <div class="actions profile-actions"><button type="button" class="btn secondary" data-operation disabled>▶ CPU</button><button type="button" class="btn secondary" data-operation disabled>▶ CUDA</button><button type="button" class="btn secondary" data-operation disabled>■ Стоп</button><button type="button" class="btn primary" data-operation disabled>Сохранить профиль</button></div>
+          </article>
+        </div>
+      </section>
+      <section id="page-clients" class="page" aria-labelledby="clients-title" hidden>
+        <div class="hero"><div><p class="eyebrow">ЗАЩИЩЁННЫЙ ДОСТУП</p><h1 id="clients-title">Подключения <span>Client</span></h1><p class="sub">Регистрация, разрешения и сетевые параметры локального узла.</p></div><button class="btn primary" type="button" data-operation disabled>＋ Регистрация Client</button></div>
+        <article class="card"><h2>Подключённые клиенты</h2><div class="empty" id="clients-empty">Данные не получены. Существующие регистрации не изменены.</div></article>
+        <article class="card lower"><h2>Сетевые параметры</h2><p class="muted">Штатный защищённый механизм Manager остаётся отдельным. Настройки TLS, IP и прав будут подключены на MGUI-06.</p><button class="btn secondary" type="button" data-operation disabled>Открыть сетевые настройки</button></article>
+      </section>
+      <section id="page-events" class="page" aria-labelledby="events-title" hidden>
+        <div class="hero"><div><p class="eyebrow">ДИАГНОСТИКА</p><h1 id="events-title">Журнал <span>событий</span></h1><p class="sub">События Manager, экземпляров и подключений.</p></div><button class="btn secondary" type="button" data-operation disabled>↻ Обновить журнал</button></div>
+        <article class="card"><h2>События</h2><div class="empty" id="events-empty">Журнал Manager ещё не подключён. Отсутствие записей не означает отсутствие ошибок.</div></article>
+      </section>
+      <section id="page-settings" class="page" aria-labelledby="settings-title" hidden>
+        <div class="hero"><div><p class="eyebrow">ПРИЛОЖЕНИЕ</p><h1 id="settings-title">Настройки <span>Manager</span></h1><p class="sub">Локальная оболочка, запуск и интеграция с действующим ядром.</p></div></div>
+        <article class="card"><h2>Оболочка</h2><dl class="details"><div><dt>Тип</dt><dd>Electron · отдельное окно</dd></div><div><dt>Вид</dt><dd>Тёмный · Neuropolis</dd></div><div><dt>Режим</dt><dd id="settings-mode">OFFLINE · интерфейс</dd></div><div><dt>Ядро Manager</dt><dd>Не подключено</dd></div></dl><p class="muted">Закрытие окна не завершает Manager или модели. Параметры запуска и автозапуска не меняются.</p></article>
+        <article class="card lower"><h2>Профили и запуск</h2><p class="muted">Доступ появится после подключения проверенных механизмов управления, без переноса настроек между компьютерами.</p><button type="button" class="btn secondary" data-operation disabled>Выбрать конфигурацию</button></article>
+      </section>
+    </div>
+  </main>
+</div>
+</body>
+</html>
