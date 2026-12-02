@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "component": "Manager Desktop",
+  "source_commit": "64c88236a9777ad2fd5cca3f242b11e71df911fa",
+  "source_tree": "aad77c1635ea5754be1ce61dc9aed8551dabbef0",
+  "source_commit_number": 196,
+  "source_path": "Manager_Ultra_LLM/Desktop",
+  "mirror_path": "Manager/Desktop",
+  "ci_run_id": 46845578958,
+  "artifact_x64_id": 15585847728,
+  "artifact_x64_sha256": "e3a712277880e8a8a08b9cfa09f9b3a8978b9645611d4982183bcf6910e9bef6",
+  "default_mode": "unbound read-only UI"
+}

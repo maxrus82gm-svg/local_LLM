@@ -1,0 +1,29 @@
+$ErrorActionPreference='Stop'
+Set-StrictMode -Version Latest
+$root=$PSScriptRoot
+$src=Get-Content -LiteralPath (Join-Path $root 'SOURCE.json') -Raw | ConvertFrom-Json
+if ($src.source_commit -notmatch '^[0-9a-f]{40}$') { throw 'Invalid source pin' }
+$runtime=Join-Path $root '.runtime'
+foreach($p in @($root,$runtime)) { if ((Test-Path -LiteralPath $p) -and ((Get-Item -LiteralPath $p -Force).Attributes -band [IO.FileAttributes]::ReparsePoint)) { throw 'Reparse point refused' } }
+$out=Join-Path $runtime ($src.source_commit+'-x64')
+if (Test-Path -LiteralPath $out) { throw 'Build destination already exists; no overwrite.' }
+New-Item -ItemType Directory -Path $runtime -Force | Out-Null
+$scratch=Join-Path $runtime ('scratch-'+[Guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $scratch | Out-Null
+$env:TEMP=$scratch
+$env:TMP=$scratch
+$env:GITHUB_SHA=$src.source_commit
+& (Join-Path $root 'Manager\Desktop\Build-Desktop.ps1') -Architecture x64 -OutputDirectory $out
+$dist=Join-Path $out 'NeuropolisManager-win-x64'
+$app=Join-Path $dist 'resources\app'
+Copy-Item -LiteralPath (Join-Path $root 'Bootstrap\main.cjs') -Destination (Join-Path $app 'dev-bootstrap.cjs')
+$pkgPath=Join-Path $app 'package.json'
+$pkg=Get-Content -LiteralPath $pkgPath -Raw | ConvertFrom-Json
+$pkg.name='neuropolis-manager-dev-test'
+$pkg.productName='Neuropolis Manager DEV TEST'
+$pkg.main='dev-bootstrap.cjs'
+[IO.File]::WriteAllText($pkgPath,($pkg | ConvertTo-Json),[Text.UTF8Encoding]::new($false))
+$marker=Join-Path $out 'dev-overlay.json'
+$record=@{source_sha=$src.source_commit;package_sha256=(Get-FileHash -LiteralPath $pkgPath -Algorithm SHA256).Hash;bootstrap_sha256=(Get-FileHash -LiteralPath (Join-Path $app 'dev-bootstrap.cjs') -Algorithm SHA256).Hash;main_sha256=(Get-FileHash -LiteralPath (Join-Path $app 'main.cjs') -Algorithm SHA256).Hash;scope='isolated local dev overlay; original zip unchanged'}
+$record | ConvertTo-Json | Set-Content -LiteralPath $marker -Encoding UTF8
+Write-Output 'DEV_BUILD_READY'
