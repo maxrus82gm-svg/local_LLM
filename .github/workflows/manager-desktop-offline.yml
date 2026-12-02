@@ -52,7 +52,7 @@ jobs:
       - name: Isolated setup draft unit tests
         shell: pwsh
         run: |
-          node --test Manager_Ultra_LLM/Desktop/qa/setup-draft.test.cjs
+          node --test Manager_Ultra_LLM/Desktop/qa/setup-draft.test.cjs Manager_Ultra_LLM/Desktop/qa/setup-folders.test.cjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: PowerShell parser regression before packaging
         shell: pwsh
@@ -101,7 +101,7 @@ jobs:
         if: always()
         shell: pwsh
         run: |
-          "MGUI-03A: isolated draft and synthetic observation fixtures; shared HTTPS contract exercised by core CI. No installed Manager/Client or model operations." | Out-File -Append $env:GITHUB_STEP_SUMMARY
+          "MGUI-03A.2: isolated draft, explicit folder selection, synthetic observation fixtures; shared HTTPS contract exercised by core CI. No installed Manager/Client or model operations." | Out-File -Append $env:GITHUB_STEP_SUMMARY
           if ('${{ matrix.arch }}' -eq 'arm64') { "ARM64: package build/hash only; native ARM64 runtime NOT RUN." | Out-File -Append $env:GITHUB_STEP_SUMMARY }
           else { "x64: exact ZIP smoke and isolated Electron UI QA; physical owner UX/DPI and installed Manager NOT RUN." | Out-File -Append $env:GITHUB_STEP_SUMMARY }
       - name: Upload portable package

@@ -19,6 +19,8 @@ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 let win;
 let observationFixture=null;
 let localReads=0;
+const folderAnswers=[];
+const folderCalls=[];
 async function check(id,fn){
   const started=Date.now();
   try{const detail=await fn();results.push({id,status:"PASS",ms:Date.now()-started,detail});}
@@ -47,7 +49,11 @@ async function run(){
   win=await createWindow({
     localReader:async()=>{localReads++;return {cpu:{logical:12,model:"Synthetic CPU",utilization:25},ram:{total:64,free:40}};},
     managerReader:async()=>observationFixture,
-    setupStore:createDraftStore(profile)
+    setupStore:createDraftStore(profile),
+    folderPicker:async(owner,kind)=>{
+      assert.equal(owner,win);folderCalls.push(kind);
+      assert.ok(folderAnswers.length,"Unexpected folder chooser");return folderAnswers.shift();
+    }
   });
   await wait(200);
   await check("MGUI-NATIVE-SHELL",async()=>{
@@ -226,7 +232,7 @@ async function run(){
   await check("MGUI-SETUP-DRAFT-IPC",async()=>{
     await click("#nav-settings");
     const keys=["manager_id","display_name","colibri_root","models_root"];
-    assert.deepEqual(await js('Object.keys(window.managerSetup)'),["read","save"]);
+    assert.deepEqual(await js('Object.keys(window.managerSetup)'),["read","save","pickFolder"]);
     assert.deepEqual(await js('window.managerSetup.read()'),{state:"unconfigured",draft:null});
     assert.equal(await js('document.getElementById("save-setup").disabled'),false);
     assert.deepEqual(await js('Array.from(document.querySelectorAll("#setup-fields input"),e=>e.value)'),["","","",""]);
@@ -248,6 +254,51 @@ async function run(){
     assert.equal(await js('document.getElementById("manager-status").textContent'),"НЕИЗВЕСТНО");
     assert.equal(await js('[...document.querySelectorAll("[data-operation]")].every(e=>e.disabled)'),true);
     return {profile:"isolated fixture",startup:"unconfigured",save:"draft only",credentialField:"rejected",core:"unbound"};
+  });
+  await check("MGUI-SETUP-FOLDER-PICKER",async()=>{
+    await click("#nav-settings");
+    const root=path.join(out,"folder-selection-fixture");
+    const colibri=path.join(root,"Colibri с пробелами"),models=path.join(root,"Models"),missing=path.join(root,"Missing");
+    fs.mkdirSync(path.join(colibri,"c"),{recursive:true});fs.mkdirSync(models);fs.mkdirSync(missing);
+    for(const marker of ["c/coli","c/openai_server.py","c/version.py","ULTRA-CONTROL.py"])
+      fs.writeFileSync(path.join(colibri,marker),"synthetic marker; never executed");
+    const state=kind=>js("document.getElementById("+JSON.stringify("check-"+kind)+").dataset.state");
+    const value=kind=>js("document.getElementById("+JSON.stringify("setup-"+kind)+").value");
+    const waitState=async(kind,wanted)=>{
+      for(let i=0;i<100;i++){if(await state(kind)===wanted)return;await wait(50);}
+      throw Error("Folder check deadline: "+kind+" "+wanted);
+    };
+    assert.deepEqual(folderCalls,[]);
+    const original=await js("window.managerSetup.read()");
+    assert.equal(original.state,"draft");
+    assert.equal(await state("colibri_root"),"unchecked");
+    assert.equal(await js('window.managerSetup.pickFolder("bad").then(()=>false,()=>true)'),true);
+    assert.equal(await js('window.managerSetup.pickFolder({kind:"models_root",path:"C:\\\\unsafe"}).then(()=>false,()=>true)'),true);
+    assert.deepEqual(folderCalls,[]);
+    folderAnswers.push({canceled:false,filePaths:[colibri]});
+    await click("#pick-colibri_root");await waitState("colibri_root","colibri_layout_present");
+    assert.equal(await value("colibri_root"),colibri);
+    folderAnswers.push({canceled:true,filePaths:[]});
+    await click("#pick-colibri_root");await waitState("colibri_root","colibri_layout_present");
+    assert.equal(await value("colibri_root"),colibri);
+    folderAnswers.push({canceled:false,filePaths:[missing]});
+    await click("#pick-colibri_root");await waitState("colibri_root","colibri_layout_missing");
+    assert.equal(await value("colibri_root"),missing);
+    folderAnswers.push({canceled:false,filePaths:[models]});
+    await click("#pick-models_root");await waitState("models_root","folder_accessible");
+    assert.equal(await value("models_root"),models);
+    assert.deepEqual(await js("window.managerSetup.read()"),original,"Picker must never auto-save");
+    await js(()=>{const e=document.getElementById("setup-models_root");e.value="C:\\typed-only";e.dispatchEvent(new Event("input",{bubbles:true}));});
+    assert.equal(await state("models_root"),"unchecked");
+    await click("#preview-toggle");
+    assert.equal(await js('document.getElementById("pick-colibri_root").disabled&&document.getElementById("pick-models_root").disabled'),true);
+    await click("#pick-models_root");
+    assert.deepEqual(folderCalls,["colibri_root","colibri_root","colibri_root","models_root"]);
+    await click("#preview-toggle");
+    assert.equal(await js('document.getElementById("manager-status").textContent'),"НЕИЗВЕСТНО");
+    assert.equal(await js('[...document.querySelectorAll("[data-operation]")].every(e=>e.disabled)'),true);
+    assert.equal(folderAnswers.length,0);
+    return {chooser:"trusted injected native-dialog substitute",actualFilesystem:"synthetic directories and files",nativeDialogInteraction:"NOT RUN",cancel:"preserved",missingLayout:"detected",manualEdit:"unchecked",autoSave:false,core:"unbound"};
   });
   await check("MGUI-SHORTCUT-INDEPENDENT-READBACK",async()=>{
     // Read the actual .lnk through Chromium's native implementation, not

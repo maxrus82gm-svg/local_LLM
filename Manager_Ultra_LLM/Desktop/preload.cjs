@@ -5,5 +5,6 @@ contextBridge.exposeInMainWorld("managerObservation",Object.freeze({
 }));
 contextBridge.exposeInMainWorld("managerSetup",Object.freeze({
   read:()=>ipcRenderer.invoke("mgui:setup-read"),
-  save:draft=>ipcRenderer.invoke("mgui:setup-save",draft)
+  save:draft=>ipcRenderer.invoke("mgui:setup-save",draft),
+  pickFolder:kind=>ipcRenderer.invoke("mgui:setup-pick-folder",kind)
 }));

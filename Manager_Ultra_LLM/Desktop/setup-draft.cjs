@@ -78,4 +78,4 @@ function createDraftStore(profileRoot){
   }
   return Object.freeze({read,save});
 }
-module.exports={validateDraft,createDraftStore};
+module.exports={validateDraft,createDraftStore,isDraftRoot:root};

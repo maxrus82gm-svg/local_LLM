@@ -15,6 +15,39 @@
   let observing=false, observationEpoch=0, timer=null, observation=null;
   const setupKeys=["manager_id","display_name","colibri_root","models_root"];
   let setupState="loading",setupBusy=false;
+  const folderKeys=["colibri_root","models_root"];
+  const folderLabels={
+    unchecked:"Не проверено",
+    checking:"Проверка выбранной папки…",
+    folder_accessible:"Каталог доступен. Наличие и совместимость моделей не проверены.",
+    colibri_layout_present:"Штатная структура Colibri найдена. Версия и запуск не проверены.",
+    colibri_layout_missing:"Не найдены обязательные файлы Colibri. Проверьте корневую папку.",
+    folder_unavailable:"Каталог или диалог недоступен. Выберите папку повторно.",
+    linked_path:"Обнаружена символическая ссылка или junction. Выберите обычный каталог.",
+    not_directory:"Выбранный путь не является каталогом.",
+    invalid_path:"Допустим абсолютный путь с буквой диска, без UNC и специальных путей.",
+    folder_busy:"Диалог уже открыт."
+  };
+  function folderStatus(kind,state){
+    const el=$("check-"+kind);
+    el.dataset.state=Object.hasOwn(folderLabels,state)?state:"folder_unavailable";
+    el.textContent=folderLabels[el.dataset.state];
+  }
+  async function pickSetupFolder(kind){
+    if(preview||setupBusy||!["unconfigured","draft"].includes(setupState))return;
+    const previous=$("check-"+kind).dataset.state;
+    setupBusy=true;renderSetup();folderStatus(kind,"checking");
+    try{
+      const result=await window.managerSetup.pickFolder(kind);
+      if(preview){folderStatus(kind,previous);return;}
+      if(result.state==="cancelled"){folderStatus(kind,previous);return;}
+      if(result.state==="selected"){
+        $("setup-"+kind).value=result.path;
+        folderStatus(kind,result.check);
+      }else folderStatus(kind,result.reason||"folder_unavailable");
+    }catch(_){folderStatus(kind,"folder_unavailable");}
+    finally{setupBusy=false;renderSetup();}
+  }
   const setupErrors={invalid_fields:"Проверьте все поля.",invalid_manager_id:"Идентификатор: 1–64 символа, латиница, цифры, точка, дефис или подчёркивание; первый символ — буква или цифра.",invalid_display_name:"Укажите имя длиной 1–80 символов.",invalid_colibri_root:"Укажите абсолютный локальный путь к Colibri.",invalid_models_root:"Укажите абсолютный локальный путь к моделям.",save_failed:"Черновик не сохранён. Проверьте доступность отдельного профиля."};
   function renderSetup(){
     const available=["unconfigured","draft"].includes(setupState);
@@ -22,6 +55,7 @@
     $("setup-banner-text").textContent=setupState==="draft"?"Черновик сохранён. Ядро не настроено.":setupState==="error"?"Черновик недоступен. Ядро не настроено.":"Manager не настроен.";
     $("save-setup").disabled=preview||setupBusy||!available;
     for(const key of setupKeys)$("setup-"+key).disabled=preview||setupBusy||!available;
+    for(const key of folderKeys)$("pick-"+key).disabled=preview||setupBusy||!available;
   }
   async function loadSetup(){
     try{
@@ -30,6 +64,7 @@
       if(setupState==="draft")for(const key of setupKeys)$("setup-"+key).value=result.draft[key];
       $("setup-status").textContent=setupState==="draft"?"Черновик восстановлен. Подключение не выполнено.":setupState==="unconfigured"?"Профиль пуст. Заполните поля.":"Отдельный профиль недоступен; сохранение заблокировано.";
     }catch(_){setupState="error";$("setup-status").textContent="Не удалось прочитать черновик. Сохранение заблокировано.";}
+    for(const key of folderKeys)folderStatus(key,"unchecked");
     renderSetup();
   }
   async function saveSetup(){
@@ -41,7 +76,7 @@
       if(result.state==="draft"){
         setupState="draft";
         for(const key of setupKeys)$("setup-"+key).value=result.draft[key];
-        $("setup-status").textContent="Черновик сохранён. Доступность каталогов и подключение ещё не проверены.";
+        $("setup-status").textContent="Черновик сохранён. Версия, совместимость и подключение ядра не подтверждены.";
       }else{
         $("setup-status").textContent=setupErrors[result.reason]||setupErrors.save_failed;
         if(!result.reason||result.reason==="save_failed")setupState="error";
@@ -200,6 +235,10 @@
   }
   $("open-setup").addEventListener("click",()=>showPage("settings"));
   $("save-setup").addEventListener("click",saveSetup);
+  for(const key of folderKeys){
+    $("pick-"+key).addEventListener("click",()=>pickSetupFolder(key));
+    $("setup-"+key).addEventListener("input",()=>folderStatus(key,"unchecked"));
+  }
   $("observe-toggle").addEventListener("click",toggleObservation);
   $("navigation").addEventListener("click",event=>{
     const button=event.target.closest("button[data-page]");

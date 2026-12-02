@@ -25,6 +25,7 @@ function Assert-UiResult($Ui) {
         'MGUI-RESIZE-AND-ZOOM'
         'MGUI-OBSERVATION-READ-ONLY'
         'MGUI-SETUP-DRAFT-IPC'
+        'MGUI-SETUP-FOLDER-PICKER'
         'MGUI-SHORTCUT-INDEPENDENT-READBACK'
     )
     if ($null -eq $Ui -or $Ui.status -cne 'PASS' -or
@@ -255,7 +256,7 @@ try {
     Start-Checked (Join-Path $fixture 'NeuropolisManager.exe') $fixture $false
     $ui = Get-Content -LiteralPath (Join-Path $out 'ui-results.json') -Raw | ConvertFrom-Json
     Assert-UiResult $ui
-    Add-Check 'MGUI-UI-FIXTURE' 'PASS' 'All nine required Electron checks passed individually, including setup draft and independent shortcut readback; actual screenshots in evidence.'
+    Add-Check 'MGUI-UI-FIXTURE' 'PASS' 'All ten required Electron checks passed individually, including setup draft, folder selection and independent shortcut readback; actual screenshots in evidence.'
     Add-Check 'MGUI-SHORTCUT-INDEPENDENT-READBACK' 'PASS' 'Electron shell.readShortcutLink verified all five real links and rejected malformed link.'
     if ($shortcutError -or $legacyResult.status -ne 'PASS') {
         throw ('Shortcut QA failed: current host=' + $shortcutError + '; Windows PowerShell=' + $legacyResult.status + ' (' + $legacyResult.stage + ')')

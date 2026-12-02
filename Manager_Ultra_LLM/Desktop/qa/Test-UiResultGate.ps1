@@ -24,6 +24,7 @@ $ids = @(
     'MGUI-RESIZE-AND-ZOOM'
     'MGUI-OBSERVATION-READ-ONLY'
     'MGUI-SETUP-DRAFT-IPC'
+    'MGUI-SETUP-FOLDER-PICKER'
     'MGUI-SHORTCUT-INDEPENDENT-READBACK'
 )
 function New-Report {
@@ -40,7 +41,7 @@ function Assert-Rejected([string]$Case,$Report) {
 }
 $valid = New-Report
 Assert-UiResult $valid
-Write-Output 'PASS all nine required results'
+Write-Output 'PASS all ten required results'
 $passed++
 foreach ($id in $ids) {
     $report = New-Report

@@ -1,11 +1,16 @@
 "use strict";
 const path = require("node:path");
 const { pathToFileURL } = require("node:url");
-const { BrowserWindow, screen, session, ipcMain } = require("electron");
+const { BrowserWindow, screen, session, ipcMain, dialog } = require("electron");
 const {readLocalHardware,projectManager}=require("./observation.cjs");
 const {createSnapshotReader}=require("./snapshot-transport.cjs");
+const {selectSetupFolder}=require("./setup-folders.cjs");
+const nativeFolderPicker=(owner,kind)=>dialog.showOpenDialog(owner,{
+  title:kind==="colibri_root"?"Выберите каталог Colibri":"Выберите каталог моделей",
+  properties:["openDirectory","dontAddToRecent"]
+});
 
-async function createWindow({localReader=readLocalHardware,managerReader=null,managerProfile=null,setupStore=null}={}) {
+async function createWindow({localReader=readLocalHardware,managerReader=null,managerProfile=null,setupStore=null,folderPicker=nativeFolderPicker}={}) {
   // Trusted main-process provisioning only. Default launch remains disconnected;
   // no automatic discovery of the installed Manager or Client credentials.
   if(managerProfile!==null){
@@ -80,7 +85,8 @@ async function createWindow({localReader=readLocalHardware,managerReader=null,ma
     return pending;
   };
   ipcMain.handle(channel,read);
-  const setupChannels=["mgui:setup-read","mgui:setup-save"];
+  const setupChannels=["mgui:setup-read","mgui:setup-save","mgui:setup-pick-folder"];
+  let folderPending=false;
   function authorize(event){
     if(event.sender!==win.webContents||!event.senderFrame||
        event.senderFrame!==win.webContents.mainFrame||
@@ -98,6 +104,14 @@ async function createWindow({localReader=readLocalHardware,managerReader=null,ma
       const allowed=new Set(["invalid_fields","invalid_manager_id","invalid_display_name","invalid_colibri_root","invalid_models_root"]);
       return {state:"error",draft:null,reason:allowed.has(error.message)?error.message:"save_failed"};
     }
+  });
+  ipcMain.handle(setupChannels[2],async(event,...args)=>{
+    authorize(event);
+    if(args.length!==1||!setupStore||!["colibri_root","models_root"].includes(args[0]))throw Error("Setup folder denied");
+    if(folderPending)return {state:"error",reason:"folder_busy"};
+    folderPending=true;
+    try{return await selectSetupFolder(args[0],kind=>folderPicker(win,kind));}
+    finally{folderPending=false;}
   });
   win.once("closed",()=>[channel,...setupChannels].forEach(c=>ipcMain.removeHandler(c)));
   try {
