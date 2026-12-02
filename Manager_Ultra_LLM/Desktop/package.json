@@ -1,0 +1,8 @@
+{
+  "name": "neuropolis-manager-desktop",
+  "productName": "Neuropolis Manager",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Neuropolis Manager desktop UI — MGUI-01 offline candidate",
+  "main": "main.cjs"
+}

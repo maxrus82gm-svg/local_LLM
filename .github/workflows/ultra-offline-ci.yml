@@ -56,6 +56,14 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node --check Client_Ultra_LLM/web_assets/client.js
           exit $LASTEXITCODE
+      - name: Synthetic Manager HTTPS contract and Desktop / Client compatibility
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        run: |
+          $scratch = Join-Path $env:GITHUB_WORKSPACE 'Test/mgui'
+          New-Item -ItemType Directory -Force $scratch | Out-Null
+          python -B Manager_Ultra_LLM/Desktop/qa/snapshot-contract.py --repo $env:GITHUB_WORKSPACE --scratch $scratch --openssl 'C:\Program Files\Git\usr\bin\openssl.exe' --evidence (Join-Path $scratch 'snapshot-contract-results.json')
+          exit $LASTEXITCODE
       - name: Independent failure/error/empty-collection negative controls
         if: ${{ !cancelled() }}
         shell: pwsh
@@ -121,6 +129,7 @@ jobs:
           path: |
             Test/ci/results/*.json
             Test/ci/results/*.xml
+            Test/mgui/snapshot-contract-results.json
             Client_Ultra_LLM/stream_slots_browser.png
             Test/ci/results/studio-bridge.png
           if-no-files-found: error

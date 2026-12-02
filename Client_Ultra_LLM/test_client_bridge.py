@@ -11,7 +11,10 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 import unittest
+from unittest.mock import patch
 import uuid
+
+import bridge_runtime
 
 from bridge_core import BridgeError, Journal, digest, target_id, usage
 from bridge_runtime import ClientBridge, DISCOVERY_NAME, TOKEN_NAME, targets_from_snapshot
@@ -590,6 +593,96 @@ class BridgeTests(unittest.TestCase):
             self.assertFalse(bridge.targets)
         finally:
             release.set()
+
+    def test_close_drains_in_progress_local_grant_read(self):
+        # Deterministic local file-handle barrier, independent of OS timing.
+        folder=self.folder/"close-local"
+        folder.mkdir()
+        bridge=ClientBridge(folder,profiles=lambda:[],snapshot=lambda p:snapshot(p))
+        self.addCleanup(bridge.close)
+        identity=folder/"bridge-identity.json"
+        entered,release=threading.Event(),threading.Event()
+        original=bridge_runtime._read_identity
+        reads=[]
+        def hold(path):
+            if path != identity:
+                return original(path)
+            reads.append(path)
+            # Windows cannot delete a normally opened file while this handle lives.
+            with path.open("rb"):
+                entered.set()
+                if not release.wait(8):
+                    raise AssertionError("local grant barrier expired")
+                return original(path)
+        with patch.object(bridge_runtime,"_read_identity",side_effect=hold):
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                reading=pool.submit(bridge._current_read_grant)
+                try:
+                    self.assertTrue(entered.wait(2))
+                    closing=pool.submit(bridge.close)
+                    deadline=time.monotonic()+2
+                    with bridge._changed:
+                        while not bridge._closed:
+                            remaining=deadline-time.monotonic()
+                            self.assertGreater(remaining,0,"close did not retire bridge")
+                            bridge._changed.wait(remaining)
+                    # close may mark retired, but cannot return while a local
+                    # identity handle is held. Do not mask an early return.
+                    with self.assertRaises(TimeoutError):
+                        closing.result(timeout=0.25)
+                finally:
+                    release.set()
+                self.assertFalse(reading.result(timeout=3))
+                closing.result(timeout=3)
+            self.assertFalse(bridge._current_read_grant())
+            self.assertEqual(reads,[identity])
+            identity.unlink()
+            self.assertFalse(identity.exists())
+
+    def test_retired_snapshot_never_reopens_private_identity(self):
+        folder=self.folder/"close-worker"
+        folder.mkdir()
+        entered,release,retired=threading.Event(),threading.Event(),threading.Event()
+        reads_after_close=[]
+        def read(p):
+            entered.set()
+            if not release.wait(8):
+                raise AssertionError("network fixture barrier expired")
+            return snapshot(p)
+        bridge=ClientBridge(folder,profiles=lambda:PROFILES[:1],snapshot=read,
+                            catalog_budget=0.1,poll_stagger=0)
+        self.addCleanup(bridge.close)
+        identity=folder/"bridge-identity.json"
+        original=bridge_runtime._read_identity
+        def observe(path):
+            if path == identity and retired.is_set():
+                reads_after_close.append(path)
+            return original(path)
+        with patch.object(bridge_runtime,"_read_identity",side_effect=observe):
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                running=pool.submit(bridge.refresh)
+                try:
+                    self.assertTrue(entered.wait(2))
+                    # Shutdown must return while the fake Manager stays blocked.
+                    pool.submit(bridge.close).result(timeout=2)
+                    retired.set()
+                    self.assertFalse(release.is_set())
+                    with bridge._changed:
+                        self.assertTrue(bridge._inflight)
+                    identity.unlink()
+                finally:
+                    release.set()
+                running.result(timeout=3)
+                deadline=time.monotonic()+3
+                with bridge._changed:
+                    while bridge._inflight:
+                        remaining=deadline-time.monotonic()
+                        self.assertGreater(remaining,0,"retired worker did not exit")
+                        bridge._changed.wait(remaining)
+                self.assertEqual(bridge.refresh()["targets"],[])
+                self.assertEqual(bridge.health()["status"],"DEGRADED")
+                self.assertEqual(reads_after_close,[])
+                self.assertFalse(bridge.targets)
 
     def test_revoked_manager_and_bridge_grant_fail_closed_after_delayed_read(self):
         entered,release=threading.Event(),threading.Event()

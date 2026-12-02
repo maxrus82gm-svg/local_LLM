@@ -1,0 +1,122 @@
+name: Neuropolis Manager desktop offline QA
+on:
+  push:
+    branches: [GPT_2_local, main]
+    paths:
+      - 'Manager_Ultra_LLM/Desktop/**'
+      - '.github/workflows/manager-desktop-offline.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'Manager_Ultra_LLM/Desktop/**'
+      - '.github/workflows/manager-desktop-offline.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  desktop:
+    name: Electron Windows ${{ matrix.arch }} portable
+    runs-on: windows-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x64, arm64]
+    env:
+      TEMP: ${{ github.workspace }}\Test\mgui\tmp
+      TMP: ${{ github.workspace }}\Test\mgui\tmp
+      APPDATA: ${{ github.workspace }}\Test\mgui\roaming
+      LOCALAPPDATA: ${{ github.workspace }}\Test\mgui\local
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github
+            Manager_Ultra_LLM/Desktop
+      - name: Initialize scratch and syntax checks
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force Test/mgui,$env:TEMP,$env:APPDATA,$env:LOCALAPPDATA | Out-Null
+          git rev-parse HEAD
+          node --version
+          foreach ($file in (Get-ChildItem Manager_Ultra_LLM/Desktop -Recurse -File -Include *.cjs,*.js)) {
+            node --check $file.FullName
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+      - name: Synthetic observation projection and local hardware adapter
+        shell: pwsh
+        run: |
+          node --test Manager_Ultra_LLM/Desktop/qa/observation.test.cjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: PowerShell parser regression before packaging
+        shell: pwsh
+        run: |
+          $files = @(Get-ChildItem Manager_Ultra_LLM/Desktop -Recurse -File -Filter *.ps1)
+          if ($files.Count -lt 3) { throw 'PowerShell sources missing.' }
+          foreach ($file in $files) {
+            $tokens = $null
+            $errors = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile($file.FullName,[ref]$tokens,[ref]$errors)
+            if ($errors.Count -ne 0) { throw ("PowerShell syntax: " + $file.Name + ": " + ($errors.Message -join '; ')) }
+          }
+          # Negative oracle: malformed PowerShell must produce parser errors.
+          $tokens = $null
+          $errors = $null
+          [void][System.Management.Automation.Language.Parser]::ParseInput('if ($true { Write-Output 1 }',[ref]$tokens,[ref]$errors)
+          if ($errors.Count -eq 0) { throw 'Parser negative control missed invalid syntax.' }
+          @{status='PASS';parsed=$files.Count;negative='invalid syntax rejected'} | ConvertTo-Json | Set-Content Test/mgui/parser-results.json
+      - name: Reject tampered Electron download
+        shell: pwsh
+        run: |
+          $fake = Join-Path $env:GITHUB_WORKSPACE 'Test/mgui/tampered.zip'
+          [IO.File]::WriteAllText($fake,'not an Electron archive')
+          $denied = $false
+          try {
+            & Manager_Ultra_LLM/Desktop/Build-Desktop.ps1 -Architecture '${{ matrix.arch }}' -OutputDirectory Test/mgui/negative -ElectronArchive $fake
+          } catch {
+            if ($_.Exception.Message -notmatch 'SHA-256 mismatch') { throw }
+            $denied = $true
+          }
+          if (-not $denied -or @(Get-ChildItem Test/mgui/negative -Recurse -Filter *.exe).Count) { throw 'Hash negative control failed.' }
+          @{status='PASS';negative='tampered vendor archive rejected before extraction'} | ConvertTo-Json | Set-Content Test/mgui/hash-negative.json
+      - name: Build exact digest-pinned Windows portable ZIP
+        shell: pwsh
+        run: |
+          & Manager_Ultra_LLM/Desktop/Build-Desktop.ps1 -Architecture '${{ matrix.arch }}' -OutputDirectory Test/mgui/build
+      - name: Verify exact ZIP and PE; x64 launch, shortcut, renderer and layout
+        shell: pwsh
+        run: |
+          & Manager_Ultra_LLM/Desktop/Test-Desktop.ps1 -BuildDirectory Test/mgui/build -EvidenceDirectory Test/mgui/qa -Architecture '${{ matrix.arch }}'
+      - name: Record scope
+        if: always()
+        shell: pwsh
+        run: |
+          "MGUI-02b: synthetic observation fixtures only; shared HTTPS contract exercised by core CI. No installed Manager/Client or model operations." | Out-File -Append $env:GITHUB_STEP_SUMMARY
+          if ('${{ matrix.arch }}' -eq 'arm64') { "ARM64: package build/hash only; native ARM64 runtime NOT RUN." | Out-File -Append $env:GITHUB_STEP_SUMMARY }
+          else { "x64: exact ZIP smoke and isolated Electron UI QA; physical owner UX/DPI and installed Manager NOT RUN." | Out-File -Append $env:GITHUB_STEP_SUMMARY }
+      - name: Upload portable package
+        if: success()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Neuropolis-Manager-Windows-${{ matrix.arch }}
+          path: |
+            Test/mgui/build/*.zip
+            Test/mgui/build/*.zip.sha256
+            Test/mgui/build/build.json
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+      - name: Upload safe QA results and screenshots
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Manager-desktop-QA-${{ matrix.arch }}
+          path: |
+            Test/mgui/hash-negative.json
+            Test/mgui/parser-results.json
+            Test/mgui/build/build.json
+            Test/mgui/qa/*-results.json
+            Test/mgui/qa/desktop-*.png
+          if-no-files-found: warn
+          retention-days: 7
