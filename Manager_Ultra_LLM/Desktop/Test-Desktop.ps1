@@ -79,6 +79,39 @@ try {
     }
     Start-Checked $exe $dist $true
     Add-Check 'MGUI-PACKAGED-EXE' 'PASS' 'Real relocated executable launched expected native window and closed normally.'
+    # Reproduce the old dispatch-layer setter against two controlled existing
+    # filesystem objects. This is diagnostic only; the native candidate must
+    # still pass every positive and negative oracle below.
+    $probeRows = [Collections.Generic.List[object]]::new()
+    foreach ($name in @('ascii path','Кириллица и пробелы')) {
+        $probeDir = Join-Path $out $name
+        New-Item -ItemType Directory -Path $probeDir | Out-Null
+        $probeExe = Join-Path $probeDir 'fixture.exe'
+        Copy-Item -LiteralPath (Join-Path $env:WINDIR 'System32\cmd.exe') -Destination $probeExe
+        $probeTarget = (Resolve-Path -LiteralPath $probeExe).ProviderPath
+        $row = @{case=$name;target_exists=[IO.File]::Exists($probeTarget);path_length=$probeTarget.Length
+                 target_type=$probeTarget.GetType().FullName;stage='activation';status='FAIL'}
+        try {
+            $probeShell = New-Object -ComObject WScript.Shell
+            $row.stage = 'CreateShortcut'
+            $probeLink = Join-Path $probeDir 'probe.lnk'
+            $probe = $probeShell.CreateShortcut($probeLink)
+            $row.stage = 'TargetPath setter'
+            $probe.TargetPath = $probeTarget
+            $row.stage = 'Save and readback'
+            $probe.Save()
+            $probeRead = $probeShell.CreateShortcut($probeLink)
+            if ($probeRead.TargetPath -ne $probeTarget) { throw 'Probe target readback mismatch.' }
+            $row.status = 'PASS'
+        } catch {
+            $cause = $_.Exception.GetBaseException()
+            $row.error = $cause.Message
+            $row.hresult = ('0x{0:X8}' -f $cause.HResult)
+        }
+        $probeRows.Add($row)
+    }
+    @{scope='historical WScript.Shell diagnostic only';results=$probeRows} |
+        ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $out 'shortcut-probe-results.json') -Encoding UTF8
     # Separate isolated check of the actual Windows PowerShell -File host
     # used by Install-Shortcut.cmd. Never create a link on the real desktop.
     $legacyDir = Join-Path $out 'Windows PowerShell ярлык'
@@ -101,8 +134,14 @@ try {
             ($legacyShortcut.IconLocation -replace ',\s*0$','') -ne (Join-Path $dist 'resources\app\neuropolis.ico')) {
             throw 'Legacy host shortcut properties mismatch.'
         }
+        $legacyResult.method = ($legacyOutput | Out-String).Trim()
+        $legacyResult.stage = 'legacy idempotent invocation'
+        $legacyBefore = (Get-FileHash -LiteralPath $legacyLink).Hash
+        $repeatOutput = @(& $legacyExe -NoProfile -NonInteractive -File $legacyScript -DestinationDirectory $legacyDir 2>&1)
+        if ($LASTEXITCODE -ne 0 -or ($repeatOutput | Out-String) -notmatch 'DESKTOP_SHORTCUT_ALREADY_VALID' -or
+            (Get-FileHash -LiteralPath $legacyLink).Hash -ne $legacyBefore) { throw 'Legacy host idempotence failed.' }
         $legacyResult.status = 'PASS'
-        $legacyResult.detail = 'Windows PowerShell -File created the expected shortcut in an isolated Unicode destination.'
+        $legacyResult.detail = 'Windows PowerShell -File created and rechecked the expected shortcut in an isolated Unicode destination.'
     } catch {
         $legacyResult.error = $_.Exception.Message
         if ($null -eq $legacyResult.exit_code) { $legacyResult.detail = 'Native invocation did not return normally.' }
@@ -122,29 +161,48 @@ try {
             $s.IconLocation -notmatch ',\s*0$' -or
             ($s.IconLocation -replace ',\s*0$','') -ne (Join-Path $dist 'resources\app\neuropolis.ico')) { throw 'Shortcut properties mismatch.' }
         $before = (Get-FileHash -LiteralPath $link).Hash
-        & $script -DestinationDirectory $shortcutDir
-        if ((Get-FileHash -LiteralPath $link).Hash -ne $before) { throw 'Idempotent shortcut call changed file.' }
-        # Same target but different icon index must also be refused.
-        $s.IconLocation = (Join-Path $dist 'resources\app\neuropolis.ico') + ',1'
-        $s.Save()
+        $again = @(& $script -DestinationDirectory $shortcutDir)
+        if (($again | Out-String) -notmatch 'DESKTOP_SHORTCUT_ALREADY_VALID' -or
+            (Get-FileHash -LiteralPath $link).Hash -ne $before) { throw 'Idempotent shortcut call changed file.' }
+        # Generate real negative fixtures using the native writer; independent
+        # WScript property readback proves each mismatch before the refusal test.
+        $ico = Join-Path $dist 'resources\app\neuropolis.ico'
+        foreach ($negative in @(
+            @{name='different icon index';target=$exe;index=1;args=''},
+            @{name='different target';target=(Join-Path $env:WINDIR 'System32\cmd.exe');index=0;args=''},
+            @{name='different arguments';target=$exe;index=0;args='--fixture-only'}
+        )) {
+            Remove-Item -LiteralPath $link
+            $null = [Neuropolis.ManagerDesktop.NativeShortcut]::CreateNew($link,$negative.target,$dist,$ico,$negative.index,$negative.args,'QA fixture only')
+            $bad = $shell.CreateShortcut($link)
+            if ($bad.TargetPath -ne $negative.target -or $bad.WorkingDirectory -ne $dist -or
+                ([string]$bad.Arguments) -cne ([string]$negative.args) -or
+                $bad.IconLocation -notmatch (',\s*' + $negative.index + '$') -or
+                ($bad.IconLocation -replace ',\s*\d+$','') -ne $ico) {
+                throw ('Negative fixture property mismatch: ' + $negative.name)
+            }
+            $before = (Get-FileHash -LiteralPath $link).Hash
+            $denied = $false
+            try { & $script -DestinationDirectory $shortcutDir } catch {
+                if ($_.Exception.Message -notmatch 'Ярлык уже существует') { throw }
+                $denied = $true
+            }
+            if (-not $denied -or (Get-FileHash -LiteralPath $link).Hash -ne $before) {
+                throw ('Existing shortcut overwritten: ' + $negative.name)
+            }
+        }
+        # Malformed existing files must also remain byte-for-byte unchanged.
+        Remove-Item -LiteralPath $link
+        [IO.File]::WriteAllText($link,'not a Shell link')
         $before = (Get-FileHash -LiteralPath $link).Hash
         $denied = $false
         try { & $script -DestinationDirectory $shortcutDir } catch {
             if ($_.Exception.Message -notmatch 'Ярлык уже существует') { throw }
             $denied = $true
         }
-        if (-not $denied -or (Get-FileHash -LiteralPath $link).Hash -ne $before) { throw 'Different icon overwritten.' }
-        $s.IconLocation = (Join-Path $dist 'resources\app\neuropolis.ico') + ',0'
-        $s.TargetPath = Join-Path $env:WINDIR 'System32\notepad.exe'
-        $s.Save()
-        $before = (Get-FileHash -LiteralPath $link).Hash
-        $denied = $false
-        try { & $script -DestinationDirectory $shortcutDir } catch {
-            if ($_.Exception.Message -notmatch 'Ярлык уже существует') { throw }
-            $denied = $true
-        }
-        if (-not $denied -or (Get-FileHash -LiteralPath $link).Hash -ne $before) { throw 'Unrelated shortcut overwritten.' }
-        Add-Check 'MGUI-SHORTCUT-NEGATIVE' 'PASS' 'Target, working directory, icon, idempotency and refusal to overwrite different icon/target verified.'
+        if (-not $denied -or (Get-FileHash -LiteralPath $link).Hash -ne $before) { throw 'Malformed link overwritten.' }
+        if (@(Get-ChildItem -LiteralPath $shortcutDir -Force -Filter '.neuropolis-*.lnk').Count -ne 0) { throw 'Temporary shortcut leaked.' }
+        Add-Check 'MGUI-SHORTCUT-NEGATIVE' 'PASS' 'Target, working directory, exact icon, idempotency; wrong icon/target/arguments and malformed link refusal, byte preservation and temp cleanup verified.'
     } catch {
         $shortcutError = $_.Exception.Message
         Add-Check 'MGUI-SHORTCUT-NEGATIVE' 'FAIL' $shortcutError
