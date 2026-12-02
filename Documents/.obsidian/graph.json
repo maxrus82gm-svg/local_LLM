@@ -8,7 +8,7 @@
   "collapse-color-groups": true,
   "colorGroups": [
     {
-      "query": "file:\"26_Графический интерфейс Нейрополис Manager\"",
+      "query": "file:\"26_Графический интерфейс Нейрополис Manager\" OR file:\"26.1_Рабочий план графического Manager\"",
       "color": {
         "a": 1,
         "rgb": 5587368
@@ -60,6 +60,6 @@
   "repelStrength": 11.2498724619937,
   "linkStrength": 0.737756097560976,
   "linkDistance": 148,
-  "scale": 0.7132754626224165,
+  "scale": 0.9999999999999629,
   "close": false
 }

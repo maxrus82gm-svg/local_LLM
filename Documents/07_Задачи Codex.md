@@ -1,5 +1,7 @@
 # Задачи Codex — рабочая карточка исполнителя Ultra LLM
 
+**Рабочая навигация:** [[08_Задачи Claude|08 — Задачи Claude]].
+
 ## OWNER 29.11.2026 — TEST-REGISTRY-01
 
 **ACTIVE / PERMANENT / DO NOT DELETE.** Codex перед началом согласованной TASK сверяет затронутые записи `Documents/25_Реестр программных тестов.md` (№25), точный base/source SHA, тесты/зависимости/fixtures/runner/env и обязательные gates. При сдаче через TEST-EVIDENCE-EXCHANGE-01 передаёт Test ID/selector, diff/test SHA, coverage/oracle, команды/результаты/counts/exit, автора, evidence, OPEN/NEXT; предлагает недостающие/исправленные тесты с обоснованием. Не выдавать INVENTORIED/исторический PASS за новый независимый результат; итоговый реестр ведёт координатор. Собственные тесты AUTHOR, не VERIFIED. Не ослаблять TEST-FULL-CYCLE-01, не менять права Git/LIVE или БЛОК 1/1.1/4. Постоянное правило №000 — не удалять/ослаблять/сокращать с потерей смысла; отмена только отдельным OWNER.
