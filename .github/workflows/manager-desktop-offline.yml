@@ -92,7 +92,7 @@ jobs:
         if: always()
         shell: pwsh
         run: |
-          "MGUI-02a: synthetic observation fixtures only; no real Manager, profile, network or model operations." | Out-File -Append $env:GITHUB_STEP_SUMMARY
+          "MGUI-02b: synthetic observation fixtures only; shared HTTPS contract exercised by core CI. No installed Manager/Client or model operations." | Out-File -Append $env:GITHUB_STEP_SUMMARY
           if ('${{ matrix.arch }}' -eq 'arm64') { "ARM64: package build/hash only; native ARM64 runtime NOT RUN." | Out-File -Append $env:GITHUB_STEP_SUMMARY }
           else { "x64: exact ZIP smoke and isolated Electron UI QA; physical owner UX/DPI and installed Manager NOT RUN." | Out-File -Append $env:GITHUB_STEP_SUMMARY }
       - name: Upload portable package

@@ -3,8 +3,15 @@ const path = require("node:path");
 const { pathToFileURL } = require("node:url");
 const { BrowserWindow, screen, session, ipcMain } = require("electron");
 const {readLocalHardware,projectManager}=require("./observation.cjs");
+const {createSnapshotReader}=require("./snapshot-transport.cjs");
 
-async function createWindow({localReader=readLocalHardware,managerReader=null}={}) {
+async function createWindow({localReader=readLocalHardware,managerReader=null,managerProfile=null}={}) {
+  // Trusted main-process provisioning only. Default launch remains disconnected;
+  // no automatic discovery of the installed Manager or Client credentials.
+  if(managerProfile!==null){
+    if(managerReader!==null)throw Error("Ambiguous observation source");
+    managerReader=createSnapshotReader(managerProfile);
+  }
   const ui = path.join(__dirname, "ui");
   const entry = path.join(ui, "index.html");
   const allowed = new Set(["index.html", "manager.css", "manager.js"]
@@ -49,7 +56,7 @@ async function createWindow({localReader=readLocalHardware,managerReader=null}={
   win.webContents.on("will-redirect", event => event.preventDefault());
   win.webContents.on("will-attach-webview", event => event.preventDefault());
   // A single read-only IPC channel, no paths/commands/credentials supplied by renderer.
-  // managerReader is a trusted main-process dependency; production remains unbound.
+  // managerReader/profile is a trusted main-process dependency; default launch remains unbound.
   let pending=null;
   const channel="mgui:read-observation";
   const read=async(event,...args)=>{

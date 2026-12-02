@@ -40,6 +40,9 @@ async function screenshot(name){
 async function run(){
   await app.whenReady();
   Menu.setApplicationMenu(null);
+  // Reject invalid or ambiguous main-only provisioning before creating a window.
+  await assert.rejects(createWindow({managerProfile:{}}),/invalid_profile/);
+  await assert.rejects(createWindow({managerProfile:{},managerReader:async()=>null}),/Ambiguous observation source/);
   win=await createWindow({
     localReader:async()=>{localReads++;return {cpu:{logical:12,model:"Synthetic CPU",utilization:25},ram:{total:64,free:40}};},
     managerReader:async()=>observationFixture
