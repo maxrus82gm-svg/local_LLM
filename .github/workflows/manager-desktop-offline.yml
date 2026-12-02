@@ -71,6 +71,10 @@ jobs:
           [void][System.Management.Automation.Language.Parser]::ParseInput('if ($true { Write-Output 1 }',[ref]$tokens,[ref]$errors)
           if ($errors.Count -eq 0) { throw 'Parser negative control missed invalid syntax.' }
           @{status='PASS';parsed=$files.Count;negative='invalid syntax rejected'} | ConvertTo-Json | Set-Content Test/mgui/parser-results.json
+      - name: Regression of required UI result acceptance gate
+        shell: pwsh
+        run: |
+          & Manager_Ultra_LLM/Desktop/qa/Test-UiResultGate.ps1
       - name: Reject tampered Electron download
         shell: pwsh
         run: |

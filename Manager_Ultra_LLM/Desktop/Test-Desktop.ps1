@@ -15,6 +15,29 @@ $checks = [Collections.Generic.List[object]]::new()
 function Add-Check([string]$Id,[string]$Status,[string]$Detail) {
     $checks.Add(@{id=$Id;status=$Status;detail=$Detail})
 }
+function Assert-UiResult($Ui) {
+    $required = @(
+        'MGUI-NATIVE-SHELL'
+        'MGUI-NORMAL-FAIL-CLOSED'
+        'MGUI-SECURITY-NEGATIVE'
+        'MGUI-NAVIGATION'
+        'MGUI-PREVIEW-ISOLATION'
+        'MGUI-RESIZE-AND-ZOOM'
+        'MGUI-OBSERVATION-READ-ONLY'
+        'MGUI-SETUP-DRAFT-IPC'
+        'MGUI-SHORTCUT-INDEPENDENT-READBACK'
+    )
+    if ($null -eq $Ui -or $Ui.status -cne 'PASS' -or
+        @($Ui.results).Count -ne $required.Count) {
+        throw 'UI QA report missing, failed or unexpected result count.'
+    }
+    foreach ($id in $required) {
+        $matches = @($Ui.results | Where-Object { $_.id -ceq $id })
+        if ($matches.Count -ne 1 -or $matches[0].status -cne 'PASS') {
+            throw ('Required UI QA result missing, duplicated or not PASS: ' + $id)
+        }
+    }
+}
 function Start-Checked([string]$Exe,[string]$Working,[bool]$WaitForWindow) {
     $p = if ($Working) { Start-Process -FilePath $Exe -WorkingDirectory $Working -PassThru }
          else { Start-Process -FilePath $Exe -PassThru }
@@ -231,10 +254,8 @@ try {
     $env:NEUROPOLIS_MGUI_QA_DIR = $out
     Start-Checked (Join-Path $fixture 'NeuropolisManager.exe') $fixture $false
     $ui = Get-Content -LiteralPath (Join-Path $out 'ui-results.json') -Raw | ConvertFrom-Json
-    if ($ui.status -ne 'PASS' -or @($ui.results).Count -ne 8 -or
-        @($ui.results | Where-Object { $_.id -eq 'MGUI-OBSERVATION-READ-ONLY' -and $_.status -eq 'PASS' }).Count -ne 1 -or
-        @($ui.results | Where-Object { $_.id -eq 'MGUI-SHORTCUT-INDEPENDENT-READBACK' -and $_.status -eq 'PASS' }).Count -ne 1) { throw 'UI or independent shortcut QA missing or incomplete.' }
-    Add-Check 'MGUI-UI-FIXTURE' 'PASS' 'Six real Electron renderer/window checks; actual screenshots in evidence.'
+    Assert-UiResult $ui
+    Add-Check 'MGUI-UI-FIXTURE' 'PASS' 'All nine required Electron checks passed individually, including setup draft and independent shortcut readback; actual screenshots in evidence.'
     Add-Check 'MGUI-SHORTCUT-INDEPENDENT-READBACK' 'PASS' 'Electron shell.readShortcutLink verified all five real links and rejected malformed link.'
     if ($shortcutError -or $legacyResult.status -ne 'PASS') {
         throw ('Shortcut QA failed: current host=' + $shortcutError + '; Windows PowerShell=' + $legacyResult.status + ' (' + $legacyResult.stage + ')')

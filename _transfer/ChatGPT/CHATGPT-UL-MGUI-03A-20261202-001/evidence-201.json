@@ -1,0 +1,80 @@
+{
+  "task_id": "CHATGPT-UL-MGUI-03A-20261202-001",
+  "commit_number": 201,
+  "failed_source": "8ade19d0bc4d41d0fae3c12e8f16dc799d7e7178",
+  "tested_candidate": "7c315dd638f8dbbfd6e926825576135b3ee70cc1",
+  "owner_main": "a46505114eaaf1c1da72bf4e53ed87c1efcf76d1",
+  "prior_ci": {
+    "core": [
+      {
+        "id": 46927793793,
+        "conclusion": "success"
+      },
+      {
+        "id": 46931225215,
+        "conclusion": "success"
+      }
+    ],
+    "desktop": [
+      {
+        "id": 46927793796,
+        "x64_job": 143627465487,
+        "conclusion": "failure",
+        "artifact_id": 15633025517,
+        "artifact_sha256": "d7aa5af603106e2dd9c8cd1f18ccabad08c8d3522539e682f4128a73e233663c",
+        "build_source": "8ade19d0bc4d41d0fae3c12e8f16dc799d7e7178"
+      },
+      {
+        "id": 46931225424,
+        "x64_job": 143640054040,
+        "conclusion": "failure",
+        "artifact_id": 15632733786,
+        "artifact_sha256": "006cfa766900875eb86ab02330f7c788d214f3bc44f245b3e76a2abdfcb72954",
+        "build_source": "d83e1f1504accbc106d496925eac55726f86b012"
+      }
+    ],
+    "both": {
+      "ui_pass": 9,
+      "ui_fail": 0,
+      "setup_pass": 11,
+      "observation_pass": 7,
+      "package_build": "PASS",
+      "arm64_build": "PASS",
+      "arm64_runtime": "NOT RUN",
+      "package_qa": "FAIL",
+      "shortcut_launch": "NOT RUN",
+      "error": "UI or independent shortcut QA missing or incomplete."
+    }
+  },
+  "root_cause": "Exact old package gate compares result count to 8, runner now has 9 required IDs.",
+  "source_blobs": {
+    "old_test_desktop": "0388e0c288b78a0dc38ef7ab1bcf3584fd624188",
+    "new_test_desktop": "ac45aca7e353171a4f3fb5bdf2cbce5709674190",
+    "test_ui_result_gate": "d2fba06ed32f86ba8cd38058bc50dad42a366a18"
+  },
+  "home": {
+    "powershell": "5.1.26100.10068",
+    "scratch": "Test/MGUI-03A-201-7c315dd",
+    "exact_blob_check": "PASS",
+    "red": "PASS: old gate rejected all-nine PASS",
+    "initial_new_test": "NOT RUN: execution policy",
+    "green": {
+      "tests": 26,
+      "passed": 26,
+      "exit_code": 0,
+      "log_raw_sha256": "69955301fbad7f0df4882141537722109dca31a1bc6fc78ee2698a37fb15cdcd",
+      "output_marker": "UI_RESULT_GATE_PASS=26",
+      "second_run": "exit 0 verified",
+      "command": "powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File qa/Test-UiResultGate.ps1 -Source Test-Desktop.ps1"
+    }
+  },
+  "plan": {
+    "read": "2026-12-02T22:39:32.2009958+05:00",
+    "sha256": "bb90a6ee765a42c598c82a1fec92d3f8cbf7afc8d746aa6d964ba72b0ec77df0",
+    "archive_sha256": "1071b531a3985ecb08d474651f73cedaf5aeb73cec1108b19daf764848fb4102"
+  },
+  "independent": "PENDING",
+  "full_ci": "PENDING",
+  "live": "HOLD",
+  "next": "Full Windows x64/arm64 CI, exact source check, independent acceptance; no merge until gates pass."
+}
