@@ -1,0 +1,93 @@
+"use strict";
+const path = require("node:path");
+const { pathToFileURL } = require("node:url");
+const { BrowserWindow, screen, session, ipcMain } = require("electron");
+const {readLocalHardware,projectManager}=require("./observation.cjs");
+const {createSnapshotReader}=require("./snapshot-transport.cjs");
+
+async function createWindow({localReader=readLocalHardware,managerReader=null,managerProfile=null}={}) {
+  // Trusted main-process provisioning only. Default launch remains disconnected;
+  // no automatic discovery of the installed Manager or Client credentials.
+  if(managerProfile!==null){
+    if(managerReader!==null)throw Error("Ambiguous observation source");
+    managerReader=createSnapshotReader(managerProfile);
+  }
+  const ui = path.join(__dirname, "ui");
+  const entry = path.join(ui, "index.html");
+  const allowed = new Set(["index.html", "manager.css", "manager.js"]
+    .map(name => pathToFileURL(path.join(ui, name)).href));
+  // Ephemeral partition, no access to the existing Manager/Client profile.
+  const isolated = session.fromPartition("neuropolis-manager-desktop-ui");
+  isolated.setPermissionRequestHandler((_contents, _permission, done) => done(false));
+  isolated.setPermissionCheckHandler(() => false);
+  isolated.webRequest.onBeforeRequest((details, done) => {
+    done({ cancel: !allowed.has(details.url) });
+  });
+  const area = screen.getPrimaryDisplay().workAreaSize;
+  const win = new BrowserWindow({
+    title: "Нейрополис — Manager",
+    width: Math.min(1320, area.width),
+    height: Math.min(860, area.height),
+    minWidth: Math.min(720, area.width),
+    minHeight: Math.min(480, area.height),
+    show: false,
+    frame: true,
+    resizable: true,
+    maximizable: true,
+    minimizable: true,
+    autoHideMenuBar: true,
+    backgroundColor: "#0c1017",
+    icon: path.join(__dirname, "neuropolis.ico"),
+    webPreferences: {
+      session: isolated,
+      preload: path.join(__dirname,"preload.cjs"),
+      nodeIntegration: false,
+      contextIsolation: true,
+      sandbox: true,
+      webSecurity: true,
+      allowRunningInsecureContent: false,
+      webviewTag: false,
+      devTools: false,
+      spellcheck: false
+    }
+  });
+  win.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
+  win.webContents.on("will-navigate", event => event.preventDefault());
+  win.webContents.on("will-redirect", event => event.preventDefault());
+  win.webContents.on("will-attach-webview", event => event.preventDefault());
+  // A single read-only IPC channel, no paths/commands/credentials supplied by renderer.
+  // managerReader/profile is a trusted main-process dependency; default launch remains unbound.
+  let pending=null;
+  const channel="mgui:read-observation";
+  const read=async(event,...args)=>{
+    if(args.length||event.sender!==win.webContents||!event.senderFrame||
+        event.senderFrame!==win.webContents.mainFrame||
+        event.senderFrame.url!==pathToFileURL(entry).href)throw Error("Observation denied");
+    if(!pending){
+      pending=(async()=>{
+        const local=await Promise.resolve().then(localReader).catch(()=>({cpu:null,ram:null}));
+        let manager=null;
+        if(managerReader){
+          try{
+            const value=await managerReader();
+            manager=projectManager(value?.snapshot,value?.identity);
+          }catch(_){}
+        }
+        // Local reader is internal; no private fields passed to renderer.
+        return {local:{cpu:local?.cpu??null,ram:local?.ram??null},manager};
+      })().finally(()=>{pending=null;});
+    }
+    return pending;
+  };
+  ipcMain.handle(channel,read);
+  win.once("closed",()=>ipcMain.removeHandler(channel));
+  try {
+    await win.loadFile(entry);
+    win.show();
+    return win;
+  } catch (error) {
+    if (!win.isDestroyed()) win.destroy();
+    throw error;
+  }
+}
+module.exports = { createWindow };

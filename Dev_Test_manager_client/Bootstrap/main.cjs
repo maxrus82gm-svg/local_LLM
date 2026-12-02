@@ -1,0 +1,10 @@
+"use strict";
+const fs=require("node:fs"), path=require("node:path"), {app}=require("electron");
+const root=path.resolve(__dirname,"..","..","..","..","..");
+const profile=path.resolve(process.env.NEUROPOLIS_DEV_PROFILE||"");
+if(!profile.startsWith(path.join(root,".profiles")+path.sep)||!(/^[0-9a-f]{40}$/.test(path.basename(profile))))throw Error("Invalid isolated profile");
+fs.mkdirSync(profile,{recursive:true});
+app.setPath("userData",profile);
+app.setPath("sessionData",profile);
+require("./main.cjs");
+app.setAppUserModelId("org.neuropolis.manager.devtest");
