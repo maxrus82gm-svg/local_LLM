@@ -44,6 +44,23 @@ jobs:
             node --check $file.FullName
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
+      - name: PowerShell parser regression before packaging
+        shell: pwsh
+        run: |
+          $files = @(Get-ChildItem Manager_Ultra_LLM/Desktop -Recurse -File -Filter *.ps1)
+          if ($files.Count -lt 3) { throw 'PowerShell sources missing.' }
+          foreach ($file in $files) {
+            $tokens = $null
+            $errors = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile($file.FullName,[ref]$tokens,[ref]$errors)
+            if ($errors.Count -ne 0) { throw ("PowerShell syntax: " + $file.Name + ": " + ($errors.Message -join '; ')) }
+          }
+          # Negative oracle: malformed PowerShell must produce parser errors.
+          $tokens = $null
+          $errors = $null
+          [void][System.Management.Automation.Language.Parser]::ParseInput('if ($true { Write-Output 1 }',[ref]$tokens,[ref]$errors)
+          if ($errors.Count -eq 0) { throw 'Parser negative control missed invalid syntax.' }
+          @{status='PASS';parsed=$files.Count;negative='invalid syntax rejected'} | ConvertTo-Json | Set-Content Test/mgui/parser-results.json
       - name: Reject tampered Electron download
         shell: pwsh
         run: |
@@ -92,6 +109,7 @@ jobs:
           name: Manager-desktop-QA-${{ matrix.arch }}
           path: |
             Test/mgui/hash-negative.json
+            Test/mgui/parser-results.json
             Test/mgui/build/build.json
             Test/mgui/qa/*-results.json
             Test/mgui/qa/desktop-*.png

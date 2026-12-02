@@ -91,13 +91,27 @@ try {
     $before = (Get-FileHash -LiteralPath $link).Hash
     & $script -DestinationDirectory $shortcutDir
     if ((Get-FileHash -LiteralPath $link).Hash -ne $before) { throw 'Idempotent shortcut call changed file.' }
+    # Same target but different icon index must also be refused.
+    $s.IconLocation = (Join-Path $dist 'resources\app\neuropolis.ico') + ',1'
+    $s.Save()
+    $before = (Get-FileHash -LiteralPath $link).Hash
+    $denied = $false
+    try { & $script -DestinationDirectory $shortcutDir } catch {
+        if ($_.Exception.Message -notmatch 'Ярлык уже существует') { throw }
+        $denied = $true
+    }
+    if (-not $denied -or (Get-FileHash -LiteralPath $link).Hash -ne $before) { throw 'Different icon overwritten.' }
+    $s.IconLocation = (Join-Path $dist 'resources\app\neuropolis.ico') + ',0'
     $s.TargetPath = Join-Path $env:WINDIR 'System32\notepad.exe'
     $s.Save()
     $before = (Get-FileHash -LiteralPath $link).Hash
     $denied = $false
-    try { & $script -DestinationDirectory $shortcutDir } catch { $denied = $true }
+    try { & $script -DestinationDirectory $shortcutDir } catch {
+        if ($_.Exception.Message -notmatch 'Ярлык уже существует') { throw }
+        $denied = $true
+    }
     if (-not $denied -or (Get-FileHash -LiteralPath $link).Hash -ne $before) { throw 'Unrelated shortcut overwritten.' }
-    Add-Check 'MGUI-SHORTCUT-NEGATIVE' 'PASS' 'Target, working directory, icon, idempotency and refusal to overwrite verified.'
+    Add-Check 'MGUI-SHORTCUT-NEGATIVE' 'PASS' 'Target, working directory, icon, idempotency and refusal to overwrite different icon/target verified.'
     $fixture = Join-Path $out 'ui-fixture'
     Copy-Item -LiteralPath $dist -Destination $fixture -Recurse
     $app = Join-Path $fixture 'resources\app'
