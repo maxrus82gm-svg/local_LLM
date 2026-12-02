@@ -79,39 +79,77 @@ try {
     }
     Start-Checked $exe $dist $true
     Add-Check 'MGUI-PACKAGED-EXE' 'PASS' 'Real relocated executable launched expected native window and closed normally.'
-    $shortcutDir = Join-Path $out 'Desktop fixture'
-    New-Item -ItemType Directory -Path $shortcutDir | Out-Null
-    $script = Join-Path $dist 'Create-DesktopShortcut.ps1'
-    & $script -DestinationDirectory $shortcutDir
-    $link = Join-Path $shortcutDir 'Нейрополис Manager.lnk'
-    $shell = New-Object -ComObject WScript.Shell
-    $s = $shell.CreateShortcut($link)
-    if ($s.TargetPath -ne $exe -or $s.WorkingDirectory -ne $dist -or $s.Arguments -or
-        $s.IconLocation -notmatch 'neuropolis\.ico,\s*0$') { throw 'Shortcut properties mismatch.' }
-    $before = (Get-FileHash -LiteralPath $link).Hash
-    & $script -DestinationDirectory $shortcutDir
-    if ((Get-FileHash -LiteralPath $link).Hash -ne $before) { throw 'Idempotent shortcut call changed file.' }
-    # Same target but different icon index must also be refused.
-    $s.IconLocation = (Join-Path $dist 'resources\app\neuropolis.ico') + ',1'
-    $s.Save()
-    $before = (Get-FileHash -LiteralPath $link).Hash
-    $denied = $false
-    try { & $script -DestinationDirectory $shortcutDir } catch {
-        if ($_.Exception.Message -notmatch 'Ярлык уже существует') { throw }
-        $denied = $true
+    # Separate isolated check of the actual Windows PowerShell -File host
+    # used by Install-Shortcut.cmd. Never create a link on the real desktop.
+    $legacyDir = Join-Path $out 'Windows PowerShell ярлык'
+    New-Item -ItemType Directory -Path $legacyDir | Out-Null
+    $legacyScript = Join-Path $dist 'Create-DesktopShortcut.ps1'
+    $legacyExe = Join-Path $env:WINDIR 'System32\WindowsPowerShell\v1.0\powershell.exe'
+    $legacyResult = @{status='FAIL';stage='legacy host invocation';exit_code=$null;detail='Not completed'}
+    try {
+        $legacyOutput = @(& $legacyExe -NoProfile -NonInteractive -File $legacyScript -DestinationDirectory $legacyDir 2>&1)
+        $legacyResult.exit_code = $LASTEXITCODE
+        $legacyResult.detail = ($legacyOutput | Out-String).Trim()
+        if ($legacyResult.exit_code -ne 0) { throw 'Windows PowerShell shortcut creation failed.' }
+        $legacyResult.stage = 'legacy link readback'
+        $legacyLink = Join-Path $legacyDir 'Нейрополис Manager.lnk'
+        if (-not (Test-Path -LiteralPath $legacyLink -PathType Leaf)) { throw 'Legacy host did not create a shortcut.' }
+        $legacyShell = New-Object -ComObject WScript.Shell
+        $legacyShortcut = $legacyShell.CreateShortcut($legacyLink)
+        if ($legacyShortcut.TargetPath -ne $exe -or $legacyShortcut.WorkingDirectory -ne $dist -or
+            $legacyShortcut.Arguments -or $legacyShortcut.IconLocation -notmatch ',\s*0$' -or
+            ($legacyShortcut.IconLocation -replace ',\s*0$','') -ne (Join-Path $dist 'resources\app\neuropolis.ico')) {
+            throw 'Legacy host shortcut properties mismatch.'
+        }
+        $legacyResult.status = 'PASS'
+        $legacyResult.detail = 'Windows PowerShell -File created the expected shortcut in an isolated Unicode destination.'
+    } catch {
+        $legacyResult.error = $_.Exception.Message
+        if ($null -eq $legacyResult.exit_code) { $legacyResult.detail = 'Native invocation did not return normally.' }
     }
-    if (-not $denied -or (Get-FileHash -LiteralPath $link).Hash -ne $before) { throw 'Different icon overwritten.' }
-    $s.IconLocation = (Join-Path $dist 'resources\app\neuropolis.ico') + ',0'
-    $s.TargetPath = Join-Path $env:WINDIR 'System32\notepad.exe'
-    $s.Save()
-    $before = (Get-FileHash -LiteralPath $link).Hash
-    $denied = $false
-    try { & $script -DestinationDirectory $shortcutDir } catch {
-        if ($_.Exception.Message -notmatch 'Ярлык уже существует') { throw }
-        $denied = $true
+    $legacyResult | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $out 'shortcut-host-results.json') -Encoding UTF8
+    Add-Check 'MGUI-SHORTCUT-WINDOWS-POWERSHELL' $legacyResult.status ($legacyResult.stage + ': ' + $legacyResult.detail)
+    $shortcutError = $null
+    try {
+        $shortcutDir = Join-Path $out 'Desktop fixture'
+        New-Item -ItemType Directory -Path $shortcutDir | Out-Null
+        $script = Join-Path $dist 'Create-DesktopShortcut.ps1'
+        & $script -DestinationDirectory $shortcutDir
+        $link = Join-Path $shortcutDir 'Нейрополис Manager.lnk'
+        $shell = New-Object -ComObject WScript.Shell
+        $s = $shell.CreateShortcut($link)
+        if ($s.TargetPath -ne $exe -or $s.WorkingDirectory -ne $dist -or $s.Arguments -or
+            $s.IconLocation -notmatch ',\s*0$' -or
+            ($s.IconLocation -replace ',\s*0$','') -ne (Join-Path $dist 'resources\app\neuropolis.ico')) { throw 'Shortcut properties mismatch.' }
+        $before = (Get-FileHash -LiteralPath $link).Hash
+        & $script -DestinationDirectory $shortcutDir
+        if ((Get-FileHash -LiteralPath $link).Hash -ne $before) { throw 'Idempotent shortcut call changed file.' }
+        # Same target but different icon index must also be refused.
+        $s.IconLocation = (Join-Path $dist 'resources\app\neuropolis.ico') + ',1'
+        $s.Save()
+        $before = (Get-FileHash -LiteralPath $link).Hash
+        $denied = $false
+        try { & $script -DestinationDirectory $shortcutDir } catch {
+            if ($_.Exception.Message -notmatch 'Ярлык уже существует') { throw }
+            $denied = $true
+        }
+        if (-not $denied -or (Get-FileHash -LiteralPath $link).Hash -ne $before) { throw 'Different icon overwritten.' }
+        $s.IconLocation = (Join-Path $dist 'resources\app\neuropolis.ico') + ',0'
+        $s.TargetPath = Join-Path $env:WINDIR 'System32\notepad.exe'
+        $s.Save()
+        $before = (Get-FileHash -LiteralPath $link).Hash
+        $denied = $false
+        try { & $script -DestinationDirectory $shortcutDir } catch {
+            if ($_.Exception.Message -notmatch 'Ярлык уже существует') { throw }
+            $denied = $true
+        }
+        if (-not $denied -or (Get-FileHash -LiteralPath $link).Hash -ne $before) { throw 'Unrelated shortcut overwritten.' }
+        Add-Check 'MGUI-SHORTCUT-NEGATIVE' 'PASS' 'Target, working directory, icon, idempotency and refusal to overwrite different icon/target verified.'
+    } catch {
+        $shortcutError = $_.Exception.Message
+        Add-Check 'MGUI-SHORTCUT-NEGATIVE' 'FAIL' $shortcutError
     }
-    if (-not $denied -or (Get-FileHash -LiteralPath $link).Hash -ne $before) { throw 'Unrelated shortcut overwritten.' }
-    Add-Check 'MGUI-SHORTCUT-NEGATIVE' 'PASS' 'Target, working directory, icon, idempotency and refusal to overwrite different icon/target verified.'
+    # Keep independent renderer evidence, but do not turn shortcut failure into PASS.
     $fixture = Join-Path $out 'ui-fixture'
     Copy-Item -LiteralPath $dist -Destination $fixture -Recurse
     $app = Join-Path $fixture 'resources\app'
@@ -125,6 +163,9 @@ try {
     $ui = Get-Content -LiteralPath (Join-Path $out 'ui-results.json') -Raw | ConvertFrom-Json
     if ($ui.status -ne 'PASS' -or @($ui.results).Count -ne 6) { throw 'UI QA missing or incomplete.' }
     Add-Check 'MGUI-UI-FIXTURE' 'PASS' 'Six real Electron renderer/window checks; actual screenshots in evidence.'
+    if ($shortcutError -or $legacyResult.status -ne 'PASS') {
+        throw ('Shortcut QA failed: current host=' + $shortcutError + '; Windows PowerShell=' + $legacyResult.status + ' (' + $legacyResult.stage + ')')
+    }
     @{status='PASS';checks=$checks;scope='Windows x64; actual ZIP and synthetic UI; production NOT RUN'} |
         ConvertTo-Json -Depth 10 | Set-Content -LiteralPath (Join-Path $out 'package-results.json') -Encoding UTF8
 } catch {
