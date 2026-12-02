@@ -13,7 +13,11 @@ New-Item -ItemType Directory -Path $scratch | Out-Null
 $env:TEMP=$scratch
 $env:TMP=$scratch
 $env:GITHUB_SHA=$src.source_commit
-& (Join-Path $root 'Manager\Desktop\Build-Desktop.ps1') -Architecture x64 -OutputDirectory $out
+$archive=Join-Path $scratch 'electron-v45.5.0-win32-x64.zip'
+$url='https://github.com/electron/electron/releases/download/v45.5.0/electron-v45.5.0-win32-x64.zip'
+& curl.exe --fail --location --connect-timeout 15 --max-time 300 --silent --show-error --output $archive $url
+if ($LASTEXITCODE -ne 0) { throw ('Electron download failed: '+$LASTEXITCODE) }
+& (Join-Path $root 'Manager\Desktop\Build-Desktop.ps1') -Architecture x64 -OutputDirectory $out -ElectronArchive $archive
 $dist=Join-Path $out 'NeuropolisManager-win-x64'
 $app=Join-Path $dist 'resources\app'
 Copy-Item -LiteralPath (Join-Path $root 'Bootstrap\main.cjs') -Destination (Join-Path $app 'dev-bootstrap.cjs')
