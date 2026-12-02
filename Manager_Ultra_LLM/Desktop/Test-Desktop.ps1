@@ -16,7 +16,9 @@ function Add-Check([string]$Id,[string]$Status,[string]$Detail) {
     $checks.Add(@{id=$Id;status=$Status;detail=$Detail})
 }
 function Start-Checked([string]$Exe,[string]$Working,[bool]$WaitForWindow) {
-    $p = Start-Process -FilePath $Exe -WorkingDirectory $Working -PassThru
+    $p = if ($Working) { Start-Process -FilePath $Exe -WorkingDirectory $Working -PassThru }
+         else { Start-Process -FilePath $Exe -PassThru }
+    if ($null -eq $p) { throw 'Launch did not return an owned process handle.' }
     try {
         if ($WaitForWindow) {
             $deadline = [DateTime]::UtcNow.AddSeconds(35)
@@ -112,8 +114,30 @@ try {
     }
     @{scope='historical WScript.Shell diagnostic only';results=$probeRows} |
         ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $out 'shortcut-probe-results.json') -Encoding UTF8
-    # Separate isolated check of the actual Windows PowerShell -File host
-    # used by Install-Shortcut.cmd. Never create a link on the real desktop.
+    # #191 proved WScript.Shell cannot set the controlled Unicode target and
+    # disagrees on readback of native-created links. Keep its field-by-field
+    # observations, but gate on a separate Electron/Chromium Unicode reader,
+    # byte-preservation tests and a real Shell launch of the positive link.
+    $shortcutFixtures = [Collections.Generic.List[object]]::new()
+    $legacyReads = [Collections.Generic.List[object]]::new()
+    $ico = Join-Path $dist 'resources\app\neuropolis.ico'
+    function Record-LinkFixture([string]$Id,[string]$File,[string]$Target,[string]$Cwd,[string]$Icon,[int]$Index,[string]$Arguments,[bool]$Valid) {
+        $shortcutFixtures.Add(@{id=$Id;path=$File;target=$Target;cwd=$Cwd;icon=$Icon;iconIndex=$Index;args=$Arguments;valid=$Valid})
+        if (-not $Valid) { return }
+        $row = @{id=$Id;status='FAIL'}
+        try {
+            $oldShell = New-Object -ComObject WScript.Shell
+            $oldLink = $oldShell.CreateShortcut($File)
+            $row.targetMatches = ($oldLink.TargetPath -eq $Target)
+            $row.cwdMatches = ($oldLink.WorkingDirectory -eq $Cwd)
+            $row.argsMatch = (([string]$oldLink.Arguments) -ceq $Arguments)
+            $row.iconMatches = (($oldLink.IconLocation -replace ',\s*\d+$','') -eq $Icon)
+            $row.iconIndexMatches = ($oldLink.IconLocation -match (',\s*' + $Index + '$'))
+            if ($row.targetMatches -and $row.cwdMatches -and $row.argsMatch -and $row.iconMatches -and $row.iconIndexMatches) { $row.status='PASS' }
+        } catch { $row.error=$_.Exception.Message }
+        $legacyReads.Add($row)
+    }
+    # Actual Windows PowerShell -File host from Install-Shortcut.cmd.
     $legacyDir = Join-Path $out 'Windows PowerShell ярлык'
     New-Item -ItemType Directory -Path $legacyDir | Out-Null
     $legacyScript = Join-Path $dist 'Create-DesktopShortcut.ps1'
@@ -124,24 +148,17 @@ try {
         $legacyResult.exit_code = $LASTEXITCODE
         $legacyResult.detail = ($legacyOutput | Out-String).Trim()
         if ($legacyResult.exit_code -ne 0) { throw 'Windows PowerShell shortcut creation failed.' }
-        $legacyResult.stage = 'legacy link readback'
+        $legacyResult.stage = 'legacy link existence and idempotence'
         $legacyLink = Join-Path $legacyDir 'Нейрополис Manager.lnk'
         if (-not (Test-Path -LiteralPath $legacyLink -PathType Leaf)) { throw 'Legacy host did not create a shortcut.' }
-        $legacyShell = New-Object -ComObject WScript.Shell
-        $legacyShortcut = $legacyShell.CreateShortcut($legacyLink)
-        if ($legacyShortcut.TargetPath -ne $exe -or $legacyShortcut.WorkingDirectory -ne $dist -or
-            $legacyShortcut.Arguments -or $legacyShortcut.IconLocation -notmatch ',\s*0$' -or
-            ($legacyShortcut.IconLocation -replace ',\s*0$','') -ne (Join-Path $dist 'resources\app\neuropolis.ico')) {
-            throw 'Legacy host shortcut properties mismatch.'
-        }
+        Record-LinkFixture 'windows-powershell' $legacyLink $exe $dist $ico 0 '' $true
         $legacyResult.method = ($legacyOutput | Out-String).Trim()
-        $legacyResult.stage = 'legacy idempotent invocation'
         $legacyBefore = (Get-FileHash -LiteralPath $legacyLink).Hash
         $repeatOutput = @(& $legacyExe -NoProfile -NonInteractive -File $legacyScript -DestinationDirectory $legacyDir 2>&1)
         if ($LASTEXITCODE -ne 0 -or ($repeatOutput | Out-String) -notmatch 'DESKTOP_SHORTCUT_ALREADY_VALID' -or
             (Get-FileHash -LiteralPath $legacyLink).Hash -ne $legacyBefore) { throw 'Legacy host idempotence failed.' }
         $legacyResult.status = 'PASS'
-        $legacyResult.detail = 'Windows PowerShell -File created and rechecked the expected shortcut in an isolated Unicode destination.'
+        $legacyResult.detail = 'Windows PowerShell -File created and rechecked the link; independent properties verified by separate gate.'
     } catch {
         $legacyResult.error = $_.Exception.Message
         if ($null -eq $legacyResult.exit_code) { $legacyResult.detail = 'Native invocation did not return normally.' }
@@ -155,58 +172,53 @@ try {
         $script = Join-Path $dist 'Create-DesktopShortcut.ps1'
         & $script -DestinationDirectory $shortcutDir
         $link = Join-Path $shortcutDir 'Нейрополис Manager.lnk'
-        $shell = New-Object -ComObject WScript.Shell
-        $s = $shell.CreateShortcut($link)
-        if ($s.TargetPath -ne $exe -or $s.WorkingDirectory -ne $dist -or $s.Arguments -or
-            $s.IconLocation -notmatch ',\s*0$' -or
-            ($s.IconLocation -replace ',\s*0$','') -ne (Join-Path $dist 'resources\app\neuropolis.ico')) { throw 'Shortcut properties mismatch.' }
+        if (-not (Test-Path -LiteralPath $link -PathType Leaf)) { throw 'Current host did not create a shortcut.' }
+        Record-LinkFixture 'pwsh' $link $exe $dist $ico 0 '' $true
         $before = (Get-FileHash -LiteralPath $link).Hash
         $again = @(& $script -DestinationDirectory $shortcutDir)
         if (($again | Out-String) -notmatch 'DESKTOP_SHORTCUT_ALREADY_VALID' -or
             (Get-FileHash -LiteralPath $link).Hash -ne $before) { throw 'Idempotent shortcut call changed file.' }
-        # Generate real negative fixtures using the native writer; independent
-        # WScript property readback proves each mismatch before the refusal test.
-        $ico = Join-Path $dist 'resources\app\neuropolis.ico'
+        # Keep each actual link for independent readback after the refusal.
         foreach ($negative in @(
-            @{name='different icon index';target=$exe;index=1;args=''},
-            @{name='different target';target=(Join-Path $env:WINDIR 'System32\cmd.exe');index=0;args=''},
-            @{name='different arguments';target=$exe;index=0;args='--fixture-only'}
+            @{id='wrong-icon';target=$exe;index=1;args=''},
+            @{id='wrong-target';target=(Join-Path $env:WINDIR 'System32\cmd.exe');index=0;args=''},
+            @{id='wrong-arguments';target=$exe;index=0;args='--fixture-only'}
         )) {
-            Remove-Item -LiteralPath $link
-            $null = [Neuropolis.ManagerDesktop.NativeShortcut]::CreateNew($link,$negative.target,$dist,$ico,$negative.index,$negative.args,'QA fixture only')
-            $bad = $shell.CreateShortcut($link)
-            if ($bad.TargetPath -ne $negative.target -or $bad.WorkingDirectory -ne $dist -or
-                ([string]$bad.Arguments) -cne ([string]$negative.args) -or
-                $bad.IconLocation -notmatch (',\s*' + $negative.index + '$') -or
-                ($bad.IconLocation -replace ',\s*\d+$','') -ne $ico) {
-                throw ('Negative fixture property mismatch: ' + $negative.name)
-            }
-            $before = (Get-FileHash -LiteralPath $link).Hash
+            $negativeDir = Join-Path $out $negative.id
+            New-Item -ItemType Directory -Path $negativeDir | Out-Null
+            $badLink = Join-Path $negativeDir 'Нейрополис Manager.lnk'
+            $null = [Neuropolis.ManagerDesktop.NativeShortcut]::CreateNew($badLink,$negative.target,$dist,$ico,$negative.index,$negative.args,'QA fixture only')
+            Record-LinkFixture $negative.id $badLink $negative.target $dist $ico $negative.index $negative.args $true
+            $before = (Get-FileHash -LiteralPath $badLink).Hash
             $denied = $false
-            try { & $script -DestinationDirectory $shortcutDir } catch {
+            try { & $script -DestinationDirectory $negativeDir } catch {
                 if ($_.Exception.Message -notmatch 'Ярлык уже существует') { throw }
                 $denied = $true
             }
-            if (-not $denied -or (Get-FileHash -LiteralPath $link).Hash -ne $before) {
-                throw ('Existing shortcut overwritten: ' + $negative.name)
+            if (-not $denied -or (Get-FileHash -LiteralPath $badLink).Hash -ne $before) {
+                throw ('Existing shortcut overwritten: ' + $negative.id)
             }
         }
-        # Malformed existing files must also remain byte-for-byte unchanged.
-        Remove-Item -LiteralPath $link
-        [IO.File]::WriteAllText($link,'not a Shell link')
-        $before = (Get-FileHash -LiteralPath $link).Hash
+        $malformedDir = Join-Path $out 'malformed-link'
+        New-Item -ItemType Directory -Path $malformedDir | Out-Null
+        $malformedLink = Join-Path $malformedDir 'Нейрополис Manager.lnk'
+        [IO.File]::WriteAllText($malformedLink,'not a Shell link')
+        Record-LinkFixture 'malformed' $malformedLink '' '' '' 0 '' $false
+        $before = (Get-FileHash -LiteralPath $malformedLink).Hash
         $denied = $false
-        try { & $script -DestinationDirectory $shortcutDir } catch {
+        try { & $script -DestinationDirectory $malformedDir } catch {
             if ($_.Exception.Message -notmatch 'Ярлык уже существует') { throw }
             $denied = $true
         }
-        if (-not $denied -or (Get-FileHash -LiteralPath $link).Hash -ne $before) { throw 'Malformed link overwritten.' }
-        if (@(Get-ChildItem -LiteralPath $shortcutDir -Force -Filter '.neuropolis-*.lnk').Count -ne 0) { throw 'Temporary shortcut leaked.' }
-        Add-Check 'MGUI-SHORTCUT-NEGATIVE' 'PASS' 'Target, working directory, exact icon, idempotency; wrong icon/target/arguments and malformed link refusal, byte preservation and temp cleanup verified.'
+        if (-not $denied -or (Get-FileHash -LiteralPath $malformedLink).Hash -ne $before) { throw 'Malformed link overwritten.' }
+        if (@(Get-ChildItem -LiteralPath $out -Recurse -Force -Filter '.neuropolis-*.lnk').Count -ne 0) { throw 'Temporary shortcut leaked.' }
+        Add-Check 'MGUI-SHORTCUT-NEGATIVE' 'PASS' 'Both positive host creation/idempotence gates plus wrong icon/target/arguments and malformed link refusal, byte preservation and temp cleanup; separate independent properties gate required.'
     } catch {
         $shortcutError = $_.Exception.Message
         Add-Check 'MGUI-SHORTCUT-NEGATIVE' 'FAIL' $shortcutError
     }
+    @{fixtures=$shortcutFixtures;legacyReadback=$legacyReads;scope='isolated fixture; legacy WScript readback diagnostic only'} |
+        ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $out 'shortcut-fixtures-results.json') -Encoding UTF8
     # Keep independent renderer evidence, but do not turn shortcut failure into PASS.
     $fixture = Join-Path $out 'ui-fixture'
     Copy-Item -LiteralPath $dist -Destination $fixture -Recurse
@@ -219,11 +231,16 @@ try {
     $env:NEUROPOLIS_MGUI_QA_DIR = $out
     Start-Checked (Join-Path $fixture 'NeuropolisManager.exe') $fixture $false
     $ui = Get-Content -LiteralPath (Join-Path $out 'ui-results.json') -Raw | ConvertFrom-Json
-    if ($ui.status -ne 'PASS' -or @($ui.results).Count -ne 6) { throw 'UI QA missing or incomplete.' }
+    if ($ui.status -ne 'PASS' -or @($ui.results).Count -ne 7 -or
+        @($ui.results | Where-Object { $_.id -eq 'MGUI-SHORTCUT-INDEPENDENT-READBACK' -and $_.status -eq 'PASS' }).Count -ne 1) { throw 'UI or independent shortcut QA missing or incomplete.' }
     Add-Check 'MGUI-UI-FIXTURE' 'PASS' 'Six real Electron renderer/window checks; actual screenshots in evidence.'
+    Add-Check 'MGUI-SHORTCUT-INDEPENDENT-READBACK' 'PASS' 'Electron shell.readShortcutLink verified all five real links and rejected malformed link.'
     if ($shortcutError -or $legacyResult.status -ne 'PASS') {
         throw ('Shortcut QA failed: current host=' + $shortcutError + '; Windows PowerShell=' + $legacyResult.status + ' (' + $legacyResult.stage + ')')
     }
+    # The actual shell link, not the EXE path, must open and close its native window.
+    Start-Checked $link '' $true
+    Add-Check 'MGUI-SHORTCUT-LAUNCH' 'PASS' 'Windows Shell opened the verified .lnk and the owned native window closed normally.'
     @{status='PASS';checks=$checks;scope='Windows x64; actual ZIP and synthetic UI; production NOT RUN'} |
         ConvertTo-Json -Depth 10 | Set-Content -LiteralPath (Join-Path $out 'package-results.json') -Encoding UTF8
 } catch {

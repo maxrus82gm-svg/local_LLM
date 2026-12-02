@@ -3,7 +3,7 @@
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const path=require("node:path");
-const {app,Menu,nativeImage}=require("electron");
+const {app,Menu,nativeImage,shell}=require("electron");
 const {createWindow}=require("./window.cjs");
 const out=process.env.NEUROPOLIS_MGUI_QA_DIR;
 if(!out||!path.isAbsolute(out))throw new Error("Missing isolated QA output directory");
@@ -156,6 +156,34 @@ async function run(){
     await click("#nav-overview");
     const overview=await screenshot("desktop-overview.png");
     return {measurements,compact,wide,overview,physicalDpi:"NOT RUN — Chromium zoom simulation"};
+  });
+  await check("MGUI-SHORTCUT-INDEPENDENT-READBACK",async()=>{
+    // Read the actual .lnk through Chromium's native implementation, not
+    // through the production C# writer/reader or the failing WScript layer.
+    const evidence=JSON.parse(fs.readFileSync(path.join(out,"shortcut-fixtures-results.json"),"utf8").replace(/^\uFEFF/,""));
+    const required=["windows-powershell","pwsh","wrong-icon","wrong-target","wrong-arguments","malformed"];
+    assert.deepEqual(evidence.fixtures.map(f=>f.id).sort(),required.slice().sort());
+    const samePath=(actual,expected)=>assert.equal(typeof actual==="string"?actual.toLowerCase():actual,expected.toLowerCase());
+    const verified=[];
+    for(const f of evidence.fixtures){
+      const relative=path.relative(out,f.path);
+      assert.ok(relative&&!path.isAbsolute(relative)&&relative!==".."&&!relative.startsWith(".."+path.sep),"Fixture path escape");
+      assert.ok(fs.statSync(f.path).isFile(),"Missing real link: "+f.id);
+      if(f.id==="malformed"){
+        assert.equal(f.valid,false);
+        assert.throws(()=>shell.readShortcutLink(f.path),"Malformed .lnk was accepted");
+      }else{
+        assert.equal(f.valid,true);
+        const actual=shell.readShortcutLink(f.path);
+        samePath(actual.target,f.target);
+        samePath(actual.cwd,f.cwd);
+        samePath(actual.icon,f.icon);
+        assert.equal(actual.iconIndex,f.iconIndex,f.id+" icon index");
+        assert.equal(actual.args??"",f.args,f.id+" arguments");
+      }
+      verified.push(f.id);
+    }
+    return {reader:"Electron shell.readShortcutLink",verified,legacyReadback:evidence.legacyReadback};
   });
 }
 run().then(()=>{
