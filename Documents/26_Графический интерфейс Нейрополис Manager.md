@@ -78,7 +78,7 @@
 | MGUI-03A.1, №200 | Отдельный черновик первого запуска: идентификатор/имя, каталоги Colibri и моделей, валидация формата и сохранение. HOME AUTHOR 11/11 PASS; Electron CI и независимая проверка PENDING. Не полный конфиг ядра. |
 | MGUI-03A.1, №201 | CI #200: 9/9 GUI PASS, итоговый gate ошибочно отклонил 9 вместо 8. Исправлен строгий контроль всех ID; HOME AUTHOR RED/GREEN 26/26 exit0. Полный CI и independent PENDING. |
 | MGUI-03A.2, №202 | Выбор папок Colibri/моделей из GUI, проверка доступности каталога и штатной структуры, без сканирования/запуска/автосохранения. 13 unit cases, новый UI selector; CI PENDING. |
-| MGUI-03B.1, №203 | №202 CI SUCCESS. OFFLINE preflight: штатный AST-контракт Colibri, bounded markers моделей, каноническая проверка свежего config в памяти. 19 тестов; CI PENDING. GUI worker/TLS/сохранение и запуск OPEN. |
+| MGUI-03B.1, №203 | №202 CI SUCCESS. OFFLINE preflight: штатный AST-контракт Colibri, bounded markers моделей, каноническая проверка свежего config в памяти. 19/19 PASS, core CI 47030858426 SUCCESS; отдельный Desktop CI #203 не найден. GUI worker/TLS/сохранение и запуск OPEN. |
 | Тестовый стенд HOME | Постоянный каталог Dev_Test_manager_client опубликован в main и GPT_2_local; тестовый Electron Manager собран и запущен, изолированный профиль. Владелец визуально подтвердил окно. Боевой Manager оставался отдельным и не заменён. |
 
 **Текущий статус:** MGUI IN PROGRESS. Реальное управление ядром, полный чистый мастер настройки, подключение Colibri и запуск моделей из GUI — OPEN/NOT RUN; первый инкремент черновика MGUI-03A.1 выполнен частично, HOME AUTHOR 11/11 PASS. Отображение демонстрационных данных не является доказательством LIVE.
