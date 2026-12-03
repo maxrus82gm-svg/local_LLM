@@ -70,6 +70,12 @@ jobs:
         run: |
           python -B Manager_Ultra_LLM/test_gate2_hardening.py --negative-controls --output Test/ci/results/negative-controls.json
           exit $LASTEXITCODE
+      - name: Fresh setup preflight and canonical config validation (offline)
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        run: |
+          python -B -m unittest discover -s Manager_Ultra_LLM -p test_setup_preflight.py -v
+          exit $LASTEXITCODE
       - name: Manager unit tests (self-contained synthetic CLI contract)
         if: ${{ !cancelled() }}
         shell: pwsh

@@ -510,7 +510,11 @@ def open_network_settings(config_file):
 
 
 def load_config(file: Path):
-    raw = _read_json(file)
+    return validate_config(_read_json(file))
+
+
+def validate_config(raw):
+    """Canonical validation shared with offline first-run setup; no config file write."""
     if not isinstance(raw, dict):
         raise ValueError("Invalid config")
     from windows_process import DEFAULT_PROCESS_INVENTORY_TIMEOUT_SECONDS, validate_process_inventory_timeout
