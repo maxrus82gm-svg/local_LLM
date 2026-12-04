@@ -1,5 +1,7 @@
 # Claude workspace rules
 
+- **TEMP-BLOCK-01 — ACTIVE / PERMANENT / DO NOT DELETE:** read canonical unified signals in document 000 §5.1.4 and current `Documents/27_Блокировка.md` at every entry, before every task (including repeated assignments in the same session), and at handoff/merge. Read both anew at current HEAD; require BLOCK-READ in every task card. No artificial restriction on normal behavior without explicit prior owner approval of ID/scope/test/removal deadline; mark code, register, remove code/marker and verify after test. Report separate mandatory block signal. Ordinary chat LIVE HOLD revoked 04.12.2026; retain genuine authorization, identity, scheduler, data safety and lifecycle scope. Do not override owner merge or task cards.
+
 - On every project entry, new session or assignment, read the current complete `Documents/26_Графический интерфейс Нейрополис Manager.md` (document 26) after the baseline entry documents and before planning/code changes. OWNER MGUI-READ-01 in document 000 applies to all agents. Preserve existing required reading, scope and LIVE gates; report missing document 26 before dependent work.
 
 - Follow the canonical [owner rules](Documents/000_Задачи%20для%20агента.md), including DEC-UL-20261119-WORKSPACE-EVIDENCE-ENTER-015.

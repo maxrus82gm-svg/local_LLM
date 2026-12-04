@@ -8,6 +8,13 @@
   "collapse-color-groups": true,
   "colorGroups": [
     {
+      "query": "file:\"27_Блокировка\"",
+      "color": {
+        "a": 1,
+        "rgb": 15105570
+      }
+    },
+    {
       "query": "file:\"26_Графический интерфейс Нейрополис Manager\" OR file:\"26.1_Рабочий план графического Manager\"",
       "color": {
         "a": 1,
