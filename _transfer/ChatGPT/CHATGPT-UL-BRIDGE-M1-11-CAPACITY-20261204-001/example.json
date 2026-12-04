@@ -1,0 +1,29 @@
+{
+  "capacity_contract": "capacity/1",
+  "bridge_id": "synthetic-bridge",
+  "launch_identity": "synthetic-launch",
+  "manager_id": "synthetic-manager",
+  "slot_id": "synthetic-slot",
+  "target_id": "synthetic-target",
+  "instance_id": "synthetic-instance",
+  "active": 0,
+  "queued": 0,
+  "capacity": 1,
+  "occupancy": "idle",
+  "manager_admission": "free",
+  "unresolved": {
+    "scope": "client_visible",
+    "state": "clear"
+  },
+  "freshness": {
+    "sample_id": "synthetic-sample",
+    "observed_at": "2026-12-04T00:00:00Z",
+    "age_ms": 100,
+    "max_age_ms": 1000,
+    "coherent": true
+  },
+  "preflight": {
+    "verdict": "unknown",
+    "reason": "unresolved_scope_policy_pending"
+  }
+}

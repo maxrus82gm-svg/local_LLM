@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "task_id": "CHATGPT-UL-BRIDGE-M1-11-CAPACITY-20261204-001",
+  "slot": "ChatGPT",
+  "base_sha": "834bc1a92c62edc4aceec9a9c914a13ec20bcb01",
+  "tested_sha": null,
+  "status": "RECONSTRUCTED_REVIEW_DRAFT_NOT_RUN",
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 13019,
+      "sha256": "e02229709c3cbf560c9e4f393b12058a6812ba4952f38f6985808b663c32ab0c"
+    },
+    {
+      "path": "capacity-response.schema.json",
+      "bytes": 4224,
+      "sha256": "9cad8048773719e99e2045875505c67f82639daa20568beabaee73eaa36ae28f"
+    },
+    {
+      "path": "example.json",
+      "bytes": 696,
+      "sha256": "bf88ae75c7e24a82a4376cf7321acc8db27a2b3c6b4b058cf38732a7c9ed71da"
+    },
+    {
+      "path": "test-matrix.md",
+      "bytes": 2356,
+      "sha256": "3698a9ca208a4efb652eaa34bb63f263fa11211f6fc6032ae8dab0302e111ee0"
+    }
+  ]
+}

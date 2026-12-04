@@ -1,0 +1,215 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DRAFT capacity/1 response (not normative)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "capacity_contract",
+    "bridge_id",
+    "launch_identity",
+    "manager_id",
+    "slot_id",
+    "target_id",
+    "instance_id",
+    "active",
+    "queued",
+    "capacity",
+    "occupancy",
+    "manager_admission",
+    "unresolved",
+    "freshness",
+    "preflight"
+  ],
+  "properties": {
+    "capacity_contract": {
+      "const": "capacity/1"
+    },
+    "bridge_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "launch_identity": {
+      "type": "string",
+      "minLength": 1
+    },
+    "manager_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "slot_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "target_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "instance_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "active": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "queued": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "capacity": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1
+    },
+    "occupancy": {
+      "enum": [
+        "idle",
+        "partial",
+        "busy",
+        "unknown"
+      ]
+    },
+    "manager_admission": {
+      "enum": [
+        "free",
+        "blocked",
+        "unknown"
+      ]
+    },
+    "unresolved": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scope",
+        "state"
+      ],
+      "properties": {
+        "scope": {
+          "enum": [
+            "client_visible",
+            "producer_authoritative",
+            "unknown"
+          ]
+        },
+        "state": {
+          "enum": [
+            "clear",
+            "present",
+            "unknown"
+          ]
+        }
+      }
+    },
+    "freshness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sample_id",
+        "observed_at",
+        "age_ms",
+        "max_age_ms",
+        "coherent"
+      ],
+      "properties": {
+        "sample_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "observed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "age_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_age_ms": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "coherent": {
+          "type": "boolean"
+        }
+      }
+    },
+    "preflight": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "verdict",
+        "reason"
+      ],
+      "properties": {
+        "verdict": {
+          "enum": [
+            "eligible_unreserved",
+            "deny",
+            "unknown"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "preflight": {
+            "properties": {
+              "verdict": {
+                "const": "eligible_unreserved"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "active": {
+            "const": 0
+          },
+          "queued": {
+            "const": 0
+          },
+          "capacity": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "occupancy": {
+            "const": "idle"
+          },
+          "manager_admission": {
+            "const": "free"
+          },
+          "unresolved": {
+            "properties": {
+              "state": {
+                "const": "clear"
+              }
+            }
+          },
+          "freshness": {
+            "properties": {
+              "coherent": {
+                "const": true
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$comment": "Draft structural constraints only; cross-field timing, identity, authorization and scope semantics require semantic validation. Client-visible clear is not global clear; policy pending WEB44."
+}
