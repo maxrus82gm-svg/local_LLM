@@ -68,7 +68,7 @@ Codex работает **на компьютере владельца**, поэ�
 
 ### БЛОК 1 — ТЕКУЩАЯ ЗАДАЧА
 
-**СВОБОДЕН.** OWNER 26.11.2026 отменил передачу статистики/панелей Codex до начала исполнения. Исходная постановка сохранена в неизменяемом [№149](https://github.com/maxrus82gm-svg/local_LLM/commit/ab96a65b8f9e6120a3ac7a02d19d816a4f642df4). Работу ведёт непосредственно ChatGPT-координатор на GPT_2_local, ID CHATGPT-UL-MODEL-METRICS-PANELS-20261126-001. Не запускать Codex и не ротировать отменённую карточку как выполненную. Прежний БЛОК 1.1 сохранён.
+**СВОБОДЕН / AWAITING OWNER MANUAL TASK.** Сверка 10.12.2026: локальный HOME и GitHub main №208, blob №07 `e9b0fe7ce1597aeafc18f7aeefd99ac590f16b55`; действующей постановки нет. Владелец вручную вставляет новую TASK и активирует Codex. Подготовленная передача MGUI-03B.2 → MGUI-03C, `CODEX-UL-MGUI-03B2-03C-20261210-001`, ещё не вставлена и не запущена. Отменённая 26.11 постановка статистики Codex не исполнялась; оригинал [№149](https://github.com/maxrus82gm-svg/local_LLM/commit/ab96a65b8f9e6120a3ac7a02d19d816a4f642df4), её последующая работа координатора `CHATGPT-UL-MODEL-METRICS-PANELS-20261126-001` PARTIAL/OPEN. Не считать отменённое выполненным. БЛОК 1.1 сохранён дословно (HOME release drift, OWNER CPU acceptance 25.11 — №05/09/БЛОК4; CUDA OPEN). Исторические `ASSIGNED` внутри оригинала не являются действующим назначением. Перечитать №27 и №000 §5.1.4 перед каждой TASK, зафиксировать BLOCK-READ; GitHub First, DC только LOCAL-PLAN-01 и необходимые локальные действия.
 
 ### БЛОК 1.1 — ПОСЛЕДНЯЯ СДАННАЯ ЗАДАЧА (ДОСЛОВНЫЙ ОРИГИНАЛ)
 
@@ -590,9 +590,9 @@ SHA архива:
 
 ### БЛОК 2 — ПОСЛЕДНИЕ ПЯТЬ ЗАДАЧ (КОРОТКИЙ ИНДЕКС)
 
-- **FIX-UL-HOME-RELEASE-DRIFT-20261124-001 / 24.11:** HOME Manager №127 installed 23/23, restart schema/API/history/registrations/native telemetry PASS; Manager442, Client84, Chrome4 PASS. OWNER real KAT lifecycle/context/UX and CUDA NOT RUN. Оригинал в БЛОКЕ 1.1, report/evidence `Documents/Reports/FIX-UL-HOME-RELEASE-DRIFT-20261124-001/`.
+- **FIX-UL-HOME-RELEASE-DRIFT-20261124-001 / 24.11:** HOME Manager №127 installed 23/23, restart schema/API/history/registrations/native telemetry PASS; Manager442, Client84, Chrome4 PASS. OWNER CPU/UX PASS reported 25.11; independent full lifecycle and CUDA NOT RUN. Оригинал в БЛОКЕ 1.1, report/evidence `Documents/Reports/FIX-UL-HOME-RELEASE-DRIFT-20261124-001/`.
 
-- **CODEX-UL-CHAT-LIVE-STATUS-20261124-001 / 24.11:** AUTHOR TESTED / REVIEW PENDING; Client Python 84 (1 SKIP), Chrome control/stream/independent/slots PASS. Exact identity/stale/offline/Restart success 3 s; LIVE badge/CI/OWNER UX NOT RUN. Оригинал в БЛОКЕ 1.1, отчёт в `Documents/Reports/CODEX-UL-CHAT-LIVE-STATUS-20261124-001/Final/report.md`.
+- **CODEX-UL-CHAT-LIVE-STATUS-20261124-001 / 24.11:** AUTHOR TESTED; independent review PARTIAL / CI #119 FAIL (P1), coordinator resumed 24.11; subsequent fix #122 source CI PASS; OWNER GUI reported PASS; Client Python 84 (1 SKIP), Chrome control/stream/independent/slots PASS. Exact identity/stale/offline/Restart success 3 s; LIVE badge/CI/OWNER UX NOT RUN. Оригинал в БЛОКЕ 1.1, отчёт в `Documents/Reports/CODEX-UL-CHAT-LIVE-STATUS-20261124-001/Final/report.md`.
 
 - **CODEX-UL-COLIBRI-CUDA-LIVE-20261120-001 / 21.11:** ITERATION CLOSED PARTIAL; real standalone GPU KAT/Qwen PASS, CONFIG LIVE PASS, owner observed responses PASS, cold latency/VRAM forecast/independent review OPEN; original BLOCK 1.1; №05/09/13/18.
 
