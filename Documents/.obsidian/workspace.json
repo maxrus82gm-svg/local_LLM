@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "26.1_Рабочий план графического Manager.md",
+                "file": "07_Задачи Codex.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "26.1_Рабочий план графического Manager"
+              "title": "07_Задачи Codex"
             }
           }
         ]
@@ -187,8 +187,9 @@
   },
   "active": "b830a0ae8b2d0ac5",
   "lastOpenFiles": [
-    "00_Старт.md",
+    "27_Блокировка.md",
     "26.1_Рабочий план графического Manager.md",
+    "00_Старт.md",
     "05_Реестр_задач.md",
     "26_Графический интерфейс Нейрополис Manager.md",
     "06_Журнал_решений.md",
@@ -228,7 +229,6 @@
     "Reports/CODEX-UL-ROOT-CLIENT-MIGRATION-20261112-001/pre_amendment_01/report.md",
     "Reports/CODEX-UL-ROOT-CLIENT-MIGRATION-20261112-001/report.md",
     "18_Техническая_документация.md",
-    "03_Архитектура.md",
-    "Ideas/IDEA-2026-11-11_Client_Gateway_WebAlarm_Ultra.md"
+    "03_Архитектура.md"
   ]
 }
