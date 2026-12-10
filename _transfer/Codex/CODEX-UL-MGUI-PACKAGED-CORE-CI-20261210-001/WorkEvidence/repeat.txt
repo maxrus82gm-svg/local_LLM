@@ -1,0 +1,32 @@
+test_bad_tls_no_overwrite_backup_rotation (__main__.Package.test_bad_tls_no_overwrite_backup_rotation) ... ok
+test_competing_start_identity_and_port (__main__.Package.test_competing_start_identity_and_port) ... ok
+test_conflict_after_save_and_stale_stop (__main__.Package.test_conflict_after_save_and_stale_stop) ... ok
+test_corrupt_config_recovery (__main__.Package.test_corrupt_config_recovery) ... ok
+test_idle_tls_peer_does_not_prevent_stop (__main__.Package.test_idle_tls_peer_does_not_prevent_stop) ... ok
+test_inherited_directory_rejected_without_rewriting_acl (__main__.Package.test_inherited_directory_rejected_without_rewriting_acl) ... ok
+test_ipv6_and_optional_doctor_failure (__main__.Package.test_ipv6_and_optional_doctor_failure) ... ok
+test_large_doctor_output_and_overflow (__main__.Package.test_large_doctor_output_and_overflow) ... ok
+test_native_descriptor_matrix (__main__.Package.test_native_descriptor_matrix) ... candidate native profile read/lock/write/reopen PASS
+elevated False
+candidate ordinary allowed True expected True
+candidate system_alias allowed True expected True
+candidate administrator_rid allowed True expected True
+candidate other_owner allowed False expected False
+null rejected
+empty rejected
+unprotected rejected
+extra rejected
+deny rejected
+inherit_only rejected
+partial rejected
+no_user rejected
+ok
+test_pending_preserves_grants_and_unknown_settings (__main__.Package.test_pending_preserves_grants_and_unknown_settings) ... ok
+test_source_probe_is_real_and_empty_catalog_allowed (__main__.Package.test_source_probe_is_real_and_empty_catalog_allowed) ... ok
+test_strict_input_no_write (__main__.Package.test_strict_input_no_write) ... ok
+test_windows_rename_contention (__main__.Package.test_windows_rename_contention) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 53.846s
+
+OK

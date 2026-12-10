@@ -1,0 +1,45 @@
+{
+  "status": "PASS",
+  "checks": [
+    [
+      "MGUI-EXACT-ZIP",
+      "PASS"
+    ],
+    [
+      "MGUI-PE-ARCH",
+      "PASS"
+    ],
+    [
+      "MGUI-PYTHON-PE",
+      "PASS"
+    ],
+    [
+      "MGUI-PYTHON-CORE",
+      "PASS"
+    ],
+    [
+      "MGUI-PACKAGED-EXE",
+      "PASS"
+    ],
+    [
+      "MGUI-SHORTCUT-WINDOWS-POWERSHELL",
+      "PASS"
+    ],
+    [
+      "MGUI-SHORTCUT-NEGATIVE",
+      "PASS"
+    ],
+    [
+      "MGUI-UI-FIXTURE",
+      "PASS"
+    ],
+    [
+      "MGUI-SHORTCUT-INDEPENDENT-READBACK",
+      "PASS"
+    ],
+    [
+      "MGUI-SHORTCUT-LAUNCH",
+      "PASS"
+    ]
+  ]
+}

@@ -3,6 +3,7 @@ Run with host Python -B test_packaged_core.py DIST NEW_SCRATCH. No installed pro
 """
 import concurrent.futures
 import hashlib
+import re
 import json
 from pathlib import Path
 import socket
@@ -51,7 +52,10 @@ class Package(unittest.TestCase):
         data = obj if isinstance(obj, bytes) else json.dumps(dict(v=1, **obj)).encode()
         proc = subprocess.run([RUNTIME/'python.exe', '-I', '-B', RUNTIME/'core/desktop_host.py',
                                self.home, 'worker'], input=data+b'\n', capture_output=True, timeout=50)
-        self.assertEqual(proc.returncode, 0)
+        # Never dump raw stdout/stderr. Imports can fail before the startup handler.
+        codes = re.findall(rb'^startup [a-z_]+ line [0-9]+ win32 (?:None|[0-9]+)\r?$', proc.stderr, re.M)
+        frames = re.findall(rb'File "[^"\n]*?", line ([0-9]+), in ([a-zA-Z_<>]+)', proc.stderr)
+        self.assertEqual(proc.returncode, 0, (codes[:1], frames[-5:]))
         return json.loads(proc.stdout)
 
     def state(self):
@@ -90,8 +94,24 @@ class Package(unittest.TestCase):
         proc = subprocess.run([RUNTIME/'python.exe', '-I', '-B', RUNTIME/'core/desktop_host.py',
                                unsafe, 'worker'], input=b'{"v":1,"op":"read"}\n', capture_output=True, timeout=15)
         self.assertNotEqual(proc.returncode, 0)
-        self.assertIn(b'private_acl', proc.stderr)
+        self.assertRegex(proc.stderr, rb'^startup private_acl[a-z_]* line [0-9]+ win32 None\s*$')
+        self.assertTrue(json.loads(proc.stdout)["error"].startswith("private_acl"))
         self.assertEqual(list((unsafe/'manager-core-v1').iterdir()), [])
+
+    def test_corrupt_config_recovery(self):
+        self.save()
+        config = self.root/'manager.json'
+        original = config.read_bytes()
+        config.write_bytes(b'{')
+        self.assertIn('error', self.state())
+        self.assertEqual(config.read_bytes(), b'{')
+        config.write_bytes(original)
+        self.assertTrue(self.state()['configured'])
+
+    def test_native_descriptor_matrix(self):
+        probe = Path(__file__).with_name('profile_probe.py')
+        subprocess.run([RUNTIME/'python.exe', '-I', '-B', probe, self.home/'Путь с пробелами', 'candidate'],
+                       check=True, timeout=30)
 
     def test_source_probe_is_real_and_empty_catalog_allowed(self):
         self.assertEqual(self.act('check')['proof']['models']['with_metadata_markers'], 0)

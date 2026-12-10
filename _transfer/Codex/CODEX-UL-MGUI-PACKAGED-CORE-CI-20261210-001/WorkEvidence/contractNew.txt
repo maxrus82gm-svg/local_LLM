@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "{REPO}/Manager_Ultra_LLM/Desktop/qa/snapshot-contract.py", line 206, in <module>
+    scratch=args.scratch.resolve(strict=True)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "{HOME}/AppData/Local/Programs/Python/Python312/Lib/pathlib.py", line 1240, in resolve
+    s = self._flavour.realpath(self, strict=strict)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen ntpath>", line 727, in realpath
+FileNotFoundError: [WinError 2] Не удается найти указанный файл: '{T}/contract2'

@@ -1,0 +1,6 @@
+candidate native profile read/lock/write/reopen PASS
+Traceback (most recent call last):
+  File "{REPO}/Manager_Ultra_LLM/Desktop/qa/profile_probe.py", line 41, in <module>
+    print('elevated', bool(c.windll.shell32.IsUserAnAdmin()), flush=True)
+                           ^
+NameError: name 'c' is not defined

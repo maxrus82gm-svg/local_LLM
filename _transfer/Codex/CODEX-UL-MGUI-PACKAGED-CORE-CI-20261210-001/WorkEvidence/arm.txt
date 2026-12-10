@@ -1,0 +1,5 @@
+Exception: {REPO}/Manager_Ultra_LLM/Desktop/Build-Desktop.ps1:18
+Line |
+  18 |  … ath $out) { throw 'Output must be a new directory; refusing replaceme …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Output must be a new directory; refusing replacement.

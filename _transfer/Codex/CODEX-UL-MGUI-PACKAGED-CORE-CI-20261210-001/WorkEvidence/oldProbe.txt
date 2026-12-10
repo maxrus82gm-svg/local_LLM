@@ -1,0 +1,6 @@
+baseline native profile read/lock/write/reopen PASS
+elevated False
+baseline ordinary allowed True expected True
+baseline system_alias allowed False expected True
+baseline administrator_rid allowed True expected True
+baseline other_owner allowed False expected False

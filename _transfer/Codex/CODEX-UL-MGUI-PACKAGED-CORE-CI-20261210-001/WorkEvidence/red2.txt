@@ -1,0 +1,9 @@
+baseline native profile read/lock/write/reopen PASS
+elevated False
+baseline ordinary allowed True expected True
+baseline system_alias allowed False expected True
+Traceback (most recent call last):
+  File "{REPO}/Manager_Ultra_LLM/Desktop/qa/profile_probe.py", line 69, in <module>
+    assert allowed == expected
+           ^^^^^^^^^^^^^^^^^^^
+AssertionError

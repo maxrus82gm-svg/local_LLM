@@ -103,6 +103,24 @@ jobs:
         run: |
           python -B Manager_Ultra_LLM/Desktop/qa/test_packaged_core.py Test/mgui/build/NeuropolisManager-win-x64 Test/mgui/core-private
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node Manager_Ultra_LLM/Desktop/qa/worker-recovery.cjs Test/mgui/build/NeuropolisManager-win-x64/resources Test/mgui/recovery
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      # Compare the exact historical Python sources on the same host and runtime.
+      # Keep the checkout outside the package and uploaded QA paths.
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        id: reference212
+        if: ${{ !cancelled() && matrix.arch == 'x64' }}
+        with:
+          ref: 3ea018634bb57dd86551f421d3c9b017d5c5f4a2
+          path: Test/mgui/reference212
+          persist-credentials: false
+          sparse-checkout: Manager_Ultra_LLM/Desktop/core
+      - name: Trace historical profile initialization without secrets
+        if: ${{ !cancelled() && steps.reference212.outcome == 'success' }}
+        shell: pwsh
+        run: |
+          & Test/mgui/build/NeuropolisManager-win-x64/resources/python/python.exe -I -B Manager_Ultra_LLM/Desktop/qa/profile_probe.py Test/mgui/legacy-private baseline Test/mgui/reference212/Manager_Ultra_LLM/Desktop/core
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Record scope
         if: always()
         shell: pwsh

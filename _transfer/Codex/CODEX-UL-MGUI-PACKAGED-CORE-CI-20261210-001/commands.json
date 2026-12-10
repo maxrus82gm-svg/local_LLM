@@ -1,0 +1,646 @@
+{
+  "commands": [
+    {
+      "name": "build",
+      "utc": "2026-12-10T18:14:37.115019+00:00",
+      "cwd": "{REPO}",
+      "cmd": [
+        "pwsh.exe",
+        "-NoProfile",
+        "-File",
+        "Dev_Test_manager_client/Build-Test-Manager.ps1",
+        "-OutputDirectory",
+        "{OLD}/b3",
+        "-Architecture",
+        "x64",
+        "-ElectronArchive",
+        "{OLD}/assets/electron.zip",
+        "-PythonArchive",
+        "{OLD}/assets/python-amd64.zip"
+      ],
+      "exit": 1,
+      "seconds": 1.17,
+      "raw_sha256": "b801360a4f901cccdc1c4e47e2aab09f9552dd4d5cd9b80fd91ecd4562984483"
+    },
+    {
+      "name": "arm",
+      "utc": "2026-12-10T18:14:38.366552+00:00",
+      "cwd": "{REPO}",
+      "cmd": [
+        "pwsh.exe",
+        "-NoProfile",
+        "-File",
+        "Dev_Test_manager_client/Build-Test-Manager.ps1",
+        "-OutputDirectory",
+        "{OLD}/b4",
+        "-Architecture",
+        "arm64",
+        "-ElectronArchive",
+        "{OLD}/assets/arm.zip",
+        "-PythonArchive",
+        "{OLD}/assets/python-arm64.zip"
+      ],
+      "exit": 1,
+      "seconds": 0.589,
+      "raw_sha256": "b801360a4f901cccdc1c4e47e2aab09f9552dd4d5cd9b80fd91ecd4562984483"
+    },
+    {
+      "name": "manager",
+      "utc": "2026-12-10T18:13:03.068076+00:00",
+      "cwd": "{REPO}",
+      "cmd": [
+        "{HOME}/AppData/Local/Programs/Python/Python312/python.exe",
+        "-B",
+        "{REPO}/Manager_Ultra_LLM/test_gate2_hardening.py",
+        "--suite",
+        "Manager_Ultra_LLM",
+        "--minimum",
+        "330",
+        "--output",
+        "{OLD}/log/manager.json"
+      ],
+      "exit": 4294967295,
+      "seconds": 130.499,
+      "raw_sha256": "689c281a7b0740c4f7342f62f9a0b3ff49a0a4695153443a2b95f7e90e5049b5"
+    },
+    {
+      "name": "buildNew",
+      "utc": "2026-12-10T18:15:18.315180+00:00",
+      "cwd": "{REPO}",
+      "cmd": [
+        "pwsh.exe",
+        "-NoProfile",
+        "-File",
+        "Dev_Test_manager_client/Build-Test-Manager.ps1",
+        "-OutputDirectory",
+        "{T}/b3",
+        "-Architecture",
+        "x64",
+        "-ElectronArchive",
+        "{OLD}/assets/electron.zip",
+        "-PythonArchive",
+        "{OLD}/assets/python-amd64.zip"
+      ],
+      "exit": 0,
+      "seconds": 37.763,
+      "raw_sha256": "b7d95c60c12ff0f44f4456c0b0cacb1dd9b9a4d8336850cfd725a00e8dc9c5da"
+    },
+    {
+      "name": "verify",
+      "utc": "2026-12-10T18:14:39.043817+00:00",
+      "cwd": "{REPO}",
+      "cmd": [
+        "python",
+        "-B",
+        "{OLD}/verify_candidate.py",
+        "{OLD}/b3",
+        "{OLD}/b4"
+      ],
+      "exit": 1,
+      "seconds": 99.695,
+      "raw_sha256": "20878c634c0700e90927964bbd0c5fa5773d5fe9a1e1d19f1b14072d6bae4678"
+    },
+    {
+      "name": "oldProbe",
+      "utc": "2026-12-10T18:16:22.706318+00:00",
+      "cwd": "{REPO}",
+      "cmd": [
+        "{OLD}/b3/NeuropolisManager-win-x64/resources/python/python.exe",
+        "-I",
+        "-B",
+        "{REPO}/Manager_Ultra_LLM/Desktop/qa/profile_probe.py",
+        "{T}/oldProbe",
+        "baseline",
+        "{OLD}/b3/NeuropolisManager-win-x64/resources/python/core"
+      ],
+      "exit": 0,
+      "seconds": 1.428,
+      "raw_sha256": "ccb3381da4730f311e9a9cc840ca444eadb7dcd96b4cb30b87a9589850395472"
+    },
+    {
+      "name": "newProbe",
+      "utc": "2026-12-10T18:16:24.187112+00:00",
+      "cwd": "{REPO}",
+      "cmd": [
+        "{T}/b3/NeuropolisManager-win-x64/resources/python/python.exe",
+        "-I",
+        "-B",
+        "{REPO}/Manager_Ultra_LLM/Desktop/qa/profile_probe.py",
+        "{T}/newProbe",
+        "candidate"
+      ],
+      "exit": 0,
+      "seconds": 0.549,
+      "raw_sha256": "c4ace6e08a987d0c9f7f99ed07ef4d2a8dc93c74518949c3748e91e48533a5e7"
+    },
+    {
+      "name": "red",
+      "utc": "2026-12-10T18:16:48.417098+00:00",
+      "cwd": "{REPO}",
+      "cmd": [
+        "{OLD}/b3/NeuropolisManager-win-x64/resources/python/python.exe",
+        "-I",
+        "-B",
+        "{REPO}/Manager_Ultra_LLM/Desktop/qa/profile_probe.py",
+        "{T}/red",
+        "baseline",
+        "{OLD}/b3/NeuropolisManager-win-x64/resources/python/core",
+        "--strict"
+      ],
+      "exit": 1,
+      "seconds": 1.319,
+      "raw_sha256": "937591c97b20329bf7699e3bbf00b873f226b1c8b0fdf6c8f7664a3050c6d04a"
+    },
+    {
+      "name": "green",
+      "utc": "2026-12-10T18:16:49.940498+00:00",
+      "cwd": "{REPO}",
+      "cmd": [
+        "{T}/b3/NeuropolisManager-win-x64/resources/python/python.exe",
+        "-I",
+        "-B",
+        "{REPO}/Manager_Ultra_LLM/Desktop/qa/profile_probe.py",
+        "{T}/green",
+        "candidate"
+      ],
+      "exit": 1,
+      "seconds": 2.416,
+      "raw_sha256": "4a5e37abbbe91a318c809b36a4e3d69201066935be615bd270fd2ce221db586f"
+    },
+    {
+      "name": "red2",
+      "utc": "2026-12-10T18:16:58.290022+00:00",
+      "cwd": "{REPO}",
+      "cmd": [
+        "{OLD}/b3/NeuropolisManager-win-x64/resources/python/python.exe",
+        "-I",
+        "-B",
+        "{REPO}/Manager_Ultra_LLM/Desktop/qa/profile_probe.py",
+        "{T}/red2",
+        "baseline",
+        "{OLD}/b3/NeuropolisManager-win-x64/resources/python/core",
+        "--strict"
+      ],
+      "exit": 1,
+      "seconds": 0.877,
+      "raw_sha256": "e9411915c0af298a0e0af3f1c7b3dda37c1eee5795633ca41b33ae69d27f61ae"
+    },
+    {
+      "name": "green2",
+      "utc": "2026-12-10T18:16:59.219505+00:00",
+      "cwd": "{REPO}",
+      "cmd": [
+        "{T}/b3/NeuropolisManager-win-x64/resources/python/python.exe",
+        "-I",
+        "-B",
+        "{REPO}/Manager_Ultra_LLM/Desktop/qa/profile_probe.py",
+        "{T}/green2",
+        "candidate"
+      ],
+      "exit": 0,
+      "seconds": 0.939,
+      "raw_sha256": "4b1392e4c685b27e6fe7b4ac878c4750528a0ecde5e82a54a6f2d67791a43ddf"
+    },
+    {
+      "name": "armNew",
+      "utc": "2026-12-10T18:15:56.152203+00:00",
+      "cwd": "{REPO}",
+      "cmd": [
+        "pwsh.exe",
+        "-NoProfile",
+        "-File",
+        "Dev_Test_manager_client/Build-Test-Manager.ps1",
+        "-OutputDirectory",
+        "{T}/b4",
+        "-Architecture",
+        "arm64",
+        "-ElectronArchive",
+        "{OLD}/assets/arm.zip",
+        "-PythonArchive",
+        "{OLD}/assets/python-arm64.zip"
+      ],
+      "exit": 0,
+      "seconds": 74.927,
+      "raw_sha256": "03065247752a50b6eb32dc754beeb6a29285643dc5b524a73a1d8148834013ae"
+    },
+    {
+      "name": "verifyNew",
+      "utc": "2026-12-10T18:17:11.138134+00:00",
+      "cwd": "{REPO}",
+      "cmd": [
+        "python",
+        "-B",
+        "{T}/verify_candidate.py",
+        "{T}/b3",
+        "{T}/b4"
+      ],
+      "exit": 0,
+      "seconds": 6.17,
+      "raw_sha256": "3a31a5b9df5826a296d5b2e0213d31538ffdb694bcb8f0294ee551f7c650e038"
+    },
+    {
+      "name": "armCheck",
+      "utc": "2026-12-10T18:17:17.371074+00:00",
+      "cwd": "{REPO}",
+      "cmd": [
+        "pwsh.exe",
+        "-NoProfile",
+        "-File",
+        "{REPO}/Manager_Ultra_LLM/Desktop/Test-Desktop.ps1",
+        "-BuildDirectory",
+        "{T}/b4",
+        "-EvidenceDirectory",
+        "{T}/q4",
+        "-Architecture",
+        "arm64"
+      ],
+      "exit": 0,
+      "seconds": 10.686,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "realNew",
+      "utc": "2026-12-10T18:17:28.142502+00:00",
+      "cwd": "{REPO}",
+      "cmd": [
+        "node",
+        "{REPO}/Manager_Ultra_LLM/Desktop/qa/real-manager.mjs",
+        "{T}/b3/NeuropolisManager-win-x64",
+        "{T}/real5",
+        "{Colibri}",
+        "{Models}",
+        "{HOME}/AppData/Local/Programs/Python/Python312/python.exe",
+        "{Model}",
+        "{EngineExe}"
+      ],
+      "exit": 0,
+      "seconds": 24.529,
+      "raw_sha256": "156927dbb351276f18582aae0761b6e691be511f62cd2e9bd2f3654547be11d1"
+    },
+    {
+      "name": "packaged",
+      "utc": "2026-12-10T18:17:05.019588+00:00",
+      "cwd": "{REPO}",
+      "cmd": [
+        "{HOME}/AppData/Local/Programs/Python/Python312/python.exe",
+        "-B",
+        "{REPO}/Manager_Ultra_LLM/Desktop/qa/test_packaged_core.py",
+        "{T}/b3/NeuropolisManager-win-x64",
+        "{T}/packaged"
+      ],
+      "exit": 0,
+      "seconds": 56.405,
+      "raw_sha256": "4a847418ab6673dee200a7f781fda7f984ec6f1a197432b020da6770e06cc37f"
+    },
+    {
+      "name": "baseline",
+      "utc": "2026-12-10T18:18:01.515821+00:00",
+      "cwd": "{REPO}",
+      "cmd": [
+        "{T}/b3/NeuropolisManager-win-x64/resources/python/python.exe",
+        "-I",
+        "-B",
+        "{REPO}/Manager_Ultra_LLM/Desktop/qa/profile_probe.py",
+        "Test/CODEX-UL-MGUI-PACKAGED-CORE-CI-20261210-001/baseline",
+        "baseline",
+        "{OLD}/b3/NeuropolisManager-win-x64/resources/python/core"
+      ],
+      "exit": 0,
+      "seconds": 0.886,
+      "raw_sha256": "cf439dba2113cabd6900ecd28493f84164a01932ca8868e85d5f5cae1aa2fe5f"
+    },
+    {
+      "name": "baselineFinal",
+      "utc": "2026-12-10T18:18:22.198232+00:00",
+      "cwd": "{REPO}",
+      "cmd": [
+        "{T}/b3/NeuropolisManager-win-x64/resources/python/python.exe",
+        "-I",
+        "-B",
+        "{REPO}/Manager_Ultra_LLM/Desktop/qa/profile_probe.py",
+        "Test/CODEX-UL-MGUI-PACKAGED-CORE-CI-20261210-001/baseFinal",
+        "baseline",
+        "{OLD}/b3/NeuropolisManager-win-x64/resources/python/core"
+      ],
+      "exit": 0,
+      "seconds": 0.734,
+      "raw_sha256": "912f459fbdb5b6237008fb51cc83cde3e13a00bac4081993d8a85a4285ac6271"
+    },
+    {
+      "name": "recovery",
+      "utc": "2026-12-10T18:18:23.006944+00:00",
+      "cwd": "{REPO}",
+      "cmd": [
+        "node",
+        "{REPO}/Manager_Ultra_LLM/Desktop/qa/worker-recovery.cjs",
+        "{T}/b3/NeuropolisManager-win-x64/resources",
+        "{T}/recovery"
+      ],
+      "exit": 0,
+      "seconds": 1.022,
+      "raw_sha256": "6394169b3db0eccc7ac3991e84c85c01523afaee0dfccb5098816bfc0f7c5b23"
+    },
+    {
+      "name": "redFinal",
+      "utc": "2026-12-10T18:18:47.452889+00:00",
+      "cwd": "{REPO}",
+      "cmd": [
+        "{T}/b3/NeuropolisManager-win-x64/resources/python/python.exe",
+        "-I",
+        "-B",
+        "{REPO}/Manager_Ultra_LLM/Desktop/qa/profile_probe.py",
+        "{T}/redFinal",
+        "baseline",
+        "{OLD}/b3/NeuropolisManager-win-x64/resources/python/core",
+        "--strict"
+      ],
+      "exit": 1,
+      "seconds": 0.978,
+      "raw_sha256": "d515ab6fbe67690e841c9bf2fba7adbd96a87a51b7eb23f1a69460c9e3e082b2"
+    },
+    {
+      "name": "greenFinal",
+      "utc": "2026-12-10T18:18:48.482122+00:00",
+      "cwd": "{REPO}",
+      "cmd": [
+        "{T}/q9/Проверка переноса с пробелами/NeuropolisManager-win-x64/resources/python/python.exe",
+        "-I",
+        "-B",
+        "{REPO}/Manager_Ultra_LLM/Desktop/qa/profile_probe.py",
+        "{T}/greenFinal",
+        "candidate"
+      ],
+      "exit": 0,
+      "seconds": 0.812,
+      "raw_sha256": "4b1392e4c685b27e6fe7b4ac878c4750528a0ecde5e82a54a6f2d67791a43ddf"
+    },
+    {
+      "name": "movedNode",
+      "utc": "2026-12-10T18:18:49.344345+00:00",
+      "cwd": "{REPO}",
+      "cmd": [
+        "node",
+        "{REPO}/Manager_Ultra_LLM/Desktop/qa/worker-recovery.cjs",
+        "{T}/q9/Проверка переноса с пробелами/NeuropolisManager-win-x64/resources",
+        "{T}/movedNode"
+      ],
+      "exit": 0,
+      "seconds": 0.919,
+      "raw_sha256": "6394169b3db0eccc7ac3991e84c85c01523afaee0dfccb5098816bfc0f7c5b23"
+    },
+    {
+      "name": "repeat",
+      "utc": "2026-12-10T18:18:01.481839+00:00",
+      "cwd": "{REPO}",
+      "cmd": [
+        "{HOME}/AppData/Local/Programs/Python/Python312/python.exe",
+        "-B",
+        "{REPO}/Manager_Ultra_LLM/Desktop/qa/test_packaged_core.py",
+        "{T}/b3/NeuropolisManager-win-x64",
+        "{T}/Повтор с пробелами"
+      ],
+      "exit": 0,
+      "seconds": 54.121,
+      "raw_sha256": "7042100cf786265869e2f6d3fe7a200633f185681e1f6ed178c0a19d315fdee6"
+    },
+    {
+      "name": "uiNew",
+      "utc": "2026-12-10T18:17:52.735532+00:00",
+      "cwd": "{REPO}",
+      "cmd": [
+        "pwsh.exe",
+        "-NoProfile",
+        "-File",
+        "{REPO}/Manager_Ultra_LLM/Desktop/Test-Desktop.ps1",
+        "-BuildDirectory",
+        "{T}/b3",
+        "-EvidenceDirectory",
+        "{T}/q9",
+        "-Architecture",
+        "x64"
+      ],
+      "exit": 0,
+      "seconds": 81.61,
+      "raw_sha256": "665fcd6df0a0ed9bc6672c89fded9994ec74bc5e9f8fd68f5d571272e067636d"
+    },
+    {
+      "name": "movedReal",
+      "utc": "2026-12-10T18:18:50.370048+00:00",
+      "cwd": "{REPO}",
+      "cmd": [
+        "node",
+        "{REPO}/Manager_Ultra_LLM/Desktop/qa/real-manager.mjs",
+        "{T}/q9/Проверка переноса с пробелами/NeuropolisManager-win-x64",
+        "{T}/Дом повтор",
+        "{Colibri}",
+        "{Models}",
+        "{HOME}/AppData/Local/Programs/Python/Python312/python.exe",
+        "{Model}",
+        "{EngineExe}"
+      ],
+      "exit": 0,
+      "seconds": 71.586,
+      "raw_sha256": "1fac5811bd7e2ec759bc4b63a84792094a924420deaea4848bc2e2cda3e1b8f9"
+    },
+    {
+      "name": "managerNew",
+      "utc": "2026-12-10T18:15:21.814666+00:00",
+      "cwd": "{REPO}",
+      "cmd": [
+        "{HOME}/AppData/Local/Programs/Python/Python312/python.exe",
+        "-B",
+        "{REPO}/Manager_Ultra_LLM/test_gate2_hardening.py",
+        "--suite",
+        "Manager_Ultra_LLM",
+        "--minimum",
+        "330",
+        "--output",
+        "{T}/log/managerNew.json"
+      ],
+      "exit": 0,
+      "seconds": 318.537,
+      "raw_sha256": "ba9f23287f63121b961467835d68b69e9bf83afa8913b02e374e0d56885669d2"
+    },
+    {
+      "name": "finalSuite",
+      "utc": "2026-12-10T18:20:02.007925+00:00",
+      "cwd": "{REPO}",
+      "cmd": [
+        "{HOME}/AppData/Local/Programs/Python/Python312/python.exe",
+        "-B",
+        "{REPO}/Manager_Ultra_LLM/Desktop/qa/test_packaged_core.py",
+        "{T}/q9/Проверка переноса с пробелами/NeuropolisManager-win-x64",
+        "{T}/Итог проверка"
+      ],
+      "exit": 0,
+      "seconds": 48.82,
+      "raw_sha256": "bee1862244823e05aa3ab21defa861ce4b1fdc06543400432986533fe2716ea5"
+    },
+    {
+      "name": "original212",
+      "utc": "2026-12-10T18:21:06.335431+00:00",
+      "cwd": "{REPO}",
+      "cmd": [
+        "{HOME}/AppData/Local/Programs/Python/Python312/python.exe",
+        "-B",
+        "{T}/original212.py",
+        "{OLD}/b3/NeuropolisManager-win-x64",
+        "{T}/original"
+      ],
+      "exit": 0,
+      "seconds": 45.244,
+      "raw_sha256": "fed23f589ba60800869f5a2c2391661a434e455c93bbcd39e7caed419358b87e"
+    },
+    {
+      "name": "clientNew",
+      "utc": "2026-12-10T18:20:40.422012+00:00",
+      "cwd": "{REPO}",
+      "cmd": [
+        "{HOME}/AppData/Local/Programs/Python/Python312/python.exe",
+        "-B",
+        "{REPO}/Manager_Ultra_LLM/test_gate2_hardening.py",
+        "--suite",
+        "Client_Ultra_LLM",
+        "--minimum",
+        "49",
+        "--output",
+        "{T}/log/clientNew.json"
+      ],
+      "exit": 0,
+      "seconds": 111.329,
+      "raw_sha256": "027862a69339d1dd5b323a12bd5c2ce8992d11759e69438fe08792cb8dcb8161"
+    },
+    {
+      "name": "nodeNew",
+      "utc": "2026-12-10T18:22:31.805247+00:00",
+      "cwd": "{REPO}",
+      "cmd": [
+        "node",
+        "--test",
+        "{REPO}/Manager_Ultra_LLM/Desktop/qa/observation.test.cjs",
+        "{REPO}/Manager_Ultra_LLM/Desktop/qa/setup-draft.test.cjs",
+        "{REPO}/Manager_Ultra_LLM/Desktop/qa/setup-folders.test.cjs"
+      ],
+      "exit": 0,
+      "seconds": 0.785,
+      "raw_sha256": "830d497bf35ba7c00b7b35539d6532bbf582501ca4bab08e1c64ceb735a0b2b9"
+    },
+    {
+      "name": "gateNew",
+      "utc": "2026-12-10T18:22:32.649803+00:00",
+      "cwd": "{REPO}",
+      "cmd": [
+        "pwsh.exe",
+        "-NoProfile",
+        "-File",
+        "{REPO}/Manager_Ultra_LLM/Desktop/qa/Test-UiResultGate.ps1"
+      ],
+      "exit": 0,
+      "seconds": 0.561,
+      "raw_sha256": "a1aec79e891a13c95332351be3af6fc523ebbf672c470a79102746752089467c"
+    },
+    {
+      "name": "contractNew",
+      "utc": "2026-12-10T18:22:33.264690+00:00",
+      "cwd": "{REPO}",
+      "cmd": [
+        "{HOME}/AppData/Local/Programs/Python/Python312/python.exe",
+        "-B",
+        "{REPO}/Manager_Ultra_LLM/Desktop/qa/snapshot-contract.py",
+        "--repo",
+        "{REPO}",
+        "--scratch",
+        "{T}/contract2",
+        "--openssl",
+        "C:/Program Files/Git/usr/bin/openssl.exe",
+        "--evidence",
+        "{T}/contract2/result.json"
+      ],
+      "exit": 1,
+      "seconds": 0.185,
+      "raw_sha256": "33bc5fe7788e31d3797cc6d9f249dfbbe3b94185423fcc1ae13dbf3b7480361d"
+    },
+    {
+      "name": "again",
+      "utc": "2026-12-10T18:21:51.632055+00:00",
+      "cwd": "{REPO}",
+      "cmd": [
+        "{HOME}/AppData/Local/Programs/Python/Python312/python.exe",
+        "-B",
+        "{REPO}/Manager_Ultra_LLM/Desktop/qa/test_packaged_core.py",
+        "{T}/b3/NeuropolisManager-win-x64",
+        "{T}/again"
+      ],
+      "exit": 0,
+      "seconds": 45.149,
+      "raw_sha256": "981ac0e68cd4cf51047b539a17e3ed39267ffb8d2ca1de31338ca41f5575744c"
+    },
+    {
+      "name": "contractPass",
+      "utc": "2026-12-10T18:22:45.175176+00:00",
+      "cwd": "{REPO}",
+      "cmd": [
+        "{HOME}/AppData/Local/Programs/Python/Python312/python.exe",
+        "-B",
+        "{REPO}/Manager_Ultra_LLM/Desktop/qa/snapshot-contract.py",
+        "--repo",
+        "{REPO}",
+        "--scratch",
+        "{T}/contract2",
+        "--openssl",
+        "C:/Program Files/Git/usr/bin/openssl.exe",
+        "--evidence",
+        "{T}/contract2/result.json"
+      ],
+      "exit": 0,
+      "seconds": 2.408,
+      "raw_sha256": "659214718fcf6db14d8a455a31910915f0907fe7061a279ffe2761c62076dd71"
+    },
+    {
+      "name": "audit",
+      "utc": "2026-12-10T18:23:03.430133+00:00",
+      "cwd": "{REPO}",
+      "cmd": [
+        "{HOME}/AppData/Local/Programs/Python/Python312/python.exe",
+        "-B",
+        "{T}/audit.py"
+      ],
+      "exit": 0,
+      "seconds": 12.674,
+      "raw_sha256": "30d44640c07072625d4be49a3a0b17ff2e09b5d7f8ad76384458a4b9796c1d7a"
+    },
+    {
+      "name": "client",
+      "cmd": [
+        "{HOME}/AppData/Local/Programs/Python/Python312/python.exe",
+        "-B",
+        "{REPO}/Manager_Ultra_LLM/test_gate2_hardening.py",
+        "--suite",
+        "Client_Ultra_LLM",
+        "--minimum",
+        "49",
+        "--output",
+        "{OLD}/log/client.json"
+      ],
+      "cwd": "{REPO}",
+      "exit": null,
+      "utc": null,
+      "seconds": null,
+      "note": "Interrupted. Reconstructed argv from wrapper. No suite verdict.",
+      "raw_sha256": "bf6c75d2b041aa5b1217b5380292702ac76848b63e6638f874d7ee219712f335"
+    }
+  ],
+  "environment": {
+    "TEMP": "{T}/tmp",
+    "TMP": "{T}/tmp",
+    "APPDATA": "{T}/roaming",
+    "LOCALAPPDATA": "{T}/local",
+    "OPENSSL_CONF": "{T}/tmp/empty.cnf",
+    "UL_COLIBRI_SOURCE": "{Colibri}/c",
+    "PYTHONPATH": "{OLD}/schema-deps",
+    "PYTHONDONTWRITEBYTECODE": 1,
+    "PYTHONUTF8": 1,
+    "GIT_CONFIG_COUNT": 0,
+    "PSExecutionPolicyPreference": "RemoteSigned (test process only)"
+  }
+}

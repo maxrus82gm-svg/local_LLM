@@ -22,7 +22,7 @@ function createWorker(resources,profile){
       {cwd:root,windowsHide:true,stdio:["pipe","pipe","ignore"],shell:false});
     child=proc;
     const fail=()=>{if(child===proc)reset();};
-    proc.once("error",fail);proc.once("exit",fail);proc.stdin.on("error",fail);
+    proc.once("error",fail);proc.once("close",fail);proc.stdin.on("error",fail);
     proc.stdout.setEncoding("utf8");
     proc.stdout.on("data",chunk=>{
       if(child!==proc)return;
@@ -33,6 +33,7 @@ function createWorker(resources,profile){
         const data=JSON.parse(buffer);
         if(data.v!==1)throw Error();
         buffer="";active(data);
+        if(/^private_acl|^(profile_initialization|linked_path|wrong_file_type)$/.test(data.error||""))reset();
       }catch(_){fail();}
     });
   }

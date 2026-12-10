@@ -1,0 +1,145 @@
+2026-12-10T17:45:56.2841758Z Microsoft Windows Server 2025
+2026-12-10T17:45:56.2844909Z Image: windows-2025-vs2026
+2026-12-10T17:47:06.0410737Z FAIL: test_bad_tls_no_overwrite_backup_rotation (__main__.Package.test_bad_tls_no_overwrite_backup_rotation)
+2026-12-10T17:47:06.0412805Z   File "test_packaged_core.py", line 103, in test_bad_tls_no_overwrite_backup_rotation
+2026-12-10T17:47:06.0414389Z   File "test_packaged_core.py", line 74, in save
+2026-12-10T17:47:06.0415563Z   File "test_packaged_core.py", line 61, in act
+2026-12-10T17:47:06.0416818Z   File "test_packaged_core.py", line 58, in state
+2026-12-10T17:47:06.0418136Z   File "test_packaged_core.py", line 54, in request
+2026-12-10T17:47:06.0418680Z     self.assertEqual(proc.returncode, 0)
+2026-12-10T17:47:06.0418989Z AssertionError: 1 != 0
+2026-12-10T17:47:06.0419693Z FAIL: test_bad_tls_no_overwrite_backup_rotation (__main__.Package.test_bad_tls_no_overwrite_backup_rotation)
+2026-12-10T17:47:06.0420929Z   File "test_packaged_core.py", line 68, in cleanup_core
+2026-12-10T17:47:06.0422017Z   File "test_packaged_core.py", line 58, in state
+2026-12-10T17:47:06.0423204Z   File "test_packaged_core.py", line 54, in request
+2026-12-10T17:47:06.0423637Z     self.assertEqual(proc.returncode, 0)
+2026-12-10T17:47:06.0423902Z AssertionError: 1 != 0
+2026-12-10T17:47:06.0424642Z FAIL: test_competing_start_identity_and_port (__main__.Package.test_competing_start_identity_and_port)
+2026-12-10T17:47:06.0497715Z   File "test_packaged_core.py", line 120, in test_competing_start_identity_and_port
+2026-12-10T17:47:06.0498907Z   File "test_packaged_core.py", line 74, in save
+2026-12-10T17:47:06.0500022Z   File "test_packaged_core.py", line 61, in act
+2026-12-10T17:47:06.0501237Z   File "test_packaged_core.py", line 58, in state
+2026-12-10T17:47:06.0504021Z   File "test_packaged_core.py", line 54, in request
+2026-12-10T17:47:06.0504544Z     self.assertEqual(proc.returncode, 0)
+2026-12-10T17:47:06.0504875Z AssertionError: 1 != 0
+2026-12-10T17:47:06.0505736Z FAIL: test_competing_start_identity_and_port (__main__.Package.test_competing_start_identity_and_port)
+2026-12-10T17:47:06.0507400Z   File "test_packaged_core.py", line 68, in cleanup_core
+2026-12-10T17:47:06.0508737Z   File "test_packaged_core.py", line 58, in state
+2026-12-10T17:47:06.0510490Z   File "test_packaged_core.py", line 54, in request
+2026-12-10T17:47:06.0510880Z     self.assertEqual(proc.returncode, 0)
+2026-12-10T17:47:06.0511100Z AssertionError: 1 != 0
+2026-12-10T17:47:06.0511676Z FAIL: test_conflict_after_save_and_stale_stop (__main__.Package.test_conflict_after_save_and_stale_stop)
+2026-12-10T17:47:06.0512771Z   File "test_packaged_core.py", line 143, in test_conflict_after_save_and_stale_stop
+2026-12-10T17:47:06.0513469Z   File "test_packaged_core.py", line 74, in save
+2026-12-10T17:47:06.0514262Z   File "test_packaged_core.py", line 61, in act
+2026-12-10T17:47:06.0515088Z   File "test_packaged_core.py", line 58, in state
+2026-12-10T17:47:06.0515973Z   File "test_packaged_core.py", line 54, in request
+2026-12-10T17:47:06.0516339Z     self.assertEqual(proc.returncode, 0)
+2026-12-10T17:47:06.0516541Z AssertionError: 1 != 0
+2026-12-10T17:47:06.0517107Z FAIL: test_conflict_after_save_and_stale_stop (__main__.Package.test_conflict_after_save_and_stale_stop)
+2026-12-10T17:47:06.0518096Z   File "test_packaged_core.py", line 68, in cleanup_core
+2026-12-10T17:47:06.0519191Z   File "test_packaged_core.py", line 58, in state
+2026-12-10T17:47:06.0520062Z   File "test_packaged_core.py", line 54, in request
+2026-12-10T17:47:06.0520410Z     self.assertEqual(proc.returncode, 0)
+2026-12-10T17:47:06.0520610Z AssertionError: 1 != 0
+2026-12-10T17:47:06.0521163Z FAIL: test_idle_tls_peer_does_not_prevent_stop (__main__.Package.test_idle_tls_peer_does_not_prevent_stop)
+2026-12-10T17:47:06.0522220Z   File "test_packaged_core.py", line 180, in test_idle_tls_peer_does_not_prevent_stop
+2026-12-10T17:47:06.0522911Z   File "test_packaged_core.py", line 74, in save
+2026-12-10T17:47:06.0523701Z   File "test_packaged_core.py", line 61, in act
+2026-12-10T17:47:06.0524533Z   File "test_packaged_core.py", line 58, in state
+2026-12-10T17:47:06.0525379Z   File "test_packaged_core.py", line 54, in request
+2026-12-10T17:47:06.0525725Z     self.assertEqual(proc.returncode, 0)
+2026-12-10T17:47:06.0525918Z AssertionError: 1 != 0
+2026-12-10T17:47:06.0526472Z FAIL: test_idle_tls_peer_does_not_prevent_stop (__main__.Package.test_idle_tls_peer_does_not_prevent_stop)
+2026-12-10T17:47:06.0527447Z   File "test_packaged_core.py", line 68, in cleanup_core
+2026-12-10T17:47:06.0528236Z   File "test_packaged_core.py", line 58, in state
+2026-12-10T17:47:06.0529098Z   File "test_packaged_core.py", line 54, in request
+2026-12-10T17:47:06.0529758Z     self.assertEqual(proc.returncode, 0)
+2026-12-10T17:47:06.0529960Z AssertionError: 1 != 0
+2026-12-10T17:47:06.0530602Z FAIL: test_inherited_directory_rejected_without_rewriting_acl (__main__.Package.test_inherited_directory_rejected_without_rewriting_acl)
+2026-12-10T17:47:06.0531701Z   File "test_packaged_core.py", line 68, in cleanup_core
+2026-12-10T17:47:06.0532665Z   File "test_packaged_core.py", line 58, in state
+2026-12-10T17:47:06.0533534Z   File "test_packaged_core.py", line 54, in request
+2026-12-10T17:47:06.0533874Z     self.assertEqual(proc.returncode, 0)
+2026-12-10T17:47:06.0534074Z AssertionError: 1 != 0
+2026-12-10T17:47:06.0534628Z FAIL: test_ipv6_and_optional_doctor_failure (__main__.Package.test_ipv6_and_optional_doctor_failure)
+2026-12-10T17:47:06.0535665Z   File "test_packaged_core.py", line 196, in test_ipv6_and_optional_doctor_failure
+2026-12-10T17:47:06.0536517Z   File "test_packaged_core.py", line 74, in save
+2026-12-10T17:47:06.0537304Z   File "test_packaged_core.py", line 61, in act
+2026-12-10T17:47:06.0538125Z   File "test_packaged_core.py", line 58, in state
+2026-12-10T17:47:06.0538985Z   File "test_packaged_core.py", line 54, in request
+2026-12-10T17:47:06.0539327Z     self.assertEqual(proc.returncode, 0)
+2026-12-10T17:47:06.0539522Z AssertionError: 1 != 0
+2026-12-10T17:47:06.0540056Z FAIL: test_ipv6_and_optional_doctor_failure (__main__.Package.test_ipv6_and_optional_doctor_failure)
+2026-12-10T17:47:06.0541015Z   File "test_packaged_core.py", line 68, in cleanup_core
+2026-12-10T17:47:06.0541812Z   File "test_packaged_core.py", line 58, in state
+2026-12-10T17:47:06.0542651Z   File "test_packaged_core.py", line 54, in request
+2026-12-10T17:47:06.0542991Z     self.assertEqual(proc.returncode, 0)
+2026-12-10T17:47:06.0543187Z AssertionError: 1 != 0
+2026-12-10T17:47:06.0543723Z FAIL: test_large_doctor_output_and_overflow (__main__.Package.test_large_doctor_output_and_overflow)
+2026-12-10T17:47:06.0544740Z   File "test_packaged_core.py", line 212, in test_large_doctor_output_and_overflow
+2026-12-10T17:47:06.0546380Z   File "test_packaged_core.py", line 61, in act
+2026-12-10T17:47:06.0547572Z   File "test_packaged_core.py", line 58, in state
+2026-12-10T17:47:06.0548417Z   File "test_packaged_core.py", line 54, in request
+2026-12-10T17:47:06.0548760Z     self.assertEqual(proc.returncode, 0)
+2026-12-10T17:47:06.0548956Z AssertionError: 1 != 0
+2026-12-10T17:47:06.0549505Z FAIL: test_large_doctor_output_and_overflow (__main__.Package.test_large_doctor_output_and_overflow)
+2026-12-10T17:47:06.0550468Z   File "test_packaged_core.py", line 68, in cleanup_core
+2026-12-10T17:47:06.0551260Z   File "test_packaged_core.py", line 58, in state
+2026-12-10T17:47:06.0552094Z   File "test_packaged_core.py", line 54, in request
+2026-12-10T17:47:06.0552440Z     self.assertEqual(proc.returncode, 0)
+2026-12-10T17:47:06.0552644Z AssertionError: 1 != 0
+2026-12-10T17:47:06.0553253Z FAIL: test_pending_preserves_grants_and_unknown_settings (__main__.Package.test_pending_preserves_grants_and_unknown_settings)
+2026-12-10T17:47:06.0554362Z   File "test_packaged_core.py", line 156, in test_pending_preserves_grants_and_unknown_settings
+2026-12-10T17:47:06.0555062Z   File "test_packaged_core.py", line 74, in save
+2026-12-10T17:47:06.0555850Z   File "test_packaged_core.py", line 61, in act
+2026-12-10T17:47:06.0556650Z   File "test_packaged_core.py", line 58, in state
+2026-12-10T17:47:06.0557488Z   File "test_packaged_core.py", line 54, in request
+2026-12-10T17:47:06.0557842Z     self.assertEqual(proc.returncode, 0)
+2026-12-10T17:47:06.0558036Z AssertionError: 1 != 0
+2026-12-10T17:47:06.0558828Z FAIL: test_pending_preserves_grants_and_unknown_settings (__main__.Package.test_pending_preserves_grants_and_unknown_settings)
+2026-12-10T17:47:06.0559858Z   File "test_packaged_core.py", line 68, in cleanup_core
+2026-12-10T17:47:06.0560651Z   File "test_packaged_core.py", line 58, in state
+2026-12-10T17:47:06.0561491Z   File "test_packaged_core.py", line 54, in request
+2026-12-10T17:47:06.0561828Z     self.assertEqual(proc.returncode, 0)
+2026-12-10T17:47:06.0562023Z AssertionError: 1 != 0
+2026-12-10T17:47:06.0562626Z FAIL: test_source_probe_is_real_and_empty_catalog_allowed (__main__.Package.test_source_probe_is_real_and_empty_catalog_allowed)
+2026-12-10T17:47:06.0563730Z   File "test_packaged_core.py", line 97, in test_source_probe_is_real_and_empty_catalog_allowed
+2026-12-10T17:47:06.0564872Z   File "test_packaged_core.py", line 61, in act
+2026-12-10T17:47:06.0565727Z   File "test_packaged_core.py", line 58, in state
+2026-12-10T17:47:06.0566588Z   File "test_packaged_core.py", line 54, in request
+2026-12-10T17:47:06.0566932Z     self.assertEqual(proc.returncode, 0)
+2026-12-10T17:47:06.0567346Z AssertionError: 1 != 0
+2026-12-10T17:47:06.0567985Z FAIL: test_source_probe_is_real_and_empty_catalog_allowed (__main__.Package.test_source_probe_is_real_and_empty_catalog_allowed)
+2026-12-10T17:47:06.0569045Z   File "test_packaged_core.py", line 68, in cleanup_core
+2026-12-10T17:47:06.0569849Z   File "test_packaged_core.py", line 58, in state
+2026-12-10T17:47:06.0570687Z   File "test_packaged_core.py", line 54, in request
+2026-12-10T17:47:06.0571042Z     self.assertEqual(proc.returncode, 0)
+2026-12-10T17:47:06.0571240Z AssertionError: 1 != 0
+2026-12-10T17:47:06.0571892Z FAIL: test_strict_input_no_write (__main__.Package.test_strict_input_no_write)
+2026-12-10T17:47:06.0572861Z   File "test_packaged_core.py", line 82, in test_strict_input_no_write
+2026-12-10T17:47:06.0573809Z   File "test_packaged_core.py", line 54, in request
+2026-12-10T17:47:06.0574160Z     self.assertEqual(proc.returncode, 0)
+2026-12-10T17:47:06.0574356Z AssertionError: 1 != 0
+2026-12-10T17:47:06.0574833Z FAIL: test_strict_input_no_write (__main__.Package.test_strict_input_no_write)
+2026-12-10T17:47:06.0575738Z   File "test_packaged_core.py", line 68, in cleanup_core
+2026-12-10T17:47:06.0576521Z   File "test_packaged_core.py", line 58, in state
+2026-12-10T17:47:06.0577352Z   File "test_packaged_core.py", line 54, in request
+2026-12-10T17:47:06.0577691Z     self.assertEqual(proc.returncode, 0)
+2026-12-10T17:47:06.0577890Z AssertionError: 1 != 0
+2026-12-10T17:47:06.0578405Z FAIL: test_windows_rename_contention (__main__.Package.test_windows_rename_contention)
+2026-12-10T17:47:06.0579369Z   File "test_packaged_core.py", line 219, in test_windows_rename_contention
+2026-12-10T17:47:06.0580203Z   File "test_packaged_core.py", line 74, in save
+2026-12-10T17:47:06.0580990Z   File "test_packaged_core.py", line 61, in act
+2026-12-10T17:47:06.0581805Z   File "test_packaged_core.py", line 58, in state
+2026-12-10T17:47:06.0582633Z   File "test_packaged_core.py", line 54, in request
+2026-12-10T17:47:06.0582977Z     self.assertEqual(proc.returncode, 0)
+2026-12-10T17:47:06.0583174Z AssertionError: 1 != 0
+2026-12-10T17:47:06.0583676Z FAIL: test_windows_rename_contention (__main__.Package.test_windows_rename_contention)
+2026-12-10T17:47:06.0584749Z   File "test_packaged_core.py", line 68, in cleanup_core
+2026-12-10T17:47:06.0585557Z   File "test_packaged_core.py", line 58, in state
+2026-12-10T17:47:06.0586404Z   File "test_packaged_core.py", line 54, in request
+2026-12-10T17:47:06.0586746Z     self.assertEqual(proc.returncode, 0)
+2026-12-10T17:47:06.0586937Z AssertionError: 1 != 0
+2026-12-10T17:47:06.0587615Z Ran 11 tests in 4.944s
+2026-12-10T17:47:06.0587789Z FAILED (failures=21)

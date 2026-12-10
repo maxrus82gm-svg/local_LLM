@@ -1,0 +1,5 @@
+Prior transfer 79/79 PASS
+Historical modules identical to HEAD after EOL normalization
+JS syntax PASS
+PyYAML-6.0.2-cp312-cp312-win_amd64.whl 7e7401d0de89a9a855c839bc697c079a4af81cf878373abd7dc625847d25cbd8
+Workflow YAML and changed PowerShell syntax PASS

@@ -1,0 +1,17 @@
+{
+  "status": "PASS",
+  "checks": [
+    [
+      "MGUI-EXACT-ZIP",
+      "PASS"
+    ],
+    [
+      "MGUI-PE-ARCH",
+      "PASS"
+    ],
+    [
+      "MGUI-PYTHON-PE",
+      "PASS"
+    ]
+  ]
+}

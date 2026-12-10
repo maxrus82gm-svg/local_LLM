@@ -1,0 +1,486 @@
+diff --git a/.github/workflows/manager-desktop-offline.yml b/.github/workflows/manager-desktop-offline.yml
+index 93dedde..9acc018 100644
+--- a/.github/workflows/manager-desktop-offline.yml
++++ b/.github/workflows/manager-desktop-offline.yml
+@@ -103,6 +103,24 @@ jobs:
+         run: |
+           python -B Manager_Ultra_LLM/Desktop/qa/test_packaged_core.py Test/mgui/build/NeuropolisManager-win-x64 Test/mgui/core-private
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
++          node Manager_Ultra_LLM/Desktop/qa/worker-recovery.cjs Test/mgui/build/NeuropolisManager-win-x64/resources Test/mgui/recovery
++          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
++      # Compare the exact historical Python sources on the same host and runtime.
++      # Keep the checkout outside the package and uploaded QA paths.
++      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
++        id: reference212
++        if: ${{ !cancelled() && matrix.arch == 'x64' }}
++        with:
++          ref: 3ea018634bb57dd86551f421d3c9b017d5c5f4a2
++          path: Test/mgui/reference212
++          persist-credentials: false
++          sparse-checkout: Manager_Ultra_LLM/Desktop/core
++      - name: Trace historical profile initialization without secrets
++        if: ${{ !cancelled() && steps.reference212.outcome == 'success' }}
++        shell: pwsh
++        run: |
++          & Test/mgui/build/NeuropolisManager-win-x64/resources/python/python.exe -I -B Manager_Ultra_LLM/Desktop/qa/profile_probe.py Test/mgui/legacy-private baseline Test/mgui/reference212/Manager_Ultra_LLM/Desktop/core
++          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+       - name: Record scope
+         if: always()
+         shell: pwsh
+diff --git a/Manager_Ultra_LLM/Desktop/core-worker.cjs b/Manager_Ultra_LLM/Desktop/core-worker.cjs
+index 8ffc0ae..67a7d34 100644
+--- a/Manager_Ultra_LLM/Desktop/core-worker.cjs
++++ b/Manager_Ultra_LLM/Desktop/core-worker.cjs
+@@ -22,7 +22,7 @@ function createWorker(resources,profile){
+       {cwd:root,windowsHide:true,stdio:["pipe","pipe","ignore"],shell:false});
+     child=proc;
+     const fail=()=>{if(child===proc)reset();};
+-    proc.once("error",fail);proc.once("exit",fail);proc.stdin.on("error",fail);
++    proc.once("error",fail);proc.once("close",fail);proc.stdin.on("error",fail);
+     proc.stdout.setEncoding("utf8");
+     proc.stdout.on("data",chunk=>{
+       if(child!==proc)return;
+@@ -33,6 +33,7 @@ function createWorker(resources,profile){
+         const data=JSON.parse(buffer);
+         if(data.v!==1)throw Error();
+         buffer="";active(data);
++        if(/^private_acl|^(profile_initialization|linked_path|wrong_file_type)$/.test(data.error||""))reset();
+       }catch(_){fail();}
+     });
+   }
+diff --git a/Manager_Ultra_LLM/Desktop/core/desktop_host.py b/Manager_Ultra_LLM/Desktop/core/desktop_host.py
+index 20fbe4b..edc4622 100644
+--- a/Manager_Ultra_LLM/Desktop/core/desktop_host.py
++++ b/Manager_Ultra_LLM/Desktop/core/desktop_host.py
+@@ -4,6 +4,7 @@ import json
+ import logging
+ from logging.handlers import RotatingFileHandler
+ import msvcrt
++import os
+ from pathlib import Path
+ import secrets
+ import subprocess
+@@ -22,9 +23,12 @@ from setup_preflight import MAX_REQUEST_BYTES, Rejected, reject_constant, reject
+ def lock(p, name):
+     """Kernel byte lock survives window closure, releases even on a crash."""
+     path = p.root / name
+-    if path.exists():
++    try:
++        fd = p.create_file(path)
++    except FileExistsError:
+         p.verify(path)
+-    with path.open('a+b') as file:
++        fd = os.open(path, os.O_RDWR | os.O_BINARY)
++    with os.fdopen(fd, 'r+b') as file:
+         p.verify(path)
+         file.seek(0)
+         try:
+@@ -215,7 +219,23 @@ def worker(p):
+ 
+ 
+ if __name__ == '__main__':
+-    profile = Profile(sys.argv[1])
++    try:
++        profile = Profile(sys.argv[1])
++    except Exception as exc:
++        # Never pass exception text, paths, credentials or tracebacks to the UI/CI.
++        code = str(exc) if isinstance(exc, Rejected) else 'profile_initialization'
++        if code not in {'private_acl', 'private_acl_owner', 'private_acl_inheritance',
++                        'private_acl_missing', 'private_acl_flags', 'private_acl_mask',
++                        'private_acl_grant', 'linked_path', 'wrong_file_type'}:
++            code = 'profile_initialization'
++        import traceback
++        frame = traceback.extract_tb(exc.__traceback__)[-1]
++        print('startup', code, 'line', frame.lineno, 'win32', getattr(exc, 'winerror', None),
++              file=sys.stderr, flush=True)
++        if len(sys.argv) == 3 and sys.argv[2] == 'worker':
++            if sys.stdin.buffer.readline(MAX_REQUEST_BYTES + 1):
++                print(json.dumps(dict(v=1, error=code)), flush=True)
++        sys.exit(1)
+     if len(sys.argv) == 3 and sys.argv[2] == 'worker':
+         sys.exit(worker(profile))
+     if len(sys.argv) == 5 and sys.argv[2] == 'serve':
+diff --git a/Manager_Ultra_LLM/Desktop/core/private_profile.py b/Manager_Ultra_LLM/Desktop/core/private_profile.py
+index 479b2f2..787d165 100644
+--- a/Manager_Ultra_LLM/Desktop/core/private_profile.py
++++ b/Manager_Ultra_LLM/Desktop/core/private_profile.py
+@@ -3,7 +3,8 @@ import ctypes as c
+ from ctypes import wintypes as w
+ import json
+ import os
+-import re
++import msvcrt
++from contextlib import contextmanager
+ import secrets
+ import time
+ 
+@@ -15,9 +16,47 @@ class Attributes(c.Structure):
+     _fields_ = [('size', w.DWORD), ('descriptor', c.c_void_p), ('inherit', w.BOOL)]
+ 
+ 
+-def _check(ok):
++def _check(ok, reason="private_acl"):
+     if not ok:
+-        raise Rejected('private_acl')
++        raise Rejected(reason)
++
++
++def validate_descriptor(api, sd, sid, directory):
++    # Compare native SIDs and masks. SDDL abbreviations depend on the machine.
++    ptr = c.c_void_p
++    def numeric(p):
++        value = w.LPWSTR()
++        _check(p and api.a.ConvertSidToStringSidW(p, c.byref(value)))
++        try:
++            return value.value
++        finally:
++            api.k.LocalFree(c.cast(value, ptr))
++
++    a = api.a
++    owner, acl = ptr(), ptr()
++    present, default = w.BOOL(), w.BOOL()
++    control, revision = w.WORD(), w.DWORD()
++    _check(a.GetSecurityDescriptorOwner(sd, c.byref(owner), c.byref(default)))
++    _check(numeric(owner) == sid, 'private_acl_owner')
++    _check(a.GetSecurityDescriptorControl(sd, c.byref(control), c.byref(revision)))
++    _check(not directory or control.value & 0x1000, 'private_acl_inheritance')
++    _check(a.GetSecurityDescriptorDacl(sd, c.byref(present), c.byref(acl), c.byref(default)))
++    _check(present.value and acl.value and a.IsValidAcl(acl), 'private_acl_missing')
++    # ACL.AceCount at offset 4. Only ordinary effective ACCESS_ALLOWED_ACE.
++    count = w.WORD.from_address(acl.value + 4).value
++    granted = False
++    for i in range(count):
++        ace = ptr()
++        _check(a.GetAce(acl, i, c.byref(ace)))
++        kind, flags = c.string_at(ace, 2)
++        _check(kind == 0 and not flags & ~0x13, 'private_acl_flags')
++        _check(w.DWORD.from_address(ace.value + 4).value == 0x1f01ff, 'private_acl_mask')
++        who = numeric(ptr(ace.value + 8))
++        _check(who in (sid, 'S-1-5-18'), 'private_acl_grant')
++        if who == sid:
++            _check(not directory or flags & 3 == 3, 'private_acl_inheritance')
++            granted = True
++    _check(granted, 'private_acl_grant')
+ 
+ 
+ class Profile:
+@@ -32,42 +71,48 @@ class Profile:
+         self._create()
+         self.verify(self.root, directory=True)
+ 
+-    def _create(self):
++    @contextmanager
++    def security(self):
+         n = self.native
+         sd = c.c_void_p()
+         sddl = f'O:{self.sid}D:P(A;OICI;FA;;;{self.sid})(A;OICI;FA;;;SY)'
+         _check(n.a.ConvertStringSecurityDescriptorToSecurityDescriptorW(
+             sddl, 1, c.byref(sd), None))
+         try:
+-            sa = Attributes(c.sizeof(Attributes), sd, False)
+-            if not n.k.CreateDirectoryW(str(self.root), c.byref(sa)):
+-                _check(c.get_last_error() == 183)
++            yield Attributes(c.sizeof(Attributes), sd, False)
+         finally:
+             n.k.LocalFree(sd)
+ 
++    def _create(self):
++        n = self.native
++        with self.security() as sa:
++            if not n.k.CreateDirectoryW(str(self.root), c.byref(sa)):
++                _check(c.get_last_error() == 183)
++
++    def create_file(self, path):
++        # Elevated tokens may default to a group owner. Supply the user at creation.
++        create = self.native.k.CreateFileW
++        create.restype = w.HANDLE
++        with self.security() as sa:
++            h = create(str(path), 0xC0000000, 7, c.byref(sa), 1, 0x80, None)
++        if h == c.c_void_p(-1).value:
++            raise c.WinError(c.get_last_error())
++        try:
++            return msvcrt.open_osfhandle(h, os.O_RDWR | os.O_BINARY)
++        except Exception:
++            self.native.close(h)
++            raise
++
+     def verify(self, path, directory=False):
+         info = checked_stat(path, directory)
+         _check(directory or info.st_nlink == 1)
+         n = self.native
+-        sd, text = c.c_void_p(), w.LPWSTR()
++        sd = c.c_void_p()
+         # OWNER_SECURITY_INFORMATION | DACL_SECURITY_INFORMATION, SE_FILE_OBJECT
+         _check(n.a.GetNamedSecurityInfoW(str(path), 1, 5, None, None, None, None, c.byref(sd)) == 0)
+         try:
+-            _check(n.a.ConvertSecurityDescriptorToStringSecurityDescriptorW(
+-                sd, 1, 5, c.byref(text), None))
+-            owner, _, acl = text.value.partition('D:')
+-            _check(owner == 'O:' + self.sid and (not directory or acl.startswith('P')))
+-            flags, *aces = acl.split('(')
+-            _check(re.fullmatch('[PAI]*', flags) and aces)
+-            grants = set()
+-            for ace in aces:
+-                match = re.fullmatch(r'A;[OICD]*;FA;;;([^;)]+)\)', ace)
+-                _check(match and match[1] in (self.sid, 'SY'))
+-                grants.add(match[1])
+-            _check(self.sid in grants)
++            validate_descriptor(n, sd, self.sid, directory)
+         finally:
+-            if text:
+-                n.k.LocalFree(c.cast(text, c.c_void_p))
+             n.k.LocalFree(sd)
+         return path
+ 
+@@ -87,7 +132,7 @@ class Profile:
+         tmp = self.root / (secrets.token_hex(16) + '.tmp')
+         created = False
+         try:
+-            with tmp.open('xb') as f:
++            with os.fdopen(self.create_file(tmp), 'wb') as f:
+                 created = True
+                 self.verify(tmp)
+                 f.write(data)
+diff --git a/Manager_Ultra_LLM/Desktop/qa/test_packaged_core.py b/Manager_Ultra_LLM/Desktop/qa/test_packaged_core.py
+index ba590e2..497c419 100644
+--- a/Manager_Ultra_LLM/Desktop/qa/test_packaged_core.py
++++ b/Manager_Ultra_LLM/Desktop/qa/test_packaged_core.py
+@@ -3,6 +3,7 @@ Run with host Python -B test_packaged_core.py DIST NEW_SCRATCH. No installed pro
+ """
+ import concurrent.futures
+ import hashlib
++import re
+ import json
+ from pathlib import Path
+ import socket
+@@ -51,7 +52,10 @@ class Package(unittest.TestCase):
+         data = obj if isinstance(obj, bytes) else json.dumps(dict(v=1, **obj)).encode()
+         proc = subprocess.run([RUNTIME/'python.exe', '-I', '-B', RUNTIME/'core/desktop_host.py',
+                                self.home, 'worker'], input=data+b'\n', capture_output=True, timeout=50)
+-        self.assertEqual(proc.returncode, 0)
++        # Never dump raw stdout/stderr. Imports can fail before the startup handler.
++        codes = re.findall(rb'^startup [a-z_]+ line [0-9]+ win32 (?:None|[0-9]+)\r?$', proc.stderr, re.M)
++        frames = re.findall(rb'File "[^"\n]*?", line ([0-9]+), in ([a-zA-Z_<>]+)', proc.stderr)
++        self.assertEqual(proc.returncode, 0, (codes[:1], frames[-5:]))
+         return json.loads(proc.stdout)
+ 
+     def state(self):
+@@ -90,9 +94,25 @@ class Package(unittest.TestCase):
+         proc = subprocess.run([RUNTIME/'python.exe', '-I', '-B', RUNTIME/'core/desktop_host.py',
+                                unsafe, 'worker'], input=b'{"v":1,"op":"read"}\n', capture_output=True, timeout=15)
+         self.assertNotEqual(proc.returncode, 0)
+-        self.assertIn(b'private_acl', proc.stderr)
++        self.assertRegex(proc.stderr, rb'^startup private_acl[a-z_]* line [0-9]+ win32 None\s*$')
++        self.assertTrue(json.loads(proc.stdout)["error"].startswith("private_acl"))
+         self.assertEqual(list((unsafe/'manager-core-v1').iterdir()), [])
+ 
++    def test_corrupt_config_recovery(self):
++        self.save()
++        config = self.root/'manager.json'
++        original = config.read_bytes()
++        config.write_bytes(b'{')
++        self.assertIn('error', self.state())
++        self.assertEqual(config.read_bytes(), b'{')
++        config.write_bytes(original)
++        self.assertTrue(self.state()['configured'])
++
++    def test_native_descriptor_matrix(self):
++        probe = Path(__file__).with_name('profile_probe.py')
++        subprocess.run([RUNTIME/'python.exe', '-I', '-B', probe, self.home/'Путь с пробелами', 'candidate'],
++                       check=True, timeout=30)
++
+     def test_source_probe_is_real_and_empty_catalog_allowed(self):
+         self.assertEqual(self.act('check')['proof']['models']['with_metadata_markers'], 0)
+         self.cli.write_text('raise RuntimeError("PRIVATE")\n'+CLI_CONTRACT_SOURCE, 'utf8')
+diff --git a/Manager_Ultra_LLM/Desktop/ui/manager.js b/Manager_Ultra_LLM/Desktop/ui/manager.js
+index 332fe45..1c22a70 100644
+--- a/Manager_Ultra_LLM/Desktop/ui/manager.js
++++ b/Manager_Ultra_LLM/Desktop/ui/manager.js
+@@ -106,10 +106,13 @@
+     drain_pending:"Ядро завершает запросы. Проверьте состояние позже. Автоматического повтора не будет.",
+     identity_mismatch:"Принадлежность процесса не подтверждена.",
+     listener_mismatch:"Владелец порта не совпадает с процессом ядра.",
++    profile_initialization:"Не удалось открыть профиль. Проверьте путь и права записи.",
++    linked_path:"Путь профиля содержит ссылку или точку перенаправления.",
++    wrong_file_type:"Проверьте тип файла или каталога профиля.",
+     worker_unavailable:"Нет ответа комплектного Python. Проверьте комплект и профиль, затем обновите состояние.",
+     action_busy:"Другая операция ещё выполняется."
+   };
+-  const errorText=key=>messages[key]||"Операция не подтверждена. Код "+key+".";
++  const errorText=key=>String(key).startsWith("private_acl")?"Защита профиля не подтверждена ("+key+"). Проверьте владельца и разрешения NTFS. Существующие права сохранены.":messages[key]||"Операция не подтверждена. Код "+key+".";
+   function feedback(id,text,error=false){
+     $(id).textContent=text;$(id).dataset.error=String(error);
+   }
+diff --git a/Manager_Ultra_LLM/Desktop/qa/profile_probe.py b/Manager_Ultra_LLM/Desktop/qa/profile_probe.py
+new file mode 100644
+index 0000000..6e3f930
+--- /dev/null
++++ b/Manager_Ultra_LLM/Desktop/qa/profile_probe.py
+@@ -0,0 +1,134 @@
++"""Run with packaged Python -I -B. No paths, account identifiers or credentials in output."""
++
++import ctypes as c
++from pathlib import Path
++import sys
++import traceback
++
++out, mode = Path(sys.argv[1]).absolute(), sys.argv[2]
++out.mkdir()
++if mode == 'baseline':
++    sys.path.insert(0, str(Path(sys.argv[3]).resolve()))
++stage = 'imports'
++try:
++    import private_profile as pp
++    import desktop_host as host
++    if mode == "baseline":
++        assert Path(pp.__file__).resolve().parent == Path(sys.argv[3]).resolve()
++    if mode == 'baseline':
++        # Observe the actual descriptor at the historical decision point. Report
++        # only comparisons and flag categories, never SDDL, identities or paths.
++        original = pp.Profile.verify
++        def trace(self, path, directory=False):
++            sd, text = c.c_void_p(), c.c_wchar_p()
++            n = self.native
++            rc = n.a.GetNamedSecurityInfoW(str(path), 1, 5, None, None, None, None, c.byref(sd))
++            try:
++                if not rc and n.a.ConvertSecurityDescriptorToStringSecurityDescriptorW(
++                        sd, 1, 5, c.byref(text), None):
++                    owner, _, acl = text.value.partition('D:')
++                    print('historical descriptor', 'directory', directory,
++                          'owner_literal_match', owner == 'O:' + self.sid,
++                          'owner_admin_group', owner == 'O:BA',
++                          'protected', acl.startswith('P'), 'aces', acl.count('('),
++                          'literal_user_ace', ';;;'+self.sid+')' in acl, flush=True)
++                else:
++                    print('descriptor query failed', rc, flush=True)
++            finally:
++                if text:
++                    n.k.LocalFree(c.cast(text, c.c_void_p))
++                if sd:
++                    n.k.LocalFree(sd)
++            return original(self, path, directory)
++        pp.Profile.verify = trace
++    if mode == 'baseline':
++        import subprocess
++        import re
++        # Exact historical stdin path in a fresh child using the same isolated
++        # interpreter. Only frame numbers and allowlisted categories can leave it.
++        home = out/'child'
++        home.mkdir()
++        script = ("import sys,runpy;sys.path.insert(0,sys.argv.pop(1));"
++                  "runpy.run_module('desktop_host',run_name='__main__')")
++        child = subprocess.run([sys.executable,'-I','-B','-c',script,sys.path[0],home,'worker'],
++                               input=b'{"v":1,"op":"read"}\n',capture_output=True,timeout=50)
++        if child.returncode == 0:
++            import json
++            assert json.loads(child.stdout)['state'] == 'stopped'
++        print('historical child exit',child.returncode,
++              'private_acl',b'private_acl' in child.stderr,
++              'frame lines',re.findall(rb', line ([0-9]+)',child.stderr),flush=True)
++    stage = 'profile'
++    p = pp.Profile(out)
++    stage = 'read'
++    assert host.dispatch(p, dict(v=1, op='read'))['state'] == 'stopped'
++    stage = 'lock'
++    with host.lock(p, 'probe.lock') as acquired:
++        assert acquired
++    stage = 'write'
++    p.write('probe.json', {})
++    stage = 'reopen'
++    assert pp.Profile(out).json('probe.json') == {}
++    print(mode, 'native profile read/lock/write/reopen PASS', flush=True)
++except Exception as exc:
++    frames = [(Path(f.filename).name, f.name, f.lineno) for f in traceback.extract_tb(exc.__traceback__)]
++    print(mode, stage, type(exc).__name__, getattr(exc,'winerror',None), frames, flush=True)
++    if mode != 'baseline' or stage == "imports":
++        sys.exit(1)
++    # Historical result is comparative evidence. Candidate tests remain mandatory.
++    print('baseline native FAIL', flush=True)
++
++if mode == 'baseline':
++    pp.Profile.verify = original
++
++# Exercise the exact historical verifier with real Windows binary descriptors.
++# Substitute descriptor retrieval only, never modify a user's token or filesystem ACL.
++from private_profile import Profile, NativeWindows, Rejected
++native = NativeWindows()
++print('elevated', bool(c.windll.shell32.IsUserAnAdmin()), flush=True)
++class Descriptor:
++    def __init__(self, value):
++        self.value = value
++    def __getattr__(self, name):
++        return getattr(native.a, name)
++    def GetNamedSecurityInfoW(self, *args):
++        assert native.a.ConvertStringSecurityDescriptorToSecurityDescriptorW(self.value,1,args[-1],None)
++        return 0
++class Api:
++    k = native.k
++obj = Profile.__new__(Profile)
++obj.native = Api()
++for name, sid, expected in [('ordinary','S-1-5-21-111-222-333-1001',True),
++                             ('system_alias','S-1-5-18',True),
++                             ('administrator_rid','S-1-5-21-111-222-333-500',True),
++                             ('other_owner','S-1-5-21-111-222-333-1001',False)]:
++    obj.sid = sid
++    owner = 'BA' if name=='other_owner' else sid
++    obj.native.a = Descriptor(f'O:{owner}D:P(A;OICI;FA;;;{sid})(A;OICI;FA;;;SY)')
++    try:
++        obj.verify(out, directory=True)
++        allowed = True
++    except Rejected:
++        allowed = False
++    print(mode, name, 'allowed', allowed, 'expected', expected, flush=True)
++    if mode!='baseline' or '--strict' in sys.argv:
++        assert allowed == expected
++
++if mode != 'baseline':
++    obj.sid = 'S-1-5-21-111-222-333-1001'
++    for label, acl in [
++        ('null', 'NO_ACCESS_CONTROL'), ('empty', 'P'),
++        ('unprotected', '(A;OICI;FA;;;{u})'),
++        ('extra', 'P(A;OICI;FA;;;{u})(A;OICI;FA;;;WD)'),
++        ('deny', 'P(D;OICI;FA;;;{u})(A;OICI;FA;;;{u})'),
++        ('inherit_only', 'P(A;OICIIO;FA;;;{u})'),
++        ('partial', 'P(A;OICI;FR;;;{u})'),
++        ('no_user', 'P(A;OICI;FA;;;SY)'),
++    ]:
++        obj.native.a = Descriptor('O:'+obj.sid+'D:'+acl.format(u=obj.sid))
++        try:
++            obj.verify(out, directory=True)
++        except Rejected:
++            print(label, 'rejected')
++        else:
++            raise AssertionError(label)
+diff --git a/Manager_Ultra_LLM/Desktop/qa/worker-recovery.cjs b/Manager_Ultra_LLM/Desktop/qa/worker-recovery.cjs
+new file mode 100644
+index 0000000..deb180a
+--- /dev/null
++++ b/Manager_Ultra_LLM/Desktop/qa/worker-recovery.cjs
+@@ -0,0 +1,27 @@
++"use strict";
++const assert=require("node:assert/strict");
++const fs=require("node:fs");
++const path=require("node:path");
++const [resources,home]=process.argv.slice(2).map(p=>path.resolve(p));
++const {createWorker}=require(path.join(resources,"app","core-worker.cjs"));
++async function run(){
++  process.env.Path=path.join(process.env.SystemRoot,"System32");
++  fs.mkdirSync(home);
++  const missing=path.join(home,"Новый профиль");
++  const worker=createWorker(resources,missing);
++  try{
++    assert.equal((await worker.command({op:"read"})).error,"profile_initialization");
++    fs.mkdirSync(missing);
++    assert.equal((await worker.command({op:"read"})).state,"stopped");
++  }finally{worker.close();}
++  fs.mkdirSync(path.join(home,"manager-core-v1"));
++  const unsafe=createWorker(resources,home);
++  try{
++    const reply=await unsafe.command({op:"read"});
++    assert.match(reply.error,/^private_acl/);
++    assert.deepEqual(Object.keys(reply),["error"]);
++    assert.deepEqual(fs.readdirSync(path.join(home,"manager-core-v1")),[]);
++  }finally{unsafe.close();}
++  console.log("PASS missing profile, retry, inherited ACL rejected, no private output");
++}
++run().catch(()=>{console.error("Worker recovery assertions failed");process.exitCode=1;});

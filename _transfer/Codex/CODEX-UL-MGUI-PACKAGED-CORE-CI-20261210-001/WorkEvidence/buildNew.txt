@@ -1,0 +1,1 @@
+DESKTOP_BUILD_PASS={T}/b3/NeuropolisManager-win-x64

@@ -106,10 +106,13 @@
     drain_pending:"Ядро завершает запросы. Проверьте состояние позже. Автоматического повтора не будет.",
     identity_mismatch:"Принадлежность процесса не подтверждена.",
     listener_mismatch:"Владелец порта не совпадает с процессом ядра.",
+    profile_initialization:"Не удалось открыть профиль. Проверьте путь и права записи.",
+    linked_path:"Путь профиля содержит ссылку или точку перенаправления.",
+    wrong_file_type:"Проверьте тип файла или каталога профиля.",
     worker_unavailable:"Нет ответа комплектного Python. Проверьте комплект и профиль, затем обновите состояние.",
     action_busy:"Другая операция ещё выполняется."
   };
-  const errorText=key=>messages[key]||"Операция не подтверждена. Код "+key+".";
+  const errorText=key=>String(key).startsWith("private_acl")?"Защита профиля не подтверждена ("+key+"). Проверьте владельца и разрешения NTFS. Существующие права сохранены.":messages[key]||"Операция не подтверждена. Код "+key+".";
   function feedback(id,text,error=false){
     $(id).textContent=text;$(id).dataset.error=String(error);
   }

@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "{OLD}/verify_candidate.py", line 49, in <module>
+    a,b=check(Path(sys.argv[1]),'x64'),check(Path(sys.argv[2]),'arm64')
+        ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "{OLD}/verify_candidate.py", line 38, in check
+    require(files[name].read_bytes()==p.read_bytes(),name)
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "{OLD}/verify_candidate.py", line 12, in require
+    if not ok:raise ValueError(where)
+              ^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: resources/python/core/desktop_host.py

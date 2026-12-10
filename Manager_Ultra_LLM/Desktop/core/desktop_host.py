@@ -4,6 +4,7 @@ import json
 import logging
 from logging.handlers import RotatingFileHandler
 import msvcrt
+import os
 from pathlib import Path
 import secrets
 import subprocess
@@ -22,9 +23,12 @@ from setup_preflight import MAX_REQUEST_BYTES, Rejected, reject_constant, reject
 def lock(p, name):
     """Kernel byte lock survives window closure, releases even on a crash."""
     path = p.root / name
-    if path.exists():
+    try:
+        fd = p.create_file(path)
+    except FileExistsError:
         p.verify(path)
-    with path.open('a+b') as file:
+        fd = os.open(path, os.O_RDWR | os.O_BINARY)
+    with os.fdopen(fd, 'r+b') as file:
         p.verify(path)
         file.seek(0)
         try:
@@ -215,7 +219,23 @@ def worker(p):
 
 
 if __name__ == '__main__':
-    profile = Profile(sys.argv[1])
+    try:
+        profile = Profile(sys.argv[1])
+    except Exception as exc:
+        # Never pass exception text, paths, credentials or tracebacks to the UI/CI.
+        code = str(exc) if isinstance(exc, Rejected) else 'profile_initialization'
+        if code not in {'private_acl', 'private_acl_owner', 'private_acl_inheritance',
+                        'private_acl_missing', 'private_acl_flags', 'private_acl_mask',
+                        'private_acl_grant', 'linked_path', 'wrong_file_type'}:
+            code = 'profile_initialization'
+        import traceback
+        frame = traceback.extract_tb(exc.__traceback__)[-1]
+        print('startup', code, 'line', frame.lineno, 'win32', getattr(exc, 'winerror', None),
+              file=sys.stderr, flush=True)
+        if len(sys.argv) == 3 and sys.argv[2] == 'worker':
+            if sys.stdin.buffer.readline(MAX_REQUEST_BYTES + 1):
+                print(json.dumps(dict(v=1, error=code)), flush=True)
+        sys.exit(1)
     if len(sys.argv) == 3 and sys.argv[2] == 'worker':
         sys.exit(worker(profile))
     if len(sys.argv) == 5 and sys.argv[2] == 'serve':
