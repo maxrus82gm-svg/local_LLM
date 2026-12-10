@@ -1,0 +1,112 @@
+{
+  "legacyReadback": [
+    {
+      "iconMatches": true,
+      "argsMatch": true,
+      "cwdMatches": true,
+      "iconIndexMatches": true,
+      "id": "windows-powershell",
+      "targetMatches": true,
+      "status": "PASS"
+    },
+    {
+      "iconMatches": true,
+      "argsMatch": true,
+      "cwdMatches": true,
+      "iconIndexMatches": true,
+      "id": "pwsh",
+      "targetMatches": true,
+      "status": "PASS"
+    },
+    {
+      "iconMatches": true,
+      "argsMatch": true,
+      "cwdMatches": true,
+      "iconIndexMatches": true,
+      "id": "wrong-icon",
+      "targetMatches": true,
+      "status": "PASS"
+    },
+    {
+      "iconMatches": true,
+      "argsMatch": true,
+      "cwdMatches": true,
+      "iconIndexMatches": true,
+      "id": "wrong-target",
+      "targetMatches": true,
+      "status": "PASS"
+    },
+    {
+      "iconMatches": true,
+      "argsMatch": true,
+      "cwdMatches": true,
+      "iconIndexMatches": true,
+      "id": "wrong-arguments",
+      "targetMatches": true,
+      "status": "PASS"
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "windows-powershell",
+      "valid": true,
+      "icon": "{T}/q9/Проверка переноса с пробелами/NeuropolisManager-win-x64/resources/app/neuropolis.ico",
+      "path": "{T}/q9/Windows PowerShell ярлык/Нейрополис Manager.lnk",
+      "args": "",
+      "iconIndex": 0,
+      "target": "{T}/q9/Проверка переноса с пробелами/NeuropolisManager-win-x64/NeuropolisManager.exe",
+      "cwd": "{T}/q9/Проверка переноса с пробелами/NeuropolisManager-win-x64"
+    },
+    {
+      "id": "pwsh",
+      "valid": true,
+      "icon": "{T}/q9/Проверка переноса с пробелами/NeuropolisManager-win-x64/resources/app/neuropolis.ico",
+      "path": "{T}/q9/Desktop fixture/Нейрополис Manager.lnk",
+      "args": "",
+      "iconIndex": 0,
+      "target": "{T}/q9/Проверка переноса с пробелами/NeuropolisManager-win-x64/NeuropolisManager.exe",
+      "cwd": "{T}/q9/Проверка переноса с пробелами/NeuropolisManager-win-x64"
+    },
+    {
+      "id": "wrong-icon",
+      "valid": true,
+      "icon": "{T}/q9/Проверка переноса с пробелами/NeuropolisManager-win-x64/resources/app/neuropolis.ico",
+      "path": "{T}/q9/wrong-icon/Нейрополис Manager.lnk",
+      "args": "",
+      "iconIndex": 1,
+      "target": "{T}/q9/Проверка переноса с пробелами/NeuropolisManager-win-x64/NeuropolisManager.exe",
+      "cwd": "{T}/q9/Проверка переноса с пробелами/NeuropolisManager-win-x64"
+    },
+    {
+      "id": "wrong-target",
+      "valid": true,
+      "icon": "{T}/q9/Проверка переноса с пробелами/NeuropolisManager-win-x64/resources/app/neuropolis.ico",
+      "path": "{T}/q9/wrong-target/Нейрополис Manager.lnk",
+      "args": "",
+      "iconIndex": 0,
+      "target": "C:/WINDOWS/System32/cmd.exe",
+      "cwd": "{T}/q9/Проверка переноса с пробелами/NeuropolisManager-win-x64"
+    },
+    {
+      "id": "wrong-arguments",
+      "valid": true,
+      "icon": "{T}/q9/Проверка переноса с пробелами/NeuropolisManager-win-x64/resources/app/neuropolis.ico",
+      "path": "{T}/q9/wrong-arguments/Нейрополис Manager.lnk",
+      "args": "--fixture-only",
+      "iconIndex": 0,
+      "target": "{T}/q9/Проверка переноса с пробелами/NeuropolisManager-win-x64/NeuropolisManager.exe",
+      "cwd": "{T}/q9/Проверка переноса с пробелами/NeuropolisManager-win-x64"
+    },
+    {
+      "id": "malformed",
+      "valid": false,
+      "icon": "",
+      "path": "{T}/q9/malformed-link/Нейрополис Manager.lnk",
+      "args": "",
+      "iconIndex": 0,
+      "target": "",
+      "cwd": ""
+    }
+  ],
+  "scope": "isolated fixture; legacy WScript readback diagnostic only"
+}

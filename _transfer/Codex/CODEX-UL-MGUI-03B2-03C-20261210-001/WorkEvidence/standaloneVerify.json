@@ -1,0 +1,35 @@
+{
+  "status": "VERIFIED",
+  "release": {
+    "base_head": "5ce9d19e3fd3083134322cd3129346f344fbefbb",
+    "configuration": "External existing private config/auth/TLS/state; never overwritten",
+    "control": "No model autostart. Missing owner_go/control_models stay disabled",
+    "files": {
+      "chat_runtime.py": "e96c00c1bd9074aaef00acd0cfe9828d36a3059d55f52e3b0ce261382c79caa1",
+      "chat_settings.py": "349f1964a4d94d4d6d7c98aa87cd90a678de0903f0bff9366927198ba5f321b9",
+      "colibri2_runner.py": "9025bee122e1319f9082effebf41b9135e36fc6441e7021ac2d7726cd14a4c61",
+      "control_runtime.py": "c735b08015360081468f7dcc7e0e6771bf4ada98a589e316996863891e086d6c",
+      "cuda_profile.py": "ef54f0b0049e13d17e7cabf928fa328d7124a943baa36e6d0dd52ae414021207",
+      "index.html": "16102ba7ee0c49267f344714e9afd3bd6f3938b14a25a6d945eb4da2c0a1ade6",
+      "launch_contract.py": "a255c3242435291df3ae10efcd1afe78130c907c8c140a02bcf2dda7daddc86f",
+      "live_manager.py": "a4b357f808172e23119b5b899deb6790fb53854443d6b4bea202815d1872232f",
+      "manager_core.py": "21473cb2babd8719a6223fd609c3e6f7b65b12ebecdd8741dbf0b9d296b42cd4",
+      "manager_release.py": "319197f5ad0d63004c082a8a92455bb9f035c1da1a8edbcb02c77319986b158a",
+      "pairing_inbox.py": "a963c4dedef64a10109664903010d99057dc777fd26a3ec399a4e44d32543f18",
+      "pairing_server.py": "0e1c390d455a52edba0e9eb538eae01c2e7db1953c7e9f5a9b9e811b5ca60943",
+      "pairing_workflow.py": "51c33d9e7e64554059f7b36c22049d1caff53317c2cb535f09fbd6ed9d8a33aa",
+      "resource_catalog.py": "3bc5e52f13af01c518e376fb450bc695ee6de2422eacd0475e78eb3636c3ab2b",
+      "resource_policy.py": "6ff89cc08770bc15e25f06d82cc101c1f8165ca174e89d91328b82f4d2578c14",
+      "restart_runtime.py": "b49ca47d5d6993e1fc161f08864d9a879c7088ed1d600b287f7c7eb439b468aa",
+      "server_preflight.py": "36083ae3671ac887efd744f64932e8903e18ba9e1931387c1b1e93820a49c548",
+      "server_runner.py": "983bf6c46f0bf87230ca0b79c4118df366f7d239953a163c5bb43545afe0dbd1",
+      "service_core.py": "7a2840d9eac3f0bd6f3fc97f1b851f755affad61a837367f3a08f1ecbe4319be",
+      "slot_registry.py": "a8bfbffa8ee809c846d9659317996fc9409d9e6d060bee3bdaca7b0c92989eb8",
+      "windows_process.py": "31e59d65c72853bb74590369d8c36940eac023765342830c465a45fd93e395b5"
+    },
+    "provenance": "Local working tree; files pinned by SHA256, NOT an immutable task commit",
+    "runtime": "Windows x64, existing CPython 3.12 x64, stdlib only",
+    "task": "CODEX-UL-MANAGER-R5-COMPAT-RELEASE-20261113-001",
+    "version": "R5-compat-20261113.1"
+  }
+}

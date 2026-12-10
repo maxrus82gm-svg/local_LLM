@@ -4,7 +4,6 @@ import hashlib
 import ipaddress
 import json
 import os
-from pathlib import Path
 import re
 import secrets
 import socket
@@ -60,10 +59,19 @@ def public(cfg):
 def probe(command, cwd, *, env=None, diagnostic=False):
     # Never use PATH, shell interpolation or inherited stdin. Drain a bounded
     # amount even when a broken launcher floods stdout. Only stop our own probe.
+    limit = 8 * 1024 * 1024 if diagnostic else 65536
     with subprocess.Popen(command, cwd=cwd, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                          stderr=subprocess.STDOUT, creationflags=subprocess.CREATE_NO_WINDOW) as child:
+                          stderr=subprocess.DEVNULL, creationflags=subprocess.CREATE_NO_WINDOW) as child:
         output = []
-        thread = threading.Thread(target=lambda: output.append(child.stdout.read(65537)), daemon=True)
+
+        def drain():
+            data = child.stdout.read(limit + 1)
+            output.append(data)
+            if len(data) > limit:
+                # Do not leave a producer blocked on a full pipe until timeout.
+                child.kill()
+
+        thread = threading.Thread(target=drain, daemon=True)
         thread.start()
         try:
             if child.wait(timeout=30 if diagnostic else 12) not in ((0, 1) if diagnostic else (0,)):
@@ -72,7 +80,7 @@ def probe(command, cwd, *, env=None, diagnostic=False):
             child.kill()
             raise Rejected('colibri_timeout') from None
         thread.join(1)
-        if not output or len(output[0]) > 65536:
+        if not output or len(output[0]) > limit:
             raise Rejected('colibri_probe_failed')
         return output[0]
 
@@ -97,8 +105,10 @@ def doctor(fields, command, cwd):
         if not checks or report['status'] not in ('ok', 'warning', 'error'):
             raise ValueError()
         return dict(state=report['status'], checks=checks)
+    except Rejected as exc:
+        return dict(state='unavailable', checks={}, reason=str(exc))
     except (OSError, ValueError, TypeError, KeyError):
-        return dict(state='unavailable', checks={})
+        return dict(state='unavailable', checks={}, reason='diagnostic_unreadable')
 
 
 def inspect(fields, cwd):

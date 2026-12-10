@@ -3,12 +3,12 @@ import ctypes as c
 from ctypes import wintypes as w
 import json
 import os
-from pathlib import Path
 import re
 import secrets
+import time
 
 from setup_preflight import checked_stat, local_path, reject_duplicates, Rejected
-from windows_process import NativeWindows
+from windows_process import NativeWindows, read_shared_text
 
 
 class Attributes(c.Structure):
@@ -75,7 +75,8 @@ class Profile:
         return self.verify(self.root / name).read_bytes()
 
     def json(self, name):
-        return json.loads(self.read(name).decode('utf-8-sig'), object_pairs_hook=reject_duplicates)
+        text = read_shared_text(self.verify(self.root / name))
+        return json.loads(text.removeprefix('\ufeff'), object_pairs_hook=reject_duplicates)
 
     def write(self, name, data):
         target = self.root / name
@@ -84,10 +85,26 @@ class Profile:
         if not isinstance(data, bytes):
             data = (json.dumps(data, ensure_ascii=False, indent=2) + '\n').encode()
         tmp = self.root / (secrets.token_hex(16) + '.tmp')
-        with tmp.open('xb') as f:
-            self.verify(tmp)
-            f.write(data)
-            f.flush()
-            os.fsync(f.fileno())
-        os.replace(tmp, target)
+        created = False
+        try:
+            with tmp.open('xb') as f:
+                created = True
+                self.verify(tmp)
+                f.write(data)
+                f.flush()
+                os.fsync(f.fileno())
+            # External readers (including live config reload) can briefly hold
+            # a handle without FILE_SHARE_DELETE. Never truncate the old file.
+            deadline = time.monotonic() + 2
+            while True:
+                try:
+                    os.replace(tmp, target)
+                    break
+                except OSError as exc:
+                    if exc.winerror not in (5, 32, 33) or time.monotonic() >= deadline:
+                        raise
+                    time.sleep(.025)
+        finally:
+            if created:
+                tmp.unlink(missing_ok=True)
         return target

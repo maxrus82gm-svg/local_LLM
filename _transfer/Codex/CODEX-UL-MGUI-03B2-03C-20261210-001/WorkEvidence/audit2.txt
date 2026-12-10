@@ -1,0 +1,9 @@
+PowerShell parser PASS 6
+JS syntax PASS 15
+Python syntax PASS 10
+amd64 Valid CN=Python Software Foundation, O=Python Software Foundation, L=Beaverton, S=Oregon, C=US 7C2FC2B303A4EE3CC14CC17B47BC6E8BCA98C78792EDD123B846A560DA44B203
+arm64 Valid CN=Python Software Foundation, O=Python Software Foundation, L=Beaverton, S=Oregon, C=US 46851212E3A4FC1846086DC9C7BE10AEB156320B1F68DFBD86EAFA56A4B0D8B4
+Майкрософт Windows 11 Pro 10.0.26300, 64-разрядная, PowerShell 7.6.9
+v22.20.0
+158.0.8127.108
+OpenSSL 3.2.2 4 Jun 2024 (Library: OpenSSL 3.2.2 4 Jun 2024)

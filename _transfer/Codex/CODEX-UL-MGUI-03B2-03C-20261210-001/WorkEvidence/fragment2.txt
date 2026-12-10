@@ -1,0 +1,14 @@
+test_colibri_manager_client_browser_http_first_fragment_before_done (test_streaming.FullChainTests.test_colibri_manager_client_browser_http_first_fragment_before_done) ... FAIL
+
+======================================================================
+FAIL: test_colibri_manager_client_browser_http_first_fragment_before_done (test_streaming.FullChainTests.test_colibri_manager_client_browser_http_first_fragment_before_done)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "{REPO}/Client_Ultra_LLM/test_streaming.py", line 212, in test_colibri_manager_client_browser_http_first_fragment_before_done
+    self.assertLess(time.monotonic()-started,1.5)
+AssertionError: 1.5 not less than 1.5
+
+----------------------------------------------------------------------
+Ran 1 test in 2.167s
+
+FAILED (failures=1)

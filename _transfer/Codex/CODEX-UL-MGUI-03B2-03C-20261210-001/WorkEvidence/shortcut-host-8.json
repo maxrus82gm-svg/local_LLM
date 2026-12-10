@@ -1,0 +1,7 @@
+{
+  "status": "PASS",
+  "method": "DESKTOP_SHORTCUT_METHOD=IShellLinkW.SetPath\r\nDESKTOP_SHORTCUT_CREATED={T}/q8/Windows PowerShell ярлык/Нейрополис Manager.lnk",
+  "detail": "Windows PowerShell -File created and rechecked the link; independent properties verified by separate gate.",
+  "stage": "legacy link existence and idempotence",
+  "exit_code": 0
+}

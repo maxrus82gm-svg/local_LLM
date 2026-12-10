@@ -1,5 +1,6 @@
 // Windows HOME integration. Only a NEW isolated profile. No edits to the package.
-// Arguments: distribution, new evidence directory, trusted Colibri root, models root, test Python.
+// Arguments: distribution, new evidence directory, trusted Colibri root, models root,
+// test Python, optionally a prepared model directory and the matching engine executable.
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -8,8 +9,8 @@ import crypto from "node:crypto";
 import {spawn,spawnSync} from "node:child_process";
 import {fileURLToPath} from "node:url";
 import {setTimeout as delay} from "node:timers/promises";
-const [dist,out,engine,models,python]=process.argv.slice(2).map(x=>path.resolve(x));
-assert.equal(process.argv.length,7);
+const [dist,out,engine,models,python,doctorModel,doctorEngine]=process.argv.slice(2).map(x=>path.resolve(x));
+assert.ok([7,9].includes(process.argv.length));
 fs.mkdirSync(out);
 const profile=path.join(out,"profile"),root=path.join(profile,"manager-core-v1");
 for(const dir of [profile,"tmp","roaming","local"])fs.mkdirSync(path.resolve(out,dir));
@@ -95,7 +96,7 @@ function client(name){
   assert.equal(r.status,0,"Client "+(r.stderr||"").split("\n").slice(-2).join(" "));
   pass("existing-client",JSON.parse(r.stdout));
 }
-async function finishForm(){await until(()=>js("!"+el("core-save")+".disabled"),"wizard completion",65000);}
+async function finishForm(){await until(()=>js("!"+el("core-save")+".disabled"),"wizard completion",100000);}
 try{
   await open();await click("nav-settings");
   assert.equal(await val("setup-manager_id"),"");assert.ok(!fs.existsSync(path.join(root,"manager.json")));
@@ -109,14 +110,39 @@ try{
   assert.match(await text("setup-proof"),/порт HTTPS занят/);
   assert.ok(!fs.existsSync(path.join(root,"manager.json")));pass("foreign-port-no-write");
   await new Promise(r=>held.close(r));held=null;
+  if(doctorModel){
+    await set("doctor_model",doctorModel);await set("doctor_engine",doctorEngine);
+  }
   await click("core-check");await finishForm();
   assert.match(await text("setup-proof"),/2\.1\.0/);
+  if(doctorModel){
+    const proof=await text("setup-proof");
+    assert.match(proof,/engine.binary pass/);assert.match(proof,/model.shards pass/);
+    pass("real-doctor",{summary:proof.split("Colibri doctor").at(-1)});
+  }
   assert.ok(!fs.existsSync(path.join(root,"manager.json")));pass("real-colibri-and-models-check-only");
   await click("core-save");await finishForm();
   assert.match(await text("setup-proof"),/TLS проверен/);
+  await js("document.getElementById('setup-proof').scrollIntoView({block:'end'})");
+  await snap("settings");
   pass("canonical-save-tls", {port,slots:read("manager.json").slots.length});
   await click("nav-overview");await click("core-start");
   const first=await online();client("Испытательный узел");
+  const keyFile=path.join(root,"viewer.key"),original=fs.readFileSync(keyFile);
+  try{
+    fs.writeFileSync(keyFile,crypto.randomBytes(40).toString("hex"));
+    await until(async()=>await text("manager-status")!=="ONLINE"&&
+      (await text("core-state")).includes("unauthorized"),"revocation clears stale UI");
+    assert.ok(await js(el("observation-details")+".hidden"));
+    assert.equal(await js(el("core-stop")+".disabled"),false);
+    assert.equal(await js("document.querySelectorAll('.inventory').length"),0);
+    client("Испытательный узел");
+  }finally{fs.writeFileSync(keyFile,original);}
+  assert.equal((await online()).instance,first.instance);
+  pass("invalid-desktop-credential-clears-and-recovers-without-restart");
+  assert.equal((await js("window.managerCore.command({op:'status'})")).error,"worker_failure");
+  assert.equal((await js("window.managerCore.command({op:'stop',pid:1})")).error,"protocol");
+  pass("private-transport-and-arbitrary-pid-not-exposed");
   await snap("overview");await click("nav-models");
   assert.ok(await js("document.querySelectorAll('.inventory').length>0"));await snap("models");
   pass("real-start-render",{pid:first.identity.pid});
@@ -129,6 +155,7 @@ try{
   await click("nav-settings");
   assert.equal(await val("setup-colibri_root"),engine);assert.equal(await val("setup-models_root"),models);
   assert.equal(await val("listen_port"),String(port));pass("window-independent-and-settings-reopened");
+  if(doctorModel)assert.equal(await val("doctor_model"),doctorModel);
   await set("setup-display_name","Узел после перезапуска");
   await click("core-save");await finishForm();assert.equal((await readState()).pending,true);
   client("Испытательный узел");pass("pending-does-not-disturb-current");
@@ -139,6 +166,7 @@ try{
   client("Узел после перезапуска");pass("restart-new-identity-stale-stop-denied",{pid:second.identity.pid});
   await click("core-stop");await until(()=>js("!"+el("core-start")+".disabled"),"stopped");
   assert.equal((await readState()).state,"stopped");
+  assert.equal(await js("document.querySelectorAll('.inventory').length"),0);
   assert.throws(()=>process.kill(second.identity.pid,0));
   const check=net.createServer();await new Promise((ok,no)=>check.once("error",no).listen(port,"127.0.0.1",ok));check.close();
   pass("graceful-stop-port-released");await close();

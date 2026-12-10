@@ -1,0 +1,6 @@
+test_colibri_manager_client_browser_http_first_fragment_before_done (test_streaming.FullChainTests.test_colibri_manager_client_browser_http_first_fragment_before_done) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 4.098s
+
+OK

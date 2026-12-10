@@ -1,0 +1,582 @@
+[
+  {
+    "task_id": "CODEX-UL-MGUI-03B2-03C-20261210-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-03B2-03C-20261210-001/WorkEvidence/audit.txt",
+    "created_utc": "2026-12-10T17:37:16.103475+00:00",
+    "sha256": "fc6368ff1ce627328117dd1340859e3eaf9c9244ba5a22daf57880d107a93b88",
+    "kind": "txt",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-03B2-03C-20261210-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-03B2-03C-20261210-001/WorkEvidence/audit2.txt",
+    "created_utc": "2026-12-10T17:37:16.103475+00:00",
+    "sha256": "fc6368ff1ce627328117dd1340859e3eaf9c9244ba5a22daf57880d107a93b88",
+    "kind": "txt",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-03B2-03C-20261210-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-03B2-03C-20261210-001/WorkEvidence/badElectron.txt",
+    "created_utc": "2026-12-10T17:37:16.109146+00:00",
+    "sha256": "c53f95a3e09c7ebe4f64a7aea43ac0ab5485a6b859836dad6ec1bdb549322780",
+    "kind": "txt",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-03B2-03C-20261210-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-03B2-03C-20261210-001/WorkEvidence/badPython.txt",
+    "created_utc": "2026-12-10T17:37:16.109146+00:00",
+    "sha256": "ab2f42dd30144855810ec6d8f4291fe93834233b9891a7a0c7c82048bc9f8ad3",
+    "kind": "txt",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-03B2-03C-20261210-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-03B2-03C-20261210-001/WorkEvidence/chrome.json",
+    "created_utc": "2026-12-10T17:37:16.138738+00:00",
+    "sha256": "8352e29d5a7ce8bf08558cc054d987462aa8bb9a20c4ce9b7f2223f15595a872",
+    "kind": "json",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-03B2-03C-20261210-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-03B2-03C-20261210-001/WorkEvidence/chrome9.txt",
+    "created_utc": "2026-12-10T17:37:16.108634+00:00",
+    "sha256": "a13521913c3721df96c4b1d597c1c3aa0ba16814d037199c881e1300e264c4f1",
+    "kind": "txt",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-03B2-03C-20261210-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-03B2-03C-20261210-001/WorkEvidence/client3.json",
+    "created_utc": "2026-12-10T17:37:16.109146+00:00",
+    "sha256": "e8d0e5b96d0b519c8cc8925a9678af58eadc65c919168a4c47f868252de83d77",
+    "kind": "json",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-03B2-03C-20261210-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-03B2-03C-20261210-001/WorkEvidence/client4-selectors.json",
+    "created_utc": "2026-12-10T17:37:16.122000+00:00",
+    "sha256": "389e26dcac8e85b0e2bb4e74a7b6699fbd069a526fc5182e288d973742e8568d",
+    "kind": "json",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-03B2-03C-20261210-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-03B2-03C-20261210-001/WorkEvidence/client4-tests.txt",
+    "created_utc": "2026-12-10T17:37:16.123691+00:00",
+    "sha256": "774e0bc2e522a6b86fb20702f05e38ed691de15d233cd86ee37a69be2a8cd193",
+    "kind": "txt",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-03B2-03C-20261210-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-03B2-03C-20261210-001/WorkEvidence/client4.json",
+    "created_utc": "2026-12-10T17:37:16.110670+00:00",
+    "sha256": "47ec43e39a2fa5f21674011c0932fa1a4c4ce5f7d83280b06b2ce7d5843685e2",
+    "kind": "json",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-03B2-03C-20261210-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-03B2-03C-20261210-001/WorkEvidence/client5-selectors.json",
+    "created_utc": "2026-12-10T17:37:16.125204+00:00",
+    "sha256": "389e26dcac8e85b0e2bb4e74a7b6699fbd069a526fc5182e288d973742e8568d",
+    "kind": "json",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-03B2-03C-20261210-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-03B2-03C-20261210-001/WorkEvidence/client5-tests.txt",
+    "created_utc": "2026-12-10T17:37:16.126736+00:00",
+    "sha256": "b3154fa1ea2950ae95376687cacff0fcfe55eb7a48c979021b0ccd4545370831",
+    "kind": "txt",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-03B2-03C-20261210-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-03B2-03C-20261210-001/WorkEvidence/client5.json",
+    "created_utc": "2026-12-10T17:37:16.110670+00:00",
+    "sha256": "0bf9ef6d96fcfcbe014e62fa6a008e87302e44c114952c5fa19f3eb229cb0799",
+    "kind": "json",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-03B2-03C-20261210-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-03B2-03C-20261210-001/WorkEvidence/cliLive.txt",
+    "created_utc": "2026-12-10T17:37:16.106590+00:00",
+    "sha256": "1d74640b85d72b6b95251d59063ce45c306a64653c06e8c4ecc56abc42382439",
+    "kind": "txt",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-03B2-03C-20261210-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-03B2-03C-20261210-001/WorkEvidence/contract.json",
+    "created_utc": "2026-12-10T17:37:16.128274+00:00",
+    "sha256": "75c17b1bdac271b4e797da83c187c29b9b8486d6515c1b05a1dfcfeaa62b0396",
+    "kind": "json",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-03B2-03C-20261210-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-03B2-03C-20261210-001/WorkEvidence/contract2.txt",
+    "created_utc": "2026-12-10T17:37:16.108634+00:00",
+    "sha256": "188471c0e1450b2468b8d725feb062d342398b87a1e1fc7fe11602837c012f51",
+    "kind": "txt",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-03B2-03C-20261210-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-03B2-03C-20261210-001/WorkEvidence/current1.txt",
+    "created_utc": "2026-12-10T17:37:16.144839+00:00",
+    "sha256": "d46bb8136ba79250d2ea4f150c488e6da2b4fc59a46f4a98ca7cd39019ca6309",
+    "kind": "txt",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-03B2-03C-20261210-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-03B2-03C-20261210-001/WorkEvidence/current2.txt",
+    "created_utc": "2026-12-10T17:37:16.144839+00:00",
+    "sha256": "8c672e4e7fe36431630e7a9fa4d8932cf7d42fa017a3981e3f5f15ba297d9a9f",
+    "kind": "txt",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-03B2-03C-20261210-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-03B2-03C-20261210-001/WorkEvidence/current3.txt",
+    "created_utc": "2026-12-10T17:37:16.146356+00:00",
+    "sha256": "1637f0786819d23c978072082369231522484a46b73be8c5e5f7877910d39da8",
+    "kind": "txt",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-03B2-03C-20261210-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-03B2-03C-20261210-001/WorkEvidence/dev4.txt",
+    "created_utc": "2026-12-10T17:37:16.106590+00:00",
+    "sha256": "fb9e8d647645cd28244b7b0267fa85d7e3908bdcdaa05aafb3ef8fbee7508a74",
+    "kind": "txt",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-03B2-03C-20261210-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-03B2-03C-20261210-001/WorkEvidence/distribution.json",
+    "created_utc": "2026-12-10T17:37:16.128274+00:00",
+    "sha256": "2cea9f66f3cdca4e442610e0d3542b8bef4e642630a321518fa0f00c5db10109",
+    "kind": "json",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-03B2-03C-20261210-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-03B2-03C-20261210-001/WorkEvidence/electron-timing.json",
+    "created_utc": "2026-12-10T17:37:16.136109+00:00",
+    "sha256": "2e078f4e1583038cafab92bc33e7cb571fa240a8a6c161033d81cae89529d0a6",
+    "kind": "json",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-03B2-03C-20261210-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-03B2-03C-20261210-001/WorkEvidence/electron.json",
+    "created_utc": "2026-12-10T17:37:16.130844+00:00",
+    "sha256": "c3ae0ecf61784c7c8d5d2fdf18fc72af122ba87fb7e773c7be7f178578bdddee",
+    "kind": "json",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-03B2-03C-20261210-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-03B2-03C-20261210-001/WorkEvidence/entry1.txt",
+    "created_utc": "2026-12-10T17:37:16.143324+00:00",
+    "sha256": "9efbe155a71c7134110cee598047ca93e6bef675dc9489845b6ab2f6de7563aa",
+    "kind": "txt",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-03B2-03C-20261210-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-03B2-03C-20261210-001/WorkEvidence/entry2.txt",
+    "created_utc": "2026-12-10T17:37:16.144839+00:00",
+    "sha256": "8fcf374c5275307b95a383299663b0506ec2052a563f35645186623a3c20c620",
+    "kind": "txt",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-03B2-03C-20261210-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-03B2-03C-20261210-001/WorkEvidence/entry3.txt",
+    "created_utc": "2026-12-10T17:37:16.144839+00:00",
+    "sha256": "4dbf61c31ea81d403e43bbf0bbeeed4e969bbc57db0ee39a1431b849070eebb9",
+    "kind": "txt",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-03B2-03C-20261210-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-03B2-03C-20261210-001/WorkEvidence/fragment1.txt",
+    "created_utc": "2026-12-10T17:37:16.143324+00:00",
+    "sha256": "d7443437a807b0582cfeceac11711171da3ba97b9dd38db9b21f22f25128744e",
+    "kind": "txt",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-03B2-03C-20261210-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-03B2-03C-20261210-001/WorkEvidence/fragment2.txt",
+    "created_utc": "2026-12-10T17:37:16.143324+00:00",
+    "sha256": "dcb84ec104588629ed771cf2232afc27a1dbfcf13bd53e31adf4c23f6098b37e",
+    "kind": "txt",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-03B2-03C-20261210-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-03B2-03C-20261210-001/WorkEvidence/fragment3.txt",
+    "created_utc": "2026-12-10T17:37:16.146356+00:00",
+    "sha256": "fc2d48813b371fdf1ec607bede35d8db62f5d8c20497ff40c10ffabf44904174",
+    "kind": "txt",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-03B2-03C-20261210-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-03B2-03C-20261210-001/WorkEvidence/fragment4.txt",
+    "created_utc": "2026-12-10T17:37:16.146356+00:00",
+    "sha256": "fe397bd6985b1b0c9bfb2e738a144873098e95a048ed3389d21fe700442987a6",
+    "kind": "txt",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-03B2-03C-20261210-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-03B2-03C-20261210-001/WorkEvidence/fragment5.txt",
+    "created_utc": "2026-12-10T17:37:16.146356+00:00",
+    "sha256": "7e3e8a0a30c8c9ac02de6074329b8dd0e15137a282f1b836570c4b3385d7c8c5",
+    "kind": "txt",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-03B2-03C-20261210-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-03B2-03C-20261210-001/WorkEvidence/gate2.txt",
+    "created_utc": "2026-12-10T17:37:16.104988+00:00",
+    "sha256": "0d026055df401b91f2a0301b916868d625ad0db9b6845a57f383198b71e37a71",
+    "kind": "txt",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-03B2-03C-20261210-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-03B2-03C-20261210-001/WorkEvidence/gate3.txt",
+    "created_utc": "2026-12-10T17:37:16.104988+00:00",
+    "sha256": "0d026055df401b91f2a0301b916868d625ad0db9b6845a57f383198b71e37a71",
+    "kind": "txt",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-03B2-03C-20261210-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-03B2-03C-20261210-001/WorkEvidence/manager3-selectors.json",
+    "created_utc": "2026-12-10T17:37:16.112189+00:00",
+    "sha256": "9d3ad8ae637ac6e2ffc30c14d7ec12b7ef2832593dd6f7ff04dbb737be110f2c",
+    "kind": "json",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-03B2-03C-20261210-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-03B2-03C-20261210-001/WorkEvidence/manager3-tests.txt",
+    "created_utc": "2026-12-10T17:37:16.122000+00:00",
+    "sha256": "1b49a7fbccf56f2951d6373b2b5423e627f9859b28ab8c925600def806b5c313",
+    "kind": "txt",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-03B2-03C-20261210-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-03B2-03C-20261210-001/WorkEvidence/manager3.json",
+    "created_utc": "2026-12-10T17:37:16.109146+00:00",
+    "sha256": "c0ad03220945dce2a06b8843e3529f98a53451c55a53f9bc2e46544925d8843c",
+    "kind": "json",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-03B2-03C-20261210-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-03B2-03C-20261210-001/WorkEvidence/negative3.json",
+    "created_utc": "2026-12-10T17:37:16.110670+00:00",
+    "sha256": "6f0ffc1245c1fe67468cc287bf1738780489e15e64e4de6544921948fe0f691b",
+    "kind": "json",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-03B2-03C-20261210-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-03B2-03C-20261210-001/WorkEvidence/node2.txt",
+    "created_utc": "2026-12-10T17:37:16.104988+00:00",
+    "sha256": "c5d6b5325a20f9cfd520c1a1f5d885fc0463c9170c575fc510d1f36e5737339c",
+    "kind": "txt",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-03B2-03C-20261210-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-03B2-03C-20261210-001/WorkEvidence/overview.png",
+    "created_utc": "2026-12-10T17:37:16.129316+00:00",
+    "sha256": "009b208ea99ac7c265d8726616869a7d35983bf12e8d1d1ad3419843f644c9ce",
+    "kind": "png",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-03B2-03C-20261210-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-03B2-03C-20261210-001/WorkEvidence/package-arm64.json",
+    "created_utc": "2026-12-10T17:37:16.130844+00:00",
+    "sha256": "f31a828c8867cd57a5059931c89cce0f9445b92b4cb77b097597978ddd9cb007",
+    "kind": "json",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-03B2-03C-20261210-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-03B2-03C-20261210-001/WorkEvidence/package-x64.json",
+    "created_utc": "2026-12-10T17:37:16.129316+00:00",
+    "sha256": "f2d533e8adf23a288de8eecb9bfd079ed79379e0751ad1346ea1281d75a87c9f",
+    "kind": "json",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-03B2-03C-20261210-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-03B2-03C-20261210-001/WorkEvidence/package5.txt",
+    "created_utc": "2026-12-10T17:37:16.106590+00:00",
+    "sha256": "0b396eb9a5230df5d608ca6cbe4c04e55f0580083b4c0649098aa732d8dbe778",
+    "kind": "txt",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-03B2-03C-20261210-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-03B2-03C-20261210-001/WorkEvidence/preflight.txt",
+    "created_utc": "2026-12-10T17:37:16.104988+00:00",
+    "sha256": "2946e9ed673a841db8eb028cdbaa544e6dc5d958f4972fce6807e9fc45f23818",
+    "kind": "txt",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-03B2-03C-20261210-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-03B2-03C-20261210-001/WorkEvidence/real3.json",
+    "created_utc": "2026-12-10T17:37:16.129316+00:00",
+    "sha256": "e78fe361b05cf7e65790ae00306748fc1ed3a7698db655dee0f05ef0cfff7ed4",
+    "kind": "json",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-03B2-03C-20261210-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-03B2-03C-20261210-001/WorkEvidence/real4.json",
+    "created_utc": "2026-12-10T17:37:16.129316+00:00",
+    "sha256": "669454b451c0e1b560bbb25d7d22efb54ed3e4c04432427fdf911c321dbed2c5",
+    "kind": "json",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-03B2-03C-20261210-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-03B2-03C-20261210-001/WorkEvidence/real5.json",
+    "created_utc": "2026-12-10T17:37:16.129316+00:00",
+    "sha256": "5cf1c9fbb6e3416a7fa1558bee113bb275688f9a92a16b1dda7ed13829bb4320",
+    "kind": "json",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-03B2-03C-20261210-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-03B2-03C-20261210-001/WorkEvidence/red-excerpts.json",
+    "created_utc": "2026-12-10T17:37:16.141812+00:00",
+    "sha256": "4f4491904c44e430629a3827820b6784334e94af9c9afe84f37d438519d1c07b",
+    "kind": "json",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-03B2-03C-20261210-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-03B2-03C-20261210-001/WorkEvidence/schema2.txt",
+    "created_utc": "2026-12-10T17:37:16.108104+00:00",
+    "sha256": "29c28677e4bb70269910658a752286653af479f664bac252cdadb5f5d2a0ae53",
+    "kind": "txt",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-03B2-03C-20261210-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-03B2-03C-20261210-001/WorkEvidence/schemaDeps.txt",
+    "created_utc": "2026-12-10T17:37:16.108104+00:00",
+    "sha256": "89db20ac2a00625192466b331ccffec7ef0c4df39c450b6ece926ac779c71bb2",
+    "kind": "txt",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-03B2-03C-20261210-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-03B2-03C-20261210-001/WorkEvidence/SHA256SUMS-arm64.txt",
+    "created_utc": "2026-12-10T17:37:16.130844+00:00",
+    "sha256": "a7e5fccb4a31ae4a2e5208be67a801e91a7a32c01b7052df86b58ea4b41ff365",
+    "kind": "txt",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-03B2-03C-20261210-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-03B2-03C-20261210-001/WorkEvidence/SHA256SUMS-x64.txt",
+    "created_utc": "2026-12-10T17:37:16.130844+00:00",
+    "sha256": "146488b190edbf587f7e94ce91b6eeebbbfa03f160b1212ed77d5484a8dc66bc",
+    "kind": "txt",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-03B2-03C-20261210-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-03B2-03C-20261210-001/WorkEvidence/shortcut-fixtures-8.json",
+    "created_utc": "2026-12-10T17:37:16.132370+00:00",
+    "sha256": "02304637fd668bbb6e929cba6d17303ee6e20cb37023392f1f0a14d262af9192",
+    "kind": "json",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-03B2-03C-20261210-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-03B2-03C-20261210-001/WorkEvidence/shortcut-fixtures-9.json",
+    "created_utc": "2026-12-10T17:37:16.136109+00:00",
+    "sha256": "6384fb9d1163edd321235b13c4bb6495b9c643a99e4f8f9ec06c95f06b3534c6",
+    "kind": "json",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-03B2-03C-20261210-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-03B2-03C-20261210-001/WorkEvidence/shortcut-host-8.json",
+    "created_utc": "2026-12-10T17:37:16.132370+00:00",
+    "sha256": "aa6cad422c5806416f8a7253b13fab32e0742bc728caddd18d146dbd7e58c5a3",
+    "kind": "json",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-03B2-03C-20261210-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-03B2-03C-20261210-001/WorkEvidence/shortcut-host-9.json",
+    "created_utc": "2026-12-10T17:37:16.134582+00:00",
+    "sha256": "8b7ac8a25e6e2cce6e4f52c904b0295ad97fc509c4d36ec728decd3f04f345eb",
+    "kind": "json",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-03B2-03C-20261210-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-03B2-03C-20261210-001/WorkEvidence/shortcut-probe-8.json",
+    "created_utc": "2026-12-10T17:37:16.132370+00:00",
+    "sha256": "951b49845accce5d203e14011379b495db7c390a59af0f8fcdd58ba3740e7f07",
+    "kind": "json",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-03B2-03C-20261210-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-03B2-03C-20261210-001/WorkEvidence/shortcut-probe-9.json",
+    "created_utc": "2026-12-10T17:37:16.134582+00:00",
+    "sha256": "b8d8787ba77aec5d0e01288db676f3714c8c407b47c22fdde33265a0c484b95d",
+    "kind": "json",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-03B2-03C-20261210-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-03B2-03C-20261210-001/WorkEvidence/standaloneVerify.json",
+    "created_utc": "2026-12-10T17:37:16.128802+00:00",
+    "sha256": "d79ca44d3b85ae6655ce2bb8fac55649d4bcbf0948f987dd7b31142a18c3b91f",
+    "kind": "json",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  }
+]

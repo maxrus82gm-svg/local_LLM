@@ -1,0 +1,52 @@
+[
+  {
+    "id": "MGUI-NATIVE-SHELL",
+    "status": "PASS",
+    "ms": 10
+  },
+  {
+    "id": "MGUI-NORMAL-FAIL-CLOSED",
+    "status": "PASS",
+    "ms": 1
+  },
+  {
+    "id": "MGUI-SECURITY-NEGATIVE",
+    "status": "PASS",
+    "ms": 218
+  },
+  {
+    "id": "MGUI-NAVIGATION",
+    "status": "PASS",
+    "ms": 293
+  },
+  {
+    "id": "MGUI-PREVIEW-ISOLATION",
+    "status": "PASS",
+    "ms": 184
+  },
+  {
+    "id": "MGUI-RESIZE-AND-ZOOM",
+    "status": "PASS",
+    "ms": 1940
+  },
+  {
+    "id": "MGUI-OBSERVATION-READ-ONLY",
+    "status": "PASS",
+    "ms": 9607
+  },
+  {
+    "id": "MGUI-SETUP-DRAFT-IPC",
+    "status": "PASS",
+    "ms": 436
+  },
+  {
+    "id": "MGUI-SETUP-FOLDER-PICKER",
+    "status": "PASS",
+    "ms": 418
+  },
+  {
+    "id": "MGUI-SHORTCUT-INDEPENDENT-READBACK",
+    "status": "PASS",
+    "ms": 42
+  }
+]

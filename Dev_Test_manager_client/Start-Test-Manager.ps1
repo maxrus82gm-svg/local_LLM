@@ -19,11 +19,21 @@ if (!$Legacy196) {
             $node=$node.Parent
         }
     }
-    foreach ($line in (Get-Content -LiteralPath (Join-Path $dist 'SHA256SUMS.txt'))) {
-        if ($line -notmatch '^([a-f0-9]{64})  ([a-z0-9_. /-]+)$' -or $Matches[2] -match '(^|/)\.\.(/|$)|^/') { throw 'Invalid package manifest' }
-        $hash=$Matches[1];$file=Join-Path $dist $Matches[2]
-        if ((Get-FileHash -LiteralPath $file).Hash -ne $hash) { throw 'Package integrity mismatch' }
+    $files=@{}
+    foreach ($item in (Get-ChildItem -LiteralPath $dist -Recurse -Force)) {
+        if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'Reparse path refused' }
+        if (!$item.PSIsContainer) { $files[$item.FullName]=$true }
     }
+    $manifest=Join-Path $dist 'SHA256SUMS.txt'
+    $files.Remove($manifest)
+    foreach ($line in (Get-Content -LiteralPath $manifest)) {
+        if ($line -notmatch '^([a-f0-9]{64})  ([a-z0-9_. /-]+)$' -or $Matches[2] -match '(^|/)\.\.(/|$)|^/') { throw 'Invalid package manifest' }
+        $hash=$Matches[1];$file=[IO.Path]::GetFullPath((Join-Path $dist $Matches[2]))
+        if (!$files.ContainsKey($file)) { throw 'Missing or duplicate package member' }
+        if ((Get-FileHash -LiteralPath $file).Hash -ne $hash) { throw 'Package integrity mismatch' }
+        $files.Remove($file)
+    }
+    if ($files.Count) { throw 'Unlisted package member' }
     $env:NEUROPOLIS_DEV_PROFILE=$profile
     $env:TEMP=$env:TMP=Join-Path $profile 'tmp'
     $env:APPDATA=Join-Path $profile 'roaming'

@@ -1,0 +1,94 @@
+{
+  "status": "PASS",
+  "results": [
+    {
+      "id": "empty-profile-no-import",
+      "status": "PASS"
+    },
+    {
+      "id": "foreign-port-no-write",
+      "status": "PASS"
+    },
+    {
+      "id": "real-doctor",
+      "status": "PASS",
+      "summary": " · warning · model.path pass, model.config pass, model.family pass, model.tokenizer pass, storage.persistence pass, engine.binary pass, accelerator.gpu pass, model.shards pass, storage.disk pass, memory.ram pass, placement.plan warn, storage.ssd_probe skip"
+    },
+    {
+      "id": "real-colibri-and-models-check-only",
+      "status": "PASS"
+    },
+    {
+      "id": "canonical-save-tls",
+      "status": "PASS",
+      "port": 64929,
+      "slots": 2
+    },
+    {
+      "id": "existing-client",
+      "status": "PASS",
+      "client": "online",
+      "slots": 2,
+      "folders": 5,
+      "ram_gib": 31.83,
+      "wrong_token": 401,
+      "chat_denied": 403
+    },
+    {
+      "id": "real-start-render",
+      "status": "PASS",
+      "pid": 12432
+    },
+    {
+      "id": "duplicate-start-denied",
+      "status": "PASS"
+    },
+    {
+      "id": "existing-client",
+      "status": "PASS",
+      "client": "online",
+      "slots": 2,
+      "folders": 5,
+      "ram_gib": 31.83,
+      "wrong_token": 401,
+      "chat_denied": 403
+    },
+    {
+      "id": "window-independent-and-settings-reopened",
+      "status": "PASS"
+    },
+    {
+      "id": "existing-client",
+      "status": "PASS",
+      "client": "online",
+      "slots": 2,
+      "folders": 5,
+      "ram_gib": 31.83,
+      "wrong_token": 401,
+      "chat_denied": 403
+    },
+    {
+      "id": "pending-does-not-disturb-current",
+      "status": "PASS"
+    },
+    {
+      "id": "existing-client",
+      "status": "PASS",
+      "client": "online",
+      "slots": 2,
+      "folders": 5,
+      "ram_gib": 31.83,
+      "wrong_token": 401,
+      "chat_denied": 403
+    },
+    {
+      "id": "restart-new-identity-stale-stop-denied",
+      "status": "PASS",
+      "pid": 39156
+    },
+    {
+      "id": "graceful-stop-port-released",
+      "status": "PASS"
+    }
+  ]
+}

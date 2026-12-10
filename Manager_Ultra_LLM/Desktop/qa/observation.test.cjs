@@ -6,6 +6,16 @@ const {cpuLoad,readLocalHardware,projectManager}=require("../observation.cjs");
 const cpu=(user,idle)=>({model:"Synthetic CPU",times:{user,nice:0,sys:0,idle,irq:0}});
 const now=Date.parse("2026-12-02T00:00:00Z");
 const identity={manager_id:"m",client_id:"c"};
+test("catalog distinguishes missing, empty and observed markers without declaring readiness",()=>{
+  const s=sample();
+  assert.equal(projectManager(s,identity,now).models,null);
+  s.models=[];
+  assert.deepEqual(projectManager(s,identity,now).models,[]);
+  s.models.push({directory_name:"A",metadata_detected:true,evidence:"files_present_unverified",private:"omit"},
+    {directory_name:"B",metadata_detected:false,evidence:"files_present_unverified"},
+    {directory_name:"bad",metadata_detected:"true",evidence:"files_present_unverified"});
+  assert.deepEqual(projectManager(s,identity,now).models,[{name:"A",metadata:true},{name:"B",metadata:false}]);
+});
 function sample(){
   return {schema:"ultra.manager.live.v1",source:"LIVE_HOST",manager_id:"m",viewer_id:"c",
     admission_enabled:false,reservation_granted:false,generated_at_utc:new Date(now).toISOString(),
@@ -15,6 +25,17 @@ function sample(){
       {slot_id:"s1",instance_id:"i1",released:false,model_id:"model",mode:"cuda",state:"READY"}],
       gpu:{age_seconds:1,devices:[{uuid:"GPU-1",name:"A",total_gib:16,used_gib:4},{uuid:"GPU-2",name:"B",total_gib:8,used_gib:2}]}}};
 }
+test("authorized slot details and catalogue expose only projected fields",()=>{
+  const s=sample();
+  Object.assign(s.slots[0],{api_port:8020,protected:true,models:["observed"],scheduler:{active:0,queued:1,capacity:2,secret:1}});
+  s.control.models=[{name:"model",installation_checked:true,files_present:false,runtime_checked:false,running_instances:0,secret:1}];
+  const row=projectManager(s,identity,now);
+  assert.deepEqual(row.slots[0].scheduler,{active:0,queued:1,capacity:2});
+  assert.equal(row.slots[0].port,8020);
+  assert.deepEqual(row.catalog,[{name:"model",files:false,checked:false,running:0}]);
+  s.control.slots[0].authorized=false;
+  assert.equal(projectManager(s,identity,now).catalog,null);
+});
 test("CPU deltas, genuine zero, reset and unknown",()=>{
   assert.equal(cpuLoad([cpu(10,20)],[cpu(20,50)]),25);
   assert.equal(cpuLoad([cpu(10,20)],[cpu(10,30)]),0);

@@ -21,7 +21,17 @@ let observationFixture=null;
 let localReads=0;
 const folderAnswers=[];
 const folderCalls=[];
+const stages=[];
+function progress(active,phase){
+  if(phase)stages.push({phase,utc:new Date().toISOString()});
+  fs.writeFileSync(path.join(out,"ui-progress.json"),JSON.stringify({
+    pid:process.pid,active,stages,completed:results.map(r=>r.id),
+    visible:win?.isVisible(),minimized:win?.isMinimized()
+  }));
+}
 async function check(id,fn){
+  // Preserve the last stage even if Electron hangs before the final gate.
+  progress(id);
   const started=Date.now();
   try{const detail=await fn();results.push({id,status:"PASS",ms:Date.now()-started,detail});}
   catch(error){results.push({id,status:"FAIL",ms:Date.now()-started,error:String(error.message)});throw error;}
@@ -41,7 +51,9 @@ async function screenshot(name){
   return {size:image.getSize(),sampledColors:colors.size};
 }
 async function run(){
+  progress("app-ready","main");
   await app.whenReady();
+  progress("create-window","electron-ready");
   Menu.setApplicationMenu(null);
   // Reject invalid or ambiguous main-only provisioning before creating a window.
   await assert.rejects(createWindow({managerProfile:{}}),/invalid_profile/);
@@ -55,6 +67,7 @@ async function run(){
       assert.ok(folderAnswers.length,"Unexpected folder chooser");return folderAnswers.shift();
     }
   });
+  progress("native-shell","window");
   await wait(200);
   await check("MGUI-NATIVE-SHELL",async()=>{
     assert.ok(win.isVisible()&&win.isResizable()&&win.isMaximizable()&&win.isMinimizable());
@@ -208,7 +221,8 @@ async function run(){
     await waitFor('document.getElementById("manager-status").textContent==="ONLINE"');
     assert.equal(await js('document.getElementById("metric-vram").textContent'),"6 / 24 GiB");
     assert.equal(await js('document.getElementById("metric-models").textContent'),"1 / 1");
-    assert.match(await js('document.getElementById("observed-slots").textContent'),/test-model.*CUDA.*BUSY.*65536/);
+    assert.equal(await js('document.getElementById("observed-slots").textContent'),
+      "s1 · BUSY · test-model · CUDA · 65536 ток.");
     assert.ok(!(await js('document.getElementById("observed-slots").textContent')).includes("DO-NOT-DISPLAY"));
     assert.equal(await js('document.querySelectorAll("#observed-gpus li").length'),2);
     assert.equal(await js('[...document.querySelectorAll("[data-operation]")].every(e=>e.disabled)'),true);
@@ -330,6 +344,7 @@ async function run(){
   });
 }
 run().then(()=>{
+  progress(null);
   fs.writeFileSync(path.join(out,"ui-results.json"),JSON.stringify({status:"PASS",results},null,2));
   if(win&&!win.isDestroyed())win.destroy();
   app.exit(0);

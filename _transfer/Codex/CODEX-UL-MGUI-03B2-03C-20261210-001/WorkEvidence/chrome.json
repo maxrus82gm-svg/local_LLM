@@ -1,0 +1,34 @@
+{
+  "1": {
+    "status": "PASS",
+    "console_errors": [],
+    "spawn_to_devtools_ms": 942
+  },
+  "2": {
+    "status": "PASS",
+    "console_errors": [],
+    "spawn_to_devtools_ms": 479
+  },
+  "3": {
+    "status": "PASS",
+    "console_errors": []
+  },
+  "7": {
+    "status": "PASS",
+    "scope": "SOURCE API + SQLite + TLS + Chrome; fake engines/resources",
+    "console_errors": []
+  },
+  "8": {
+    "status": "PASS",
+    "scope": "Chrome / SOURCE Client / TLS SOURCE Manager / synthetic Colibri"
+  },
+  "10": {
+    "status": "PASS",
+    "console_errors": [],
+    "spawn_to_devtools_ms": 1307
+  },
+  "9": {
+    "status": "PASS",
+    "exit": 0
+  }
+}

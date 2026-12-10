@@ -164,7 +164,7 @@
   function proofText(p){
     const m=p.models;
     const doctor=p.doctor?"\nColibri doctor · "+p.doctor.state+" · "+
-      (Object.entries(p.doctor.checks).map(([k,v])=>k+" "+v).join(", ")||"Проверьте оба пути и доступность диагностики."):"";
+      (Object.entries(p.doctor.checks).map(([k,v])=>k+" "+v).join(", ")||"Проверьте оба пути и доступность диагностики. "+(p.doctor.reason||"")):"";
     return p.version+" · версия и справка serve проверены. Вычисления не запускались.\n"+
       "Папок моделей с признаками файлов "+m.with_metadata_markers+" из "+m.directories+
       (m.complete?"":" · просмотр неполный")+". Совместимость весов не проверена.\n"+
@@ -313,10 +313,20 @@
     $("observation-details").hidden=!manager;
     $("manager-ram").textContent=manager?.ram?"RAM Manager: "+fmt(manager.ram.total-manager.ram.free)+" / "+fmt(manager.ram.total)+" GiB":"RAM Manager: —";
     renderRows("observed-gpus",gpu?.devices?gpu.devices.map(d=>d.name+" · "+fmt(d.used)+" / "+fmt(d.total)+" GiB"):[gpu?"GPU 0 · "+fmt(gpu.used)+" / "+fmt(gpu.total)+" GiB":"Нет подтверждённых данных"]);
-    renderRows("observed-slots",Array.isArray(slots)?(slots.length?slots.map(s=>s.slot+" · "+(s.model||"—")+" · "+(s.mode||"—")+" · "+s.state+(s.context?" · "+s.context+" ток.":"")):["Нет разрешённых слотов"]):["Нет подтверждённых данных"]);
-    status($("manager-status"),manager?"ONLINE":"НЕИЗВЕСТНО",manager?"ready":"");
+    renderRows("observed-slots",Array.isArray(slots)?(slots.length?slots.map(s=>[
+      s.slot,s.port?"порт "+s.port:null,s.protected?"защищён":null,s.state,s.model,s.mode,
+      s.context?s.context+" ток.":null,s.reported?.length?"API сообщает "+s.reported.join(", "):null,
+      s.scheduler?"активно "+s.scheduler.active+", в очереди "+s.scheduler.queued+", ёмкость "+s.scheduler.capacity:null
+    ].filter(Boolean).join(" · ")):["Нет разрешённых слотов"]):["Нет подтверждённых данных"]);
+    renderRows("observed-catalog",manager?.catalog?.length?manager.catalog.map(m=>[
+      m.name,m.files===true?"файлы найдены":m.files===false?"файлы не найдены":"файлы не проверены",
+      m.checked===true?"среда проверена":"среда не подтверждена","готовых экземпляров "+(m.running??"—")
+    ].join(" · ")):["Нет подтверждённого каталога"]);
+    const stopped=core?.state==="stopped";
+    status($("manager-status"),manager?"ONLINE":stopped?"ОСТАНОВЛЕНО":"НЕИЗВЕСТНО",manager?"ready":"");
     $("manager-name").textContent=manager?.name||"Локальный Manager";
-    $("manager-detail").textContent=manager?"Получен авторизованный snapshot · "+new Date(manager.stamp).toLocaleTimeString():"Ядро не подключено; состояние не подтверждено.";
+    $("manager-detail").textContent=manager?"Получен авторизованный снимок · "+new Date(manager.stamp).toLocaleTimeString():
+      stopped?"В этом профиле ядро остановлено.":"Нет свежего авторизованного снимка.";
     status($("shell-status"),observation?"НАБЛЮДЕНИЕ":"НЕ ПРОВЕРЕНО");
     $("observation-source").textContent=observing?(observation?"Локальные ресурсы ОС · "+(manager?"snapshot Manager получен.":"Manager не подключён."):"Ожидаем измерение…"):"Измерения отключены. Источник Manager не подключён.";
   }
@@ -328,6 +338,7 @@
       observation=data;
     }catch(_){
       if(epoch!==observationEpoch||!observing||preview)return;
+      if(core)core={error:"worker_unavailable"};
       observation=null;
     }
     drawObservation();
@@ -351,6 +362,7 @@
     $("observe-toggle").disabled=value;
     $("observation-details").hidden=true;
     preview=value;selected=value?examples[0]:null;mode=selected?.mode||null;
+    $("core-feedback").hidden=value;
     $("preview-banner").hidden=!value;
     $("preview-toggle").setAttribute("aria-pressed",String(value));
     $("preview-toggle").textContent=value?"Выйти из примера":"Пример интерфейса";

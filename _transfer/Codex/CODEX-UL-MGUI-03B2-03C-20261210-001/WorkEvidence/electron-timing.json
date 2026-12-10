@@ -1,0 +1,206 @@
+{
+  "5": {
+    "exit": 1
+  },
+  "6": {
+    "exit": 1,
+    "progress": {
+      "active": "MGUI-PREVIEW-ISOLATION",
+      "completed": [
+        "MGUI-NATIVE-SHELL",
+        "MGUI-NORMAL-FAIL-CLOSED",
+        "MGUI-SECURITY-NEGATIVE",
+        "MGUI-NAVIGATION"
+      ],
+      "visible": true,
+      "minimized": false
+    }
+  },
+  "7": {
+    "exit": 1
+  },
+  "8": {
+    "exit": 0,
+    "progress": {
+      "pid": 43292,
+      "active": null,
+      "stages": [
+        {
+          "phase": "main",
+          "utc": "2026-12-10T17:31:51.478Z"
+        },
+        {
+          "phase": "electron-ready",
+          "utc": "2026-12-10T17:31:54.501Z"
+        },
+        {
+          "phase": "window",
+          "utc": "2026-12-10T17:32:07.542Z"
+        }
+      ],
+      "completed": [
+        "MGUI-NATIVE-SHELL",
+        "MGUI-NORMAL-FAIL-CLOSED",
+        "MGUI-SECURITY-NEGATIVE",
+        "MGUI-NAVIGATION",
+        "MGUI-PREVIEW-ISOLATION",
+        "MGUI-RESIZE-AND-ZOOM",
+        "MGUI-OBSERVATION-READ-ONLY",
+        "MGUI-SETUP-DRAFT-IPC",
+        "MGUI-SETUP-FOLDER-PICKER",
+        "MGUI-SHORTCUT-INDEPENDENT-READBACK"
+      ],
+      "visible": true,
+      "minimized": false
+    },
+    "timing": {
+      "elapsed_ms": 52784,
+      "former_total_90s_met": true,
+      "exit": 0
+    },
+    "results": [
+      {
+        "id": "MGUI-NATIVE-SHELL",
+        "status": "PASS",
+        "ms": 157
+      },
+      {
+        "id": "MGUI-NORMAL-FAIL-CLOSED",
+        "status": "PASS",
+        "ms": 68
+      },
+      {
+        "id": "MGUI-SECURITY-NEGATIVE",
+        "status": "PASS",
+        "ms": 640
+      },
+      {
+        "id": "MGUI-NAVIGATION",
+        "status": "PASS",
+        "ms": 492
+      },
+      {
+        "id": "MGUI-PREVIEW-ISOLATION",
+        "status": "PASS",
+        "ms": 265
+      },
+      {
+        "id": "MGUI-RESIZE-AND-ZOOM",
+        "status": "PASS",
+        "ms": 2662
+      },
+      {
+        "id": "MGUI-OBSERVATION-READ-ONLY",
+        "status": "PASS",
+        "ms": 9838
+      },
+      {
+        "id": "MGUI-SETUP-DRAFT-IPC",
+        "status": "PASS",
+        "ms": 819
+      },
+      {
+        "id": "MGUI-SETUP-FOLDER-PICKER",
+        "status": "PASS",
+        "ms": 875
+      },
+      {
+        "id": "MGUI-SHORTCUT-INDEPENDENT-READBACK",
+        "status": "PASS",
+        "ms": 157
+      }
+    ]
+  },
+  "9": {
+    "exit": 0,
+    "progress": {
+      "pid": 28292,
+      "active": null,
+      "stages": [
+        {
+          "phase": "main",
+          "utc": "2026-12-10T17:34:00.593Z"
+        },
+        {
+          "phase": "electron-ready",
+          "utc": "2026-12-10T17:34:00.755Z"
+        },
+        {
+          "phase": "window",
+          "utc": "2026-12-10T17:34:02.670Z"
+        }
+      ],
+      "completed": [
+        "MGUI-NATIVE-SHELL",
+        "MGUI-NORMAL-FAIL-CLOSED",
+        "MGUI-SECURITY-NEGATIVE",
+        "MGUI-NAVIGATION",
+        "MGUI-PREVIEW-ISOLATION",
+        "MGUI-RESIZE-AND-ZOOM",
+        "MGUI-OBSERVATION-READ-ONLY",
+        "MGUI-SETUP-DRAFT-IPC",
+        "MGUI-SETUP-FOLDER-PICKER",
+        "MGUI-SHORTCUT-INDEPENDENT-READBACK"
+      ],
+      "visible": true,
+      "minimized": false
+    },
+    "timing": {
+      "former_total_90s_met": true,
+      "exit": 0,
+      "elapsed_ms": 16525
+    },
+    "results": [
+      {
+        "id": "MGUI-NATIVE-SHELL",
+        "status": "PASS",
+        "ms": 10
+      },
+      {
+        "id": "MGUI-NORMAL-FAIL-CLOSED",
+        "status": "PASS",
+        "ms": 1
+      },
+      {
+        "id": "MGUI-SECURITY-NEGATIVE",
+        "status": "PASS",
+        "ms": 218
+      },
+      {
+        "id": "MGUI-NAVIGATION",
+        "status": "PASS",
+        "ms": 293
+      },
+      {
+        "id": "MGUI-PREVIEW-ISOLATION",
+        "status": "PASS",
+        "ms": 184
+      },
+      {
+        "id": "MGUI-RESIZE-AND-ZOOM",
+        "status": "PASS",
+        "ms": 1940
+      },
+      {
+        "id": "MGUI-OBSERVATION-READ-ONLY",
+        "status": "PASS",
+        "ms": 9607
+      },
+      {
+        "id": "MGUI-SETUP-DRAFT-IPC",
+        "status": "PASS",
+        "ms": 436
+      },
+      {
+        "id": "MGUI-SETUP-FOLDER-PICKER",
+        "status": "PASS",
+        "ms": 418
+      },
+      {
+        "id": "MGUI-SHORTCUT-INDEPENDENT-READBACK",
+        "status": "PASS",
+        "ms": 42
+      }
+    ]
+  }
+}

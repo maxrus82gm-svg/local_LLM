@@ -4,7 +4,6 @@ import json
 import logging
 from logging.handlers import RotatingFileHandler
 import msvcrt
-import os
 from pathlib import Path
 import secrets
 import subprocess
@@ -82,8 +81,10 @@ def serve(p, expected, instance):
         def ready(server):
             def wait():
                 if p.native.k.WaitForSingleObject(event, 0xffffffff) == 0:
-                    p.write('owner.json', dict(record, phase='draining'))
-                    server.shutdown()
+                    try:
+                        p.write('owner.json', dict(record, phase='draining'))
+                    finally:
+                        server.shutdown()
             threading.Thread(target=wait, daemon=True).start()
             p.write('owner.json', dict(record, phase='running'))
 

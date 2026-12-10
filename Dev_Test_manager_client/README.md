@@ -1,8 +1,13 @@
 # Dev Test Manager Client
 
-Permanent isolated development/testing workspace. Manager first; Client reserved for later.
-Manager/Desktop is a byte-for-byte Git subtree snapshot of Manager_Ultra_LLM/Desktop at source commit 64c88236a9777ad2fd5cca3f242b11e71df911fa (196). The canonical source remains Manager_Ultra_LLM/Desktop for existing CI; each new test candidate must refresh this snapshot and SOURCE.json together. Do not merge unrelated GPT_2_local changes into main just to distribute a test candidate.
+The default scripts build the current canonical Manager_Ultra_LLM/Desktop and the standalone Manager runtime together. The same ZIP is exercised in CI and locally, without rewriting the entry point after hashing. Build with Windows PowerShell or pwsh and a build-host Python 3.12+ on PATH. The packaged application needs neither a separate Python nor Node. Colibri and models are selected explicitly in Settings.
 
-Windows x64: run Build-Test-Manager.ps1 then Start-Test-Manager.ps1. The build uses the upstream digest-pinned Electron archive and writes only into a new version-specific local runtime directory. The original package ZIP is retained; the unpacked dev runtime receives a minimal, separate bootstrap and distinct package identity. The dev launcher sets an isolated Electron userData/sessionData path before loading the unchanged Manager source. Local runtime/profile data are ignored by Git. The launcher never provisions a production Manager connection or creates/overwrites an existing shortcut. No server ports are opened by this default UI. Live Manager connection and model actions require separate approval. Never copy production configuration, history, credentials or runtime into this folder.
+Run Build-Test-Manager.ps1 and then Start-Test-Manager.ps1 on Windows x64. For repeatable tests supply a new -OutputDirectory when building, the same -BuildDirectory when starting and a separate -ProfileDirectory under the task scratch. Optional -ElectronArchive and -PythonArchive accept locally cached official ZIPs with pinned digests. Preserve build.json, the ZIP hash and SHA256SUMS.txt. Never publish the runtime or a private profile. Closing the window leaves a started core running. Reopen the same profile and stop it explicitly before retiring the test build.
+
+## Historical build 196
+
+The options -Legacy196 select the original frozen Manager/Desktop and SOURCE.json pin below. They preserve the old test environment. Current builds use a single source tree to avoid shipping an obsolete UI or a different core.
+
+Only the historical version uses a dev overlay. Never copy production configuration, history, credentials or runtime into this folder.
 
 CI source and desktop QA succeeded for the source pin; the local dev overlay, build, GUI and isolation are not accepted until verified separately.

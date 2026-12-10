@@ -1,0 +1,23 @@
+{
+  "status": "FAIL",
+  "tests": 118,
+  "failures": 1,
+  "errors": 0,
+  "skips": 0,
+  "expected_failures": 0,
+  "unexpected_successes": 0,
+  "exit_code": 1,
+  "failure_details": [
+    {
+      "test": "test_colibri_manager_client_browser_http_first_fragment_before_done (test_streaming.FullChainTests.test_colibri_manager_client_browser_http_first_fragment_before_done)",
+      "traceback": "Traceback (most recent call last):\n  File \"{REPO}/Client_Ultra_LLM/test_streaming.py\", line 212, in test_colibri_manager_client_browser_http_first_fragment_before_done\n    self.assertLess(time.monotonic()-started,1.5)\nAssertionError: 3.0459999999729916 not less than 1.5\n"
+    }
+  ],
+  "seconds": 285.79,
+  "scope": "OFFLINE SOURCE / synthetic; no LIVE/EXE/LLM",
+  "base_head": "5ce9d19e3fd3083134322cd3129346f344fbefbb",
+  "github_sha": null,
+  "github_run_id": null,
+  "python": "3.12.10",
+  "tested_runner_sha256": "f08775578a2ab6d85acaca424f70abc71fe96cd33af1922ce2270b1fd2ed34a3"
+}

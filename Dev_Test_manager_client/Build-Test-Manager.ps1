@@ -11,7 +11,15 @@ Set-StrictMode -Version Latest
 $root=$PSScriptRoot
 if (!$Legacy196) {
     if (!$OutputDirectory) { $OutputDirectory=Join-Path $root ".runtime\current-$Architecture" }
-    $env:TEMP=$env:TMP=Join-Path ([IO.Path]::GetDirectoryName([IO.Path]::GetFullPath($OutputDirectory))) 'scratch'
+    $OutputDirectory=[IO.Path]::GetFullPath($OutputDirectory)
+    $env:TEMP=$env:TMP=Join-Path ([IO.Path]::GetDirectoryName($OutputDirectory)) 'scratch'
+    foreach ($path in @($OutputDirectory,$env:TEMP)) {
+        $node=[IO.DirectoryInfo]::new($path)
+        while ($node) {
+            if ($node.Exists -and ($node.Attributes -band [IO.FileAttributes]::ReparsePoint)) { throw 'Reparse path refused' }
+            $node=$node.Parent
+        }
+    }
     New-Item -ItemType Directory -Force -Path $env:TEMP | Out-Null
     & (Join-Path $root '..\Manager_Ultra_LLM\Desktop\Build-Desktop.ps1') -Architecture $Architecture -OutputDirectory $OutputDirectory -ElectronArchive $ElectronArchive -PythonArchive $PythonArchive
     return

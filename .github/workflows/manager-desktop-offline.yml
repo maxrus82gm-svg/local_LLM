@@ -97,6 +97,12 @@ jobs:
         shell: pwsh
         run: |
           & Manager_Ultra_LLM/Desktop/Test-Desktop.ps1 -BuildDirectory Test/mgui/build -EvidenceDirectory Test/mgui/qa -Architecture '${{ matrix.arch }}'
+      - name: Isolated packaged Manager lifecycle, TLS and negative controls
+        if: matrix.arch == 'x64'
+        shell: pwsh
+        run: |
+          python -B Manager_Ultra_LLM/Desktop/qa/test_packaged_core.py Test/mgui/build/NeuropolisManager-win-x64 Test/mgui/core-private
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Record scope
         if: always()
         shell: pwsh

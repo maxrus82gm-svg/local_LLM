@@ -140,7 +140,9 @@ def run(repo, scratch, evidence, openssl):
                 check("DESKTOP-REAL-HANDLER",first.get("ok") is True)
                 projected=first["projection"]
                 check("AUTHORIZED-EXACT-SLOT",projected["slots"]==[{"slot":"slot2","instance":instance,
-                    "model":"synthetic-model","mode":"CUDA","state":"BUSY","context":65536}])
+                    "model":"synthetic-model","mode":"CUDA","state":"BUSY","context":65536,
+                    "port":18001,"reported":["synthetic-model"],
+                    "scheduler":{"active":1,"queued":0,"capacity":1}}])
                 check("GPU-RAM-PROJECTION",projected["gpu"]["total"]==16 and projected["gpu"]["used"]==4
                       and projected["ram"]=={"total":64,"free":40})
                 token_path=root/"client.token"
@@ -202,7 +204,8 @@ if __name__=="__main__":
     args=parser.parse_args()
     repo=args.repo.resolve(strict=True)
     scratch=args.scratch.resolve(strict=True)
-    require(scratch.is_dir() and scratch.is_relative_to(repo/"Test"/"mgui"),"scratch scope")
+    # CI uses Test/mgui. Owner tasks keep all scratch under their own Test/<TASK-ID>.
+    require(scratch.is_dir() and (repo/"Test") in scratch.parents,"scratch scope")
     if args.evidence:
         args.evidence=args.evidence.resolve()
         require(args.evidence.is_relative_to(scratch),"evidence scope")

@@ -69,7 +69,15 @@ function projectManager(snapshot,identity,now=Date.now()) {
       else if(s.availability==="ready_unreserved")state="READY";
     }
     const model=exact?boundedText(exact.model_id):null;
-    rows.push({slot:s.slot_id,instance:exact?id:null,model,mode:exact&&["cpu","cuda"].includes(exact.mode)?exact.mode.toUpperCase():null,state,
+    const observed={};
+    if(Number.isInteger(s.api_port)&&s.api_port>0&&s.api_port<=65535)observed.port=s.api_port;
+    if(s.protected===true)observed.protected=true;
+    if(Array.isArray(s.models))observed.reported=s.models.slice(0,30).map(x=>boundedText(x)).filter(Boolean);
+    if(s.scheduler&&["active","queued","capacity"].every(k=>Number.isSafeInteger(s.scheduler[k])&&s.scheduler[k]>=0)){
+      const {active,queued,capacity}=s.scheduler;
+      observed.scheduler={active,queued,capacity};
+    }
+    rows.push({...observed,slot:s.slot_id,instance:exact?id:null,model,mode:exact&&["cpu","cuda"].includes(exact.mode)?exact.mode.toUpperCase():null,state,
       context:exact&&Number.isSafeInteger(s.context_tokens)&&s.context_tokens>0?s.context_tokens:null});
   }
   let gpu=null;
@@ -96,6 +104,13 @@ function projectManager(snapshot,identity,now=Date.now()) {
     return name&&item.evidence==="files_present_unverified"&&typeof item.metadata_detected==="boolean"?
       [{name,metadata:item.metadata_detected}]:[];
   }):null;
-  return {id:identity.manager_id,name:boundedText(snapshot.display_name)||identity.manager_id,stamp,ram,gpu,models,slots:validControl?rows:null};
+  const catalog=validControl&&rows.length&&Array.isArray(control.models)?control.models.slice(0,256).flatMap(item=>{
+    const name=boundedText(item?.name);
+    if(!name)return [];
+    return [{name,files:item.installation_checked===true&&typeof item.files_present==="boolean"?item.files_present:null,
+      checked:typeof item.runtime_checked==="boolean"?item.runtime_checked:null,
+      running:Number.isSafeInteger(item.running_instances)&&item.running_instances>=0?item.running_instances:null}];
+  }):null;
+  return {id:identity.manager_id,name:boundedText(snapshot.display_name)||identity.manager_id,stamp,ram,gpu,models,catalog,slots:validControl?rows:null};
 }
 module.exports={cpuLoad,readLocalHardware,projectManager};

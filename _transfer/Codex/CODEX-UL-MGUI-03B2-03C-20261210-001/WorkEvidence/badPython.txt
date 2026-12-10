@@ -1,0 +1,5 @@
+Exception: {REPO}/Manager_Ultra_LLM/Desktop/Build-Desktop.ps1:48
+Line |
+  48 |  … -ne $pyHashes[$pyArch]) { throw 'CPython archive SHA-256 mismatch.' }
+     |                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | CPython archive SHA-256 mismatch.

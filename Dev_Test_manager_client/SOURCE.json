@@ -1,6 +1,9 @@
 {
   "schema_version": 1,
-  "component": "Manager Desktop",
+  "component": "Historical Manager Desktop snapshot (--Legacy196 only)",
+  "current_source": "../Manager_Ultra_LLM/Desktop",
+  "current_core": "../Manager_Ultra_LLM/manager_release.py RUNTIME",
+  "current_identity": "build.json and SHA256SUMS.txt in the generated distribution",
   "source_commit": "64c88236a9777ad2fd5cca3f242b11e71df911fa",
   "source_tree": "aad77c1635ea5754be1ce61dc9aed8551dabbef0",
   "source_commit_number": 196,

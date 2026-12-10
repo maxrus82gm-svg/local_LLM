@@ -1,0 +1,2 @@
+PASS standalone --check-config, real authenticated snapshot twice, GUI refuses duplicate and foreign Stop
+PASS test-owned CLI process exited and port released

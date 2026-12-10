@@ -1,0 +1,2347 @@
+diff --git a/.github/workflows/manager-desktop-offline.yml b/.github/workflows/manager-desktop-offline.yml
+index ce2bf5b..93dedde 100644
+--- a/.github/workflows/manager-desktop-offline.yml
++++ b/.github/workflows/manager-desktop-offline.yml
+@@ -3,12 +3,12 @@ on:
+   push:
+     branches: [GPT_2_local, main]
+     paths:
+-      - 'Manager_Ultra_LLM/Desktop/**'
++      - 'Manager_Ultra_LLM/**'
+       - '.github/workflows/manager-desktop-offline.yml'
+   pull_request:
+     branches: [main]
+     paths:
+-      - 'Manager_Ultra_LLM/Desktop/**'
++      - 'Manager_Ultra_LLM/**'
+       - '.github/workflows/manager-desktop-offline.yml'
+   workflow_dispatch:
+ permissions:
+@@ -33,7 +33,7 @@ jobs:
+           persist-credentials: false
+           sparse-checkout: |
+             .github
+-            Manager_Ultra_LLM/Desktop
++            Manager_Ultra_LLM
+       - name: Initialize scratch and syntax checks
+         shell: pwsh
+         run: |
+@@ -97,11 +97,17 @@ jobs:
+         shell: pwsh
+         run: |
+           & Manager_Ultra_LLM/Desktop/Test-Desktop.ps1 -BuildDirectory Test/mgui/build -EvidenceDirectory Test/mgui/qa -Architecture '${{ matrix.arch }}'
++      - name: Isolated packaged Manager lifecycle, TLS and negative controls
++        if: matrix.arch == 'x64'
++        shell: pwsh
++        run: |
++          python -B Manager_Ultra_LLM/Desktop/qa/test_packaged_core.py Test/mgui/build/NeuropolisManager-win-x64 Test/mgui/core-private
++          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+       - name: Record scope
+         if: always()
+         shell: pwsh
+         run: |
+-          "MGUI-03A.2: isolated draft, explicit folder selection, synthetic observation fixtures; shared HTTPS contract exercised by core CI. No installed Manager/Client or model operations." | Out-File -Append $env:GITHUB_STEP_SUMMARY
++          "MGUI-03B.2/03C portable runtime. Isolated QA only. No installed Manager/Client or model operations." | Out-File -Append $env:GITHUB_STEP_SUMMARY
+           if ('${{ matrix.arch }}' -eq 'arm64') { "ARM64: package build/hash only; native ARM64 runtime NOT RUN." | Out-File -Append $env:GITHUB_STEP_SUMMARY }
+           else { "x64: exact ZIP smoke and isolated Electron UI QA; physical owner UX/DPI and installed Manager NOT RUN." | Out-File -Append $env:GITHUB_STEP_SUMMARY }
+       - name: Upload portable package
+diff --git a/Dev_Test_manager_client/Build-Test-Manager.ps1 b/Dev_Test_manager_client/Build-Test-Manager.ps1
+index d32eee7..04ee2f4 100644
+--- a/Dev_Test_manager_client/Build-Test-Manager.ps1
++++ b/Dev_Test_manager_client/Build-Test-Manager.ps1
+@@ -1,6 +1,29 @@
++[CmdletBinding(DefaultParameterSetName='Current')]
++param(
++ [Parameter(ParameterSetName='Current')][string]$OutputDirectory,
++ [Parameter(ParameterSetName='Current')][string]$ElectronArchive,
++ [Parameter(ParameterSetName='Current')][string]$PythonArchive,
++ [Parameter(ParameterSetName='Current')][ValidateSet('x64','arm64')][string]$Architecture='x64',
++ [Parameter(ParameterSetName='Legacy',Mandatory)][switch]$Legacy196
++)
+ $ErrorActionPreference='Stop'
+ Set-StrictMode -Version Latest
+ $root=$PSScriptRoot
++if (!$Legacy196) {
++    if (!$OutputDirectory) { $OutputDirectory=Join-Path $root ".runtime\current-$Architecture" }
++    $OutputDirectory=[IO.Path]::GetFullPath($OutputDirectory)
++    $env:TEMP=$env:TMP=Join-Path ([IO.Path]::GetDirectoryName($OutputDirectory)) 'scratch'
++    foreach ($path in @($OutputDirectory,$env:TEMP)) {
++        $node=[IO.DirectoryInfo]::new($path)
++        while ($node) {
++            if ($node.Exists -and ($node.Attributes -band [IO.FileAttributes]::ReparsePoint)) { throw 'Reparse path refused' }
++            $node=$node.Parent
++        }
++    }
++    New-Item -ItemType Directory -Force -Path $env:TEMP | Out-Null
++    & (Join-Path $root '..\Manager_Ultra_LLM\Desktop\Build-Desktop.ps1') -Architecture $Architecture -OutputDirectory $OutputDirectory -ElectronArchive $ElectronArchive -PythonArchive $PythonArchive
++    return
++}
+ $src=Get-Content -LiteralPath (Join-Path $root 'SOURCE.json') -Raw | ConvertFrom-Json
+ if ($src.source_commit -notmatch '^[0-9a-f]{40}$') { throw 'Invalid source pin' }
+ $runtime=Join-Path $root '.runtime'
+diff --git a/Dev_Test_manager_client/README.md b/Dev_Test_manager_client/README.md
+index da207fb..881301a 100644
+--- a/Dev_Test_manager_client/README.md
++++ b/Dev_Test_manager_client/README.md
+@@ -1,8 +1,13 @@
+ # Dev Test Manager Client
+ 
+-Permanent isolated development/testing workspace. Manager first; Client reserved for later.
+-Manager/Desktop is a byte-for-byte Git subtree snapshot of Manager_Ultra_LLM/Desktop at source commit 64c88236a9777ad2fd5cca3f242b11e71df911fa (196). The canonical source remains Manager_Ultra_LLM/Desktop for existing CI; each new test candidate must refresh this snapshot and SOURCE.json together. Do not merge unrelated GPT_2_local changes into main just to distribute a test candidate.
++The default scripts build the current canonical Manager_Ultra_LLM/Desktop and the standalone Manager runtime together. The same ZIP is exercised in CI and locally, without rewriting the entry point after hashing. Build with Windows PowerShell or pwsh and a build-host Python 3.12+ on PATH. The packaged application needs neither a separate Python nor Node. Colibri and models are selected explicitly in Settings.
+ 
+-Windows x64: run Build-Test-Manager.ps1 then Start-Test-Manager.ps1. The build uses the upstream digest-pinned Electron archive and writes only into a new version-specific local runtime directory. The original package ZIP is retained; the unpacked dev runtime receives a minimal, separate bootstrap and distinct package identity. The dev launcher sets an isolated Electron userData/sessionData path before loading the unchanged Manager source. Local runtime/profile data are ignored by Git. The launcher never provisions a production Manager connection or creates/overwrites an existing shortcut. No server ports are opened by this default UI. Live Manager connection and model actions require separate approval. Never copy production configuration, history, credentials or runtime into this folder.
++Run Build-Test-Manager.ps1 and then Start-Test-Manager.ps1 on Windows x64. For repeatable tests supply a new -OutputDirectory when building, the same -BuildDirectory when starting and a separate -ProfileDirectory under the task scratch. Optional -ElectronArchive and -PythonArchive accept locally cached official ZIPs with pinned digests. Preserve build.json, the ZIP hash and SHA256SUMS.txt. Never publish the runtime or a private profile. Closing the window leaves a started core running. Reopen the same profile and stop it explicitly before retiring the test build.
++
++## Historical build 196
++
++The options -Legacy196 select the original frozen Manager/Desktop and SOURCE.json pin below. They preserve the old test environment. Current builds use a single source tree to avoid shipping an obsolete UI or a different core.
++
++Only the historical version uses a dev overlay. Never copy production configuration, history, credentials or runtime into this folder.
+ 
+ CI source and desktop QA succeeded for the source pin; the local dev overlay, build, GUI and isolation are not accepted until verified separately.
+diff --git a/Dev_Test_manager_client/SOURCE.json b/Dev_Test_manager_client/SOURCE.json
+index f76b2f5..8dd12d9 100644
+--- a/Dev_Test_manager_client/SOURCE.json
++++ b/Dev_Test_manager_client/SOURCE.json
+@@ -1,6 +1,9 @@
+ {
+   "schema_version": 1,
+-  "component": "Manager Desktop",
++  "component": "Historical Manager Desktop snapshot (--Legacy196 only)",
++  "current_source": "../Manager_Ultra_LLM/Desktop",
++  "current_core": "../Manager_Ultra_LLM/manager_release.py RUNTIME",
++  "current_identity": "build.json and SHA256SUMS.txt in the generated distribution",
+   "source_commit": "64c88236a9777ad2fd5cca3f242b11e71df911fa",
+   "source_tree": "aad77c1635ea5754be1ce61dc9aed8551dabbef0",
+   "source_commit_number": 196,
+diff --git a/Dev_Test_manager_client/Start-Test-Manager.ps1 b/Dev_Test_manager_client/Start-Test-Manager.ps1
+index c89d5cc..0877eda 100644
+--- a/Dev_Test_manager_client/Start-Test-Manager.ps1
++++ b/Dev_Test_manager_client/Start-Test-Manager.ps1
+@@ -1,6 +1,48 @@
++[CmdletBinding(DefaultParameterSetName='Current')]
++param(
++ [Parameter(ParameterSetName='Current')][string]$BuildDirectory,
++ [Parameter(ParameterSetName='Current')][string]$ProfileDirectory,
++ [Parameter(ParameterSetName='Legacy',Mandatory)][switch]$Legacy196
++)
+ $ErrorActionPreference='Stop'
+ Set-StrictMode -Version Latest
+ $root=$PSScriptRoot
++if (!$Legacy196) {
++    if (!$BuildDirectory) { $BuildDirectory=Join-Path $root '.runtime\current-x64' }
++    if (!$ProfileDirectory) { $ProfileDirectory=Join-Path $root '.profiles\current' }
++    $dist=(Resolve-Path -LiteralPath (Join-Path $BuildDirectory 'NeuropolisManager-win-x64')).Path
++    $profile=[IO.Path]::GetFullPath($ProfileDirectory)
++    foreach ($path in @($dist,$profile)) {
++        $node=[IO.DirectoryInfo]::new($path)
++        while ($node) {
++            if ($node.Exists -and ($node.Attributes -band [IO.FileAttributes]::ReparsePoint)) { throw 'Reparse path refused' }
++            $node=$node.Parent
++        }
++    }
++    $files=@{}
++    foreach ($item in (Get-ChildItem -LiteralPath $dist -Recurse -Force)) {
++        if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'Reparse path refused' }
++        if (!$item.PSIsContainer) { $files[$item.FullName]=$true }
++    }
++    $manifest=Join-Path $dist 'SHA256SUMS.txt'
++    $files.Remove($manifest)
++    foreach ($line in (Get-Content -LiteralPath $manifest)) {
++        if ($line -notmatch '^([a-f0-9]{64})  ([a-z0-9_. /-]+)$' -or $Matches[2] -match '(^|/)\.\.(/|$)|^/') { throw 'Invalid package manifest' }
++        $hash=$Matches[1];$file=[IO.Path]::GetFullPath((Join-Path $dist $Matches[2]))
++        if (!$files.ContainsKey($file)) { throw 'Missing or duplicate package member' }
++        if ((Get-FileHash -LiteralPath $file).Hash -ne $hash) { throw 'Package integrity mismatch' }
++        $files.Remove($file)
++    }
++    if ($files.Count) { throw 'Unlisted package member' }
++    $env:NEUROPOLIS_DEV_PROFILE=$profile
++    $env:TEMP=$env:TMP=Join-Path $profile 'tmp'
++    $env:APPDATA=Join-Path $profile 'roaming'
++    $env:LOCALAPPDATA=Join-Path $profile 'local'
++    New-Item -ItemType Directory -Force -Path $env:TEMP,$env:APPDATA,$env:LOCALAPPDATA | Out-Null
++    $proc=Start-Process -FilePath (Join-Path $dist 'NeuropolisManager.exe') -WorkingDirectory $dist -PassThru
++    Write-Output ('DEV_PID='+$proc.Id)
++    return
++}
+ $src=Get-Content -LiteralPath (Join-Path $root 'SOURCE.json') -Raw | ConvertFrom-Json
+ if ($src.source_commit -notmatch '^[0-9a-f]{40}$') { throw 'Invalid source pin' }
+ $out=Join-Path $root ('.runtime\'+$src.source_commit+'-x64')
+diff --git a/Manager_Ultra_LLM/Desktop/Build-Desktop.ps1 b/Manager_Ultra_LLM/Desktop/Build-Desktop.ps1
+index 521b25a..b516697 100644
+--- a/Manager_Ultra_LLM/Desktop/Build-Desktop.ps1
++++ b/Manager_Ultra_LLM/Desktop/Build-Desktop.ps1
+@@ -4,7 +4,8 @@
+ param(
+     [Parameter(Mandatory=$true)][ValidateSet('x64','arm64')][string]$Architecture,
+     [Parameter(Mandatory=$true)][string]$OutputDirectory,
+-    [string]$ElectronArchive
++    [string]$ElectronArchive,
++    [string]$PythonArchive
+ )
+ $ErrorActionPreference = 'Stop'
+ Set-StrictMode -Version Latest
+@@ -33,7 +34,23 @@ $resources = Join-Path $dist 'resources'
+ $app = Join-Path $resources 'app'
+ if (Test-Path -LiteralPath $app) { throw 'Unexpected app directory in vendor runtime.' }
+ New-Item -ItemType Directory -Path $app,(Join-Path $app 'ui') | Out-Null
+-foreach ($name in @('package.json','main.cjs','window.cjs','observation.cjs','snapshot-transport.cjs','setup-draft.cjs','setup-folders.cjs','preload.cjs','neuropolis.ico')) {
++$pyVersion = '3.13.17'
++$pyArch = if ($Architecture -eq 'x64') { 'amd64' } else { 'arm64' }
++$pyHashes = @{
++    amd64 = '9e35319bffedab8b36ad44d8f377cb4f1733bcec257a0b6d04d94f01486ddb38'
++    arm64 = '7b58787a047b400edbfcb539aa3cdb4e2ed77bf0f22cae42b7c01cedd7dd6614'
++}
++if (!$PythonArchive) {
++    $PythonArchive = Join-Path $out "python-$pyVersion-embed-$pyArch.zip"
++    Invoke-WebRequest "https://www.python.org/ftp/python/$pyVersion/python-$pyVersion-embed-$pyArch.zip" -OutFile $PythonArchive
++}
++$pyHash = (Get-FileHash -LiteralPath $PythonArchive -Algorithm SHA256).Hash.ToLowerInvariant()
++if ($pyHash -ne $pyHashes[$pyArch]) { throw 'CPython archive SHA-256 mismatch.' }
++$runtime = Join-Path $resources 'python'
++Expand-Archive -LiteralPath $PythonArchive -DestinationPath $runtime
++& python.exe -I -B (Join-Path $PSScriptRoot 'bundle_core.py') $runtime
++if ($LASTEXITCODE -ne 0) { throw 'Manager runtime closure failed.' }
++foreach ($name in @('package.json','main.cjs','window.cjs','core-worker.cjs','observation.cjs','snapshot-transport.cjs','setup-draft.cjs','setup-folders.cjs','preload.cjs','neuropolis.ico')) {
+     Copy-Item -LiteralPath (Join-Path $PSScriptRoot $name) -Destination (Join-Path $app $name)
+ }
+ foreach ($name in @('index.html','manager.css','manager.js')) {
+@@ -58,7 +75,8 @@ $zipHash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvari
+ $source = $env:GITHUB_SHA
+ if (-not $source) { $source = 'local-unattested' }
+ @{ source_sha=$source; architecture=$Architecture; electron=$version; electron_sha256=$actual
+-   zip_sha256=$zipHash; scope='MGUI-03A.2 isolated draft and explicit folder chooser; default core unbound; not Manager installer; no project signing' } |
++   python=$pyVersion; python_sha256=$pyHash; zip_sha256=$zipHash
++   scope='MGUI-03B.2/03C portable Manager with independent Python core. No profile, models, installer or project signature.' } |
+     ConvertTo-Json | Set-Content -LiteralPath (Join-Path $out 'build.json') -Encoding UTF8
+ if (-not $ElectronArchive) { Remove-Item -LiteralPath $download }
+ Write-Output ("DESKTOP_BUILD_PASS="+$dist)
+diff --git a/Manager_Ultra_LLM/Desktop/Test-Desktop.ps1 b/Manager_Ultra_LLM/Desktop/Test-Desktop.ps1
+index c5a9128..fd0723d 100644
+--- a/Manager_Ultra_LLM/Desktop/Test-Desktop.ps1
++++ b/Manager_Ultra_LLM/Desktop/Test-Desktop.ps1
+@@ -11,6 +11,8 @@ $build = (Resolve-Path -LiteralPath $BuildDirectory).Path
+ $out = [IO.Path]::GetFullPath($EvidenceDirectory)
+ if (Test-Path -LiteralPath $out) { throw 'Evidence directory must be new.' }
+ New-Item -ItemType Directory -Path $out | Out-Null
++$env:NEUROPOLIS_DEV_PROFILE = Join-Path $out 'smoke-profile'
++New-Item -ItemType Directory -Path $env:NEUROPOLIS_DEV_PROFILE | Out-Null
+ $checks = [Collections.Generic.List[object]]::new()
+ function Add-Check([string]$Id,[string]$Status,[string]$Detail) {
+     $checks.Add(@{id=$Id;status=$Status;detail=$Detail})
+@@ -54,7 +56,32 @@ function Start-Checked([string]$Exe,[string]$Working,[bool]$WaitForWindow) {
+             if ($p.MainWindowHandle -eq 0 -or $p.MainWindowTitle -notmatch 'Нейрополис') { throw 'No expected native window.' }
+             if (-not $p.CloseMainWindow()) { throw 'Could not close the native window normally.' }
+             if (-not $p.WaitForExit(15000)) { throw 'Shell did not exit after closing its window.' }
+-        } elseif (-not $p.WaitForExit(90000)) { throw 'Electron QA exceeded its deadline.' }
++        } else {
++            # A cold fixture can spend most of the former 90 s total just loading
++            # Electron and its renderer. Time each milestone once. Repeated writes,
++            # individual assertions and retries never reset the budget.
++            $clock=[Diagnostics.Stopwatch]::StartNew()
++            $phase=0
++            $since=0
++            $active='process startup'
++            $progress=Join-Path $out 'ui-progress.json'
++            while (!$p.WaitForExit(200)) {
++                $snapshot=$null
++                if (Test-Path -LiteralPath $progress) {
++                    try { $snapshot=Get-Content -Raw -LiteralPath $progress | ConvertFrom-Json } catch { $snapshot=$null }
++                }
++                if ($snapshot -and $snapshot.pid -eq $p.Id) {
++                    $active=$snapshot.active
++                    $reached=@($snapshot.stages.phase)
++                    $next=if ($reached -contains 'window') { 3 } elseif ($reached -contains 'electron-ready') { 2 } elseif ($reached -contains 'main') { 1 } else { 0 }
++                    if ($next -gt $phase) { $phase=$next; $since=$clock.ElapsedMilliseconds }
++                }
++                if ($clock.ElapsedMilliseconds-$since -gt 90000) { throw "Electron QA stalled at $active (phase $phase)" }
++            }
++            $elapsed=$clock.ElapsedMilliseconds
++            @{elapsed_ms=$elapsed;former_total_90s_met=($elapsed -le 90000);exit=$p.ExitCode} |
++                ConvertTo-Json | Set-Content -LiteralPath (Join-Path $out 'ui-timing.json') -Encoding UTF8
++        }
+         if ($p.ExitCode -ne 0) { throw "Electron exited $($p.ExitCode)" }
+     } finally {
+         if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue }
+@@ -98,11 +125,24 @@ try {
+         if ($machine -ne $wanted) { throw 'PE architecture mismatch.' }
+     } finally { $reader.Dispose() }
+     Add-Check 'MGUI-PE-ARCH' 'PASS' ("PE machine=0x{0:x4}" -f $machine)
++    $pythonFile=Join-Path $dist 'resources\python\python.exe'
++    $reader=[IO.BinaryReader]::new([IO.File]::OpenRead($pythonFile))
++    try {
++        if ($reader.ReadUInt16() -ne 0x5a4d) { throw 'Bad Python DOS header' }
++        $reader.BaseStream.Position=0x3c
++        $reader.BaseStream.Position=$reader.ReadUInt32()
++        if ($reader.ReadUInt32() -ne 0x4550 -or $reader.ReadUInt16() -ne $wanted) { throw 'Wrong Python PE architecture' }
++    } finally { $reader.Dispose() }
++    Add-Check 'MGUI-PYTHON-PE' 'PASS' 'Bundled interpreter PE matches Electron architecture'
+     if ($Architecture -eq 'arm64') {
+         @{status='PASS';checks=$checks;scope='ARM64 exact ZIP/hash/PE; native ARM64 runtime NOT RUN'} |
+             ConvertTo-Json -Depth 10 | Set-Content -LiteralPath (Join-Path $out 'package-results.json') -Encoding UTF8
+         return
+     }
++    $runtime=Join-Path $dist 'resources\python'
++    & (Join-Path $runtime 'python.exe') -I -B -c "import sys,ssl,sqlite3,desktop_host,live_manager; assert sys.flags.isolated and sys.version_info[:3]==(3,13,17)"
++    if ($LASTEXITCODE -ne 0) { throw 'Packaged Python smoke failed.' }
++    Add-Check 'MGUI-PYTHON-CORE' 'PASS' 'Isolated CPython imports TLS, SQLite and real Manager'
+     Start-Checked $exe $dist $true
+     Add-Check 'MGUI-PACKAGED-EXE' 'PASS' 'Real relocated executable launched expected native window and closed normally.'
+     # Reproduce the old dispatch-layer setter against two controlled existing
+diff --git a/Manager_Ultra_LLM/Desktop/bundle_core.py b/Manager_Ultra_LLM/Desktop/bundle_core.py
+new file mode 100644
+index 0000000..a8fc8ac
+--- /dev/null
++++ b/Manager_Ultra_LLM/Desktop/bundle_core.py
+@@ -0,0 +1,27 @@
++"""Build host only. Ship the same runtime closure as the standalone Manager."""
++from pathlib import Path
++import runpy
++import sys
++
++
++def bundle(target):
++    desktop = Path(__file__).resolve().parent
++    manager = desktop.parent
++    release = runpy.run_path(str(manager / 'manager_release.py'))
++    files = {name: (manager / name).read_bytes() for name in release['RUNTIME']}
++    release['dependency_check'](files)
++    files['setup_preflight.py'] = (manager / 'setup_preflight.py').read_bytes()
++    for name in ('private_profile.py', 'desktop_tls.py', 'desktop_setup.py', 'desktop_host.py'):
++        files[name] = (desktop / 'core' / name).read_bytes()
++    core = target / 'core'
++    core.mkdir()
++    for name, data in files.items():
++        if name.endswith('.py'):
++            compile(data, name, 'exec')
++        (core / name).write_bytes(data)
++    # CPython embeddable distribution. No site, cwd, registry or PYTHONPATH.
++    (target / 'python313._pth').write_bytes(b'python313.zip\n.\ncore\n')
++
++
++if __name__ == '__main__':
++    bundle(Path(sys.argv[1]))
+diff --git a/Manager_Ultra_LLM/Desktop/core-worker.cjs b/Manager_Ultra_LLM/Desktop/core-worker.cjs
+new file mode 100644
+index 0000000..8ffc0ae
+--- /dev/null
++++ b/Manager_Ultra_LLM/Desktop/core-worker.cjs
+@@ -0,0 +1,90 @@
++"use strict";
++// One hidden, reusable process per window. It never owns the lifetime of the core.
++// Only main receives the private transport material. Never retry a mutation.
++const {spawn}=require("node:child_process");
++const path=require("node:path");
++const {createSnapshotReader}=require("./snapshot-transport.cjs");
++const {projectManager}=require("./observation.cjs");
++
++function createWorker(resources,profile){
++  const root=path.join(resources,"python");
++  let child=null,closed=false,active=null,buffer="",tail=Promise.resolve(),queued=0;
++  function reset(){
++    const old=child;
++    child=null;buffer="";
++    old?.stdin.destroy();
++    old?.kill(); // only our pipe worker, never the detached Manager
++    if(active)active({error:"worker_unavailable"});
++  }
++  function connect(){
++    const proc=spawn(path.join(root,"python.exe"),
++      ["-I","-B",path.join(root,"core","desktop_host.py"),profile,"worker"],
++      {cwd:root,windowsHide:true,stdio:["pipe","pipe","ignore"],shell:false});
++    child=proc;
++    const fail=()=>{if(child===proc)reset();};
++    proc.once("error",fail);proc.once("exit",fail);proc.stdin.on("error",fail);
++    proc.stdout.setEncoding("utf8");
++    proc.stdout.on("data",chunk=>{
++      if(child!==proc)return;
++      buffer+=chunk;
++      if(buffer.length>262144||!active)return fail();
++      if(!buffer.includes("\n"))return;
++      try{
++        const data=JSON.parse(buffer);
++        if(data.v!==1)throw Error();
++        buffer="";active(data);
++      }catch(_){fail();}
++    });
++  }
++  function request(input){
++    const line=JSON.stringify({...input,v:1})+"\n";
++    if(Buffer.byteLength(line)>65536)return Promise.resolve({error:"invalid_fields"});
++    if(queued>=8)return Promise.resolve({error:"action_busy"});
++    queued++;
++    const run=()=>new Promise(resolve=>{
++      if(closed)return resolve({error:"worker_unavailable"});
++      if(!child)connect();
++      // Two CLI probes (12 s each), optional doctor (30 s) and CNG (20 s)
++      // have separate deadlines. Leave time for profile I/O and cleanup.
++      const timer=setTimeout(reset,95000);
++      active=data=>{clearTimeout(timer);active=null;resolve(data);};
++      child.stdin.write(line);
++    });
++    const answer=tail.then(run,run).finally(()=>{queued--;});
++    tail=answer.catch(()=>{});
++    return answer;
++  }
++  function visible(value){
++    const result={};
++    for(const key of ["state","configured","revision","instance","pending","pid","endpoint",
++      "fields","certificate","proof","error","transportError"]){
++      if(Object.hasOwn(value,key))result[key]=value[key];
++    }
++    return result;
++  }
++  async function observe(){
++    const before=await request({op:"status"});
++    let manager=null;
++    if(before._transport){
++      try{
++        const host=new URL(before.endpoint).hostname.replace(/^\[|\]$/g,"");
++        const read=createSnapshotReader(before._transport,{ownedHost:host});
++        const data=await read();
++        const after=await request({op:"status"});
++        if(after.state!=="running"||after.instance!==before.instance||after.revision!==before.revision)
++          return {core:visible(after),manager:null};
++        manager=projectManager(data.snapshot,data.identity);
++      }catch(error){before.transportError=error.code||"transport";}
++    }
++    return {core:visible(before),manager};
++  }
++  return {
++    observe,
++    async command(input){
++      if(!input||!["read","check","save","start","stop","restart"].includes(input.op))throw Error("Invalid operation");
++      return visible(await request(input));
++    },
++    close(){closed=true;if(child)child.stdin.end();}
++  };
++}
++module.exports={createWorker};
+diff --git a/Manager_Ultra_LLM/Desktop/core/desktop_host.py b/Manager_Ultra_LLM/Desktop/core/desktop_host.py
+new file mode 100644
+index 0000000..20fbe4b
+--- /dev/null
++++ b/Manager_Ultra_LLM/Desktop/core/desktop_host.py
+@@ -0,0 +1,223 @@
++"""Private v1 JSON-lines worker and detached owner for the existing Manager."""
++from contextlib import contextmanager
++import json
++import logging
++from logging.handlers import RotatingFileHandler
++import msvcrt
++from pathlib import Path
++import secrets
++import subprocess
++import sys
++import threading
++import time
++
++import desktop_setup as setup
++import desktop_tls
++import live_manager
++from private_profile import Profile
++from setup_preflight import MAX_REQUEST_BYTES, Rejected, reject_constant, reject_duplicates
++
++
++@contextmanager
++def lock(p, name):
++    """Kernel byte lock survives window closure, releases even on a crash."""
++    path = p.root / name
++    if path.exists():
++        p.verify(path)
++    with path.open('a+b') as file:
++        p.verify(path)
++        file.seek(0)
++        try:
++            msvcrt.locking(file.fileno(), msvcrt.LK_NBLCK, 1)
++        except OSError:
++            yield False
++        else:
++            try:
++                yield True
++            finally:
++                file.seek(0)
++                msvcrt.locking(file.fileno(), msvcrt.LK_UNLCK, 1)
++
++
++def observe(p, cfg):
++    with lock(p, 'lifetime.lock') as free:
++        if free:
++            return 'stopped', None
++    record = p.json('owner.json')
++    if not cfg or record['phase'] not in ('running', 'draining'):
++        return 'unknown', None
++    n = p.native
++    identity = record['identity']
++    with n.process(identity['pid']) as h:
++        if not (n.alive(h) and n.same(identity, n.identity(h)) and
++                identity['owner_sid'] == p.sid and
++                Path(identity['exe']) == Path(sys.executable) and
++                record['host'] == cfg['bind_host'] and record['port'] == cfg['listen_port']):
++            raise Rejected('identity_mismatch')
++        if record['phase'] == 'draining':
++            return 'draining', record
++        owners = [x['pid'] for x in n.listeners(addresses=True)
++                  if x['port'] == record['port'] and x['address'] == record['host']]
++        if owners != [identity['pid']]:
++            raise Rejected('listener_mismatch')
++    return 'running', record
++
++
++def serve(p, expected, instance):
++    with lock(p, 'lifetime.lock') as free:
++        if not free:
++            return 3
++        cfg = setup.load(p)
++        if setup.revision(cfg) != expected:
++            return 4
++        stop = 'Global\\Neuropolis.Stop.' + secrets.token_hex(32)
++        event = p.native.event(stop)
++        record = dict(phase='starting', identity=p.identity, event=stop, instance=instance,
++                      host=cfg['bind_host'], port=cfg['listen_port'])
++        p.write('owner.json', record)
++        log = RotatingFileHandler(p.root / 'core.log', maxBytes=2**20, backupCount=2, encoding='utf8')
++        logging.basicConfig(level=logging.INFO, handlers=[log], format='%(asctime)s %(levelname)s %(message)s')
++
++        def ready(server):
++            def wait():
++                if p.native.k.WaitForSingleObject(event, 0xffffffff) == 0:
++                    try:
++                        p.write('owner.json', dict(record, phase='draining'))
++                    finally:
++                        server.shutdown()
++            threading.Thread(target=wait, daemon=True).start()
++            p.write('owner.json', dict(record, phase='running'))
++
++        try:
++            live_manager.run(p.root / setup.CONFIG, on_listening=ready)
++        except Exception as exc:
++            logging.error('Core startup/service failure: %s', type(exc).__name__)
++            return 5
++        finally:
++            p.native.close(event)
++            log.close()
++        return 0
++
++
++def start(p, cfg):
++    cfg = setup.activate(p, cfg)
++    instance = secrets.token_hex(16)
++    child = subprocess.Popen([sys.executable, '-I', '-B', str(Path(__file__).resolve()),
++                              str(p.root.parent), 'serve', setup.revision(cfg), instance],
++                             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
++                             stderr=subprocess.DEVNULL, cwd=p.root, close_fds=True,
++                             creationflags=subprocess.CREATE_NO_WINDOW | subprocess.CREATE_NEW_PROCESS_GROUP)
++    deadline = time.monotonic() + 20
++    while time.monotonic() < deadline:
++        if child.poll() is not None:
++            raise Rejected('startup_failed')
++        try:
++            state, record = observe(p, cfg)
++            if state == 'running' and record['instance'] == instance and record['identity']['pid'] == child.pid:
++                return
++        except (OSError, ValueError, RuntimeError):
++            pass  # The child may be between lock acquisition and publication.
++        time.sleep(.06)
++    raise Rejected('startup_unconfirmed')
++
++
++def stop(p, record):
++    n = p.native
++    with n.process(record['identity']['pid']) as h:
++        if not n.same(record['identity'], n.identity(h)):
++            raise Rejected('identity_mismatch')
++        n.signal_event(record['event'])
++        if n.k.WaitForSingleObject(h, 15000) != 0:
++            # Never kill a process or repeat a restart after an ambiguous result.
++            raise Rejected('drain_pending')
++
++
++def status(p, *, settings=False):
++    cfg = setup.load(p)
++    state, record = observe(p, cfg)
++    result = dict(state=state, configured=bool(cfg), revision=setup.revision(cfg),
++                  pending=bool(cfg and cfg['desktop'].get('pending')),
++                  instance=record['instance'] if record else '', pid=record['identity']['pid'] if record else None)
++    if settings:
++        result['fields'] = setup.public(cfg)
++        result['certificate'] = cfg['cert_file'] if cfg else ''
++    if cfg:
++        host = cfg['bind_host']
++        address = '[' + host + ']' if ':' in host else host
++        result['endpoint'] = 'https://' + address + ':' + str(cfg['listen_port'])
++    if state == 'running' and not settings:
++        try:
++            result['_transport'] = dict(endpoint=result['endpoint'], manager_id=cfg['manager_id'],
++                                        client_id=setup.VIEWER, token=setup.viewer_token(p),
++                                        ca=desktop_tls.leaf(cfg['cert_file']))
++        except (ValueError, OSError):
++            result['transportError'] = 'tls_or_credentials'
++    return result
++
++
++def dispatch(p, req):
++    if type(req) is not dict or type(req.get('v')) is not int or req['v'] != 1:
++        raise Rejected('protocol')
++    op = req.get('op')
++    keys = {'v', 'op'}
++    if op in ('read', 'status') and set(req) == keys:
++        return status(p, settings=op == 'read')
++    if op not in ('check', 'save', 'start', 'stop', 'restart'):
++        raise Rejected('protocol')
++    keys.update(('revision', 'instance'))
++    if op in ('check', 'save'):
++        keys.add('fields')
++    if set(req) != keys:
++        raise Rejected('protocol')
++    with lock(p, 'action.lock') as free:
++        if not free:
++            raise Rejected('action_busy')
++        cfg = setup.load(p)
++        state, record = observe(p, cfg)
++        if setup.revision(cfg) != req['revision'] or (record or {}).get('instance', '') != req['instance']:
++            raise Rejected('profile_changed')
++        if state not in ('running', 'stopped'):
++            raise Rejected('action_busy')
++        if op in ('check', 'save'):
++            proof = setup.prepare(p, cfg, req['fields'], save=op == 'save', running=state == 'running')
++            return dict(status(p, settings=True), proof=proof)
++        if not cfg or (op == 'start') != (state == 'stopped'):
++            raise Rejected('wrong_state')
++        if op == 'restart':
++            pending = cfg['desktop'].get('pending')
++            candidate = setup.merge(cfg, pending) if pending else cfg
++            desktop_tls.verify(candidate)
++            setup.port_check(candidate, cfg)
++        if op in ('stop', 'restart'):
++            stop(p, record)
++        if op in ('start', 'restart'):
++            start(p, cfg)
++        return status(p, settings=True)
++
++
++def worker(p):
++    while True:
++        line = sys.stdin.buffer.readline(MAX_REQUEST_BYTES + 1)
++        if not line:
++            return 0
++        if len(line) > MAX_REQUEST_BYTES or not line.endswith(b'\n'):
++            return 2
++        try:
++            req = json.loads(line.decode(), object_pairs_hook=reject_duplicates, parse_constant=reject_constant)
++            result = dispatch(p, req)
++        except Rejected as exc:
++            result = dict(error=str(exc))
++        except (ValueError, TypeError, KeyError, AttributeError, RecursionError):
++            result = dict(error='invalid_fields')
++        except Exception:
++            result = dict(error='worker_failure')
++        print(json.dumps(dict(v=1, **result), ensure_ascii=True), flush=True)
++
++
++if __name__ == '__main__':
++    profile = Profile(sys.argv[1])
++    if len(sys.argv) == 3 and sys.argv[2] == 'worker':
++        sys.exit(worker(profile))
++    if len(sys.argv) == 5 and sys.argv[2] == 'serve':
++        sys.exit(serve(profile, *sys.argv[3:]))
++    sys.exit(2)
+diff --git a/Manager_Ultra_LLM/Desktop/core/desktop_setup.py b/Manager_Ultra_LLM/Desktop/core/desktop_setup.py
+new file mode 100644
+index 0000000..d964209
+--- /dev/null
++++ b/Manager_Ultra_LLM/Desktop/core/desktop_setup.py
+@@ -0,0 +1,239 @@
++"""Map the wizard to live_manager's config. All secrets stay in the private profile."""
++import copy
++import hashlib
++import ipaddress
++import json
++import os
++import re
++import secrets
++import socket
++import subprocess
++import sys
++import threading
++
++import desktop_tls
++from live_manager import validate_config
++from setup_preflight import (Rejected, checked_stat, inspect_colibri, inspect_models,
++                             local_path, prepare_candidate)
++
++CONFIG = 'manager.json'
++VIEWER = 'desktop-observer'
++FIELDS = ('manager_id', 'display_name', 'colibri_root', 'models_root', 'bind_host',
++          'listen_port', 'allowed_client_ips', 'slots')
++OPTIONS = ('tls_mode', 'cert_file', 'key_file', 'renew', 'client_id', 'client_digest',
++           'doctor_model', 'doctor_engine')
++
++
++def digest(data):
++    return hashlib.sha256(data).hexdigest()
++
++
++def revision(cfg):
++    return digest(json.dumps(cfg, sort_keys=True).encode()) if cfg else ''
++
++
++def load(p):
++    if not (p.root / CONFIG).exists():
++        return None
++    cfg = p.json(CONFIG)
++    if cfg.get('desktop', {}).get('version') != 1:
++        raise Rejected('unknown_profile')
++    return validate_config(cfg)
++
++
++def public(cfg):
++    if not cfg:
++        return None
++    current = cfg['desktop'].get('pending') or cfg
++    data = {k: current[k] for k in FIELDS}
++    data['slots'] = [{k: s.get(k, False) for k in ('slot_id', 'api_port', 'protected')}
++                     for s in current['slots']]
++    mode = current['desktop']['tls_mode']
++    return dict(data, tls_mode=mode, renew=False, client_id='', client_digest='',
++                doctor_model=current['desktop'].get('doctor_model', ''),
++                doctor_engine=current['desktop'].get('doctor_engine', ''),
++                cert_file=current['cert_file'] if mode == 'pem' else '',
++                key_file=current['key_file'] if mode == 'pem' else '')
++
++
++def probe(command, cwd, *, env=None, diagnostic=False):
++    # Never use PATH, shell interpolation or inherited stdin. Drain a bounded
++    # amount even when a broken launcher floods stdout. Only stop our own probe.
++    limit = 8 * 1024 * 1024 if diagnostic else 65536
++    with subprocess.Popen(command, cwd=cwd, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
++                          stderr=subprocess.DEVNULL, creationflags=subprocess.CREATE_NO_WINDOW) as child:
++        output = []
++
++        def drain():
++            data = child.stdout.read(limit + 1)
++            output.append(data)
++            if len(data) > limit:
++                # Do not leave a producer blocked on a full pipe until timeout.
++                child.kill()
++
++        thread = threading.Thread(target=drain, daemon=True)
++        thread.start()
++        try:
++            if child.wait(timeout=30 if diagnostic else 12) not in ((0, 1) if diagnostic else (0,)):
++                raise Rejected('colibri_probe_failed')
++        except subprocess.TimeoutExpired:
++            child.kill()
++            raise Rejected('colibri_timeout') from None
++        thread.join(1)
++        if not output or len(output[0]) > limit:
++            raise Rejected('colibri_probe_failed')
++        return output[0]
++
++
++def doctor(fields, command, cwd):
++    """Optional Colibri diagnostic, independent of launch admission and model control."""
++    model, engine = fields['doctor_model'], fields['doctor_engine']
++    if not model and not engine:
++        return None
++    try:
++        checked_stat(local_path(model), True)
++        checked_stat(local_path(engine), False)
++        raw = probe(command + ['doctor', '--model', model, '--json'], cwd,
++                    env=dict(os.environ, COLI_ENGINE=engine), diagnostic=True)
++        report = json.loads(raw)
++        checks = {}
++        for item in report['checks']:
++            if (not re.fullmatch(r'[a-z0-9_.-]{1,60}', item['id'])
++                    or item['status'] not in ('pass', 'warn', 'fail', 'skip')):
++                raise ValueError()
++            checks[item['id']] = item['status']
++        if not checks or report['status'] not in ('ok', 'warning', 'error'):
++            raise ValueError()
++        return dict(state=report['status'], checks=checks)
++    except Rejected as exc:
++        return dict(state='unavailable', checks={}, reason=str(exc))
++    except (OSError, ValueError, TypeError, KeyError):
++        return dict(state='unavailable', checks={}, reason='diagnostic_unreadable')
++
++
++def inspect(fields, cwd):
++    engine = inspect_colibri(fields['colibri_root'])
++    if engine['state'] == 'rejected':
++        raise Rejected('colibri_' + engine['reason'])
++    models = inspect_models(fields['models_root'])
++    if models['state'] == 'rejected':
++        raise Rejected('models_unavailable')
++    launcher = local_path(fields['colibri_root']) / 'c' / 'coli'
++    command = [sys.executable, '-I', '-B', str(launcher)]
++    version = probe(command + ['--version'], cwd).strip()
++    if version != b'colibri 2.1.0':
++        raise Rejected('colibri_version_mismatch')
++    help_text = probe(command + ['serve', '--help'], cwd)
++    if not all(x in help_text for x in (b'--model', b'--port', b'--ctx')):
++        raise Rejected('colibri_probe_failed')
++    return dict(version=version.decode(), models=models, doctor=doctor(fields, command, cwd))
++
++
++def port_check(cfg, running=None):
++    if running and all(cfg[k] == running[k] for k in ('bind_host', 'listen_port')):
++        return 'owned'
++    family = socket.AF_INET6 if ':' in cfg['bind_host'] else socket.AF_INET
++    try:
++        with socket.socket(family) as sock:
++            sock.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
++            sock.bind((cfg['bind_host'], cfg['listen_port']))
++    except OSError:
++        raise Rejected('address_or_port_busy') from None
++    return 'available'
++
++
++def viewer_token(p, create=False):
++    if create and not (p.root / 'viewer.key').exists():
++        p.write('viewer.key', secrets.token_urlsafe(48).encode())
++    return p.read('viewer.key').decode('ascii')
++
++
++def merge(cfg, desired):
++    """Apply just wizard-owned fields. Preserve grants, roles and advanced settings."""
++    result = copy.deepcopy(cfg or {})
++    old_slots = {s['slot_id']: s for s in result.get('slots', [])}
++    result.update({k: desired[k] for k in (*FIELDS, 'cert_file', 'key_file')})
++    result['slots'] = [{**old_slots.get(s['slot_id'], {}), **s} for s in desired['slots']]
++    result['desktop'] = desired['desktop']
++    grants = [c for c in result.get('clients', []) if c['client_id'] != VIEWER]
++    for grant in desired['clients']:
++        if any(c['client_id'] == grant['client_id'] for c in grants):
++            raise Rejected('client_exists')
++        grants.append(grant)
++    result['clients'] = grants
++    result.setdefault('control', {'owner_go': False})
++    try:
++        return validate_config(result)
++    except ValueError:
++        raise Rejected('core_config_rejected') from None
++
++
++def commit(p, old, updated):
++    if revision(load(p)) != revision(old):
++        raise Rejected('profile_changed')
++    if old:
++        p.write('backup-' + secrets.token_hex(10) + '.json', p.read(CONFIG))
++    p.write(CONFIG, updated)
++    if load(p) != updated:
++        raise Rejected('readback_failed')
++
++
++def prepare(p, old, fields, *, save, running):
++    if (type(fields) is not dict or set(fields) != set(FIELDS + OPTIONS)
++            or fields['tls_mode'] not in ('auto', 'pem') or type(fields['renew']) is not bool
++            or any(type(fields[k]) is not str for k in OPTIONS if k != 'renew')):
++        raise Rejected('invalid_fields')
++    host = str(ipaddress.ip_address(fields['bind_host']))
++    if '%' in host or type(fields['allowed_client_ips']) is not list:
++        raise Rejected('invalid_fields')
++    desired = {k: fields[k] for k in FIELDS}
++    desired['bind_host'] = host
++    desired['allowed_client_ips'] = list(dict.fromkeys([host, *fields['allowed_client_ips']]))
++    slots = [s['slot_id'] for s in fields['slots']]
++    token = viewer_token(p, create=True) if save or old else secrets.token_urlsafe(48)
++    grants = [dict(client_id=VIEWER, sha256=digest(token.encode()), allowed_slots=slots)]
++    if fields['client_id'] or fields['client_digest']:
++        grants.append(dict(client_id=fields['client_id'], sha256=fields['client_digest'], allowed_slots=slots))
++    mode = fields['tls_mode']
++    previous = (old['desktop'].get('pending') or old) if old else None
++    reuse = (previous and previous['desktop']['tls_mode'] == 'auto'
++             and previous['bind_host'] == host and not fields['renew'])
++    generate = mode == 'auto' and not reuse
++    if mode == 'pem':
++        cert, key = fields['cert_file'], fields['key_file']
++    elif reuse:
++        cert, key = previous['cert_file'], previous['key_file']
++    else:
++        cert, key = str(p.root / 'new.pem'), str(p.root / 'new.key')
++    desired.update(cert_file=cert, key_file=key, clients=grants)
++    prepare_candidate(desired)
++    for grant in grants:
++        grant['snapshot_only'] = True
++    # A second edit before restart must retain newly requested client grants.
++    if old and old['desktop'].get('pending'):
++        grants.extend(c for c in previous['clients'] if c['client_id'] != VIEWER)
++    desired['desktop'] = dict(version=1, tls_mode=mode, doctor_model=fields['doctor_model'],
++                              doctor_engine=fields['doctor_engine'])
++    candidate = merge(old, desired)
++    port = port_check(candidate, old if running else None)
++    proof = inspect(fields, p.root)
++    if generate and save:
++        desired['cert_file'], desired['key_file'] = desktop_tls.issue(p, host)
++        candidate = merge(old, desired)
++    proof.update(port=port, tls=None if generate and not save else desktop_tls.verify(candidate))
++    if save:
++        if running:
++            candidate = copy.deepcopy(old)
++            candidate['desktop']['pending'] = desired
++        commit(p, old, candidate)
++    return proof
++
++
++def activate(p, cfg):
++    pending = cfg['desktop'].get('pending')
++    candidate = merge(cfg, pending) if pending else cfg
++    desktop_tls.verify(candidate)
++    port_check(candidate)
++    if pending:
++        commit(p, cfg, candidate)
++    return candidate
+diff --git a/Manager_Ultra_LLM/Desktop/core/desktop_tls.py b/Manager_Ultra_LLM/Desktop/core/desktop_tls.py
+new file mode 100644
+index 0000000..020272b
+--- /dev/null
++++ b/Manager_Ultra_LLM/Desktop/core/desktop_tls.py
+@@ -0,0 +1,89 @@
++"""Profile-local TLS. No machine certificate store, shell input or global trust changes."""
++import base64
++import hashlib
++import os
++from pathlib import Path
++import secrets
++import ssl
++import subprocess
++
++from setup_preflight import local_path, checked_stat, Rejected
++
++# Windows PowerShell 5.1 / .NET Framework 4.8. Ephemeral CNG key, no PFX or
++# registry installation. The pipe carries base64 DER only to the private worker.
++_ISSUE = r"""
++$ErrorActionPreference='Stop'
++$ip=[Net.IPAddress]::Parse([Console]::ReadLine())
++$key=[Security.Cryptography.ECDsaCng]::new(256)
++try {
++  $req=[Security.Cryptography.X509Certificates.CertificateRequest]::new(
++      'CN=Neuropolis Manager',$key,[Security.Cryptography.HashAlgorithmName]::SHA256)
++  $san=[Security.Cryptography.X509Certificates.SubjectAlternativeNameBuilder]::new()
++  $san.AddIpAddress($ip)
++  $req.CertificateExtensions.Add($san.Build())
++  $req.CertificateExtensions.Add([Security.Cryptography.X509Certificates.X509BasicConstraintsExtension]::new($false,$false,0,$true))
++  $req.CertificateExtensions.Add([Security.Cryptography.X509Certificates.X509KeyUsageExtension]::new('DigitalSignature',$true))
++  $oids=[Security.Cryptography.OidCollection]::new()
++  $null=$oids.Add([Security.Cryptography.Oid]::new('1.3.6.1.5.5.7.3.1'))
++  $req.CertificateExtensions.Add([Security.Cryptography.X509Certificates.X509EnhancedKeyUsageExtension]::new($oids,$false))
++  $now=[DateTimeOffset]::UtcNow
++  $cert=$req.CreateSelfSigned($now.AddMinutes(-5),$now.AddDays(365))
++  [Console]::WriteLine([Convert]::ToBase64String($cert.RawData))
++  [Console]::WriteLine([Convert]::ToBase64String($key.Key.Export([Security.Cryptography.CngKeyBlobFormat]::Pkcs8PrivateBlob)))
++} finally { $key.Dispose() }
++"""
++
++
++def issue(profile, host):
++    shell = Path(os.environ['SystemRoot']) / 'System32/WindowsPowerShell/v1.0/powershell.exe'
++    proc = subprocess.run([shell, '-NoProfile', '-NonInteractive', '-EncodedCommand',
++                           base64.b64encode(_ISSUE.encode('utf-16le')).decode()],
++                          input=(host + '\n').encode('ascii'), capture_output=True,
++                          timeout=20, creationflags=subprocess.CREATE_NO_WINDOW)
++    if proc.returncode:
++        raise Rejected('certificate_creation_failed')
++    cert, key = [base64.b64decode(x, validate=True) for x in proc.stdout.splitlines()]
++    stem = 'tls-' + secrets.token_hex(12)
++    cert_path = profile.write(stem + '.pem', ssl.DER_cert_to_PEM_cert(cert).encode())
++    key_path = profile.write(stem + '.key', b'-----BEGIN PRIVATE KEY-----\n' +
++                             base64.encodebytes(key) + b'-----END PRIVATE KEY-----\n')
++    return str(cert_path), str(key_path)
++
++
++def leaf(path):
++    path = local_path(path)
++    if checked_stat(path, False).st_size > 1024 * 1024:
++        raise Rejected('invalid_tls')
++    data = path.read_text('ascii').split('-----END CERTIFICATE-----', 1)
++    if len(data) != 2:
++        raise Rejected('invalid_tls')
++    der = ssl.PEM_cert_to_DER_cert(data[0].strip() + '\n-----END CERTIFICATE-----')
++    return ssl.DER_cert_to_PEM_cert(der)
++
++
++def verify(config):
++    """Do the actual handshake in memory, including SAN, dates and key match."""
++    try:
++        pem = leaf(config['cert_file'])
++        key = local_path(config['key_file'])
++        checked_stat(key, False)
++        server = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
++        server.load_cert_chain(config['cert_file'], key, password=lambda: b'')
++        client = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
++        client.verify_flags |= ssl.VERIFY_X509_PARTIAL_CHAIN
++        client.load_verify_locations(cadata=pem)
++        a, b = ssl.MemoryBIO(), ssl.MemoryBIO()
++        peer = client.wrap_bio(a, b, server_hostname=config['bind_host'])
++        local = server.wrap_bio(b, a, server_side=True)
++        for _ in range(12):
++            for side in (peer, local):
++                try:
++                    side.do_handshake()
++                except ssl.SSLWantReadError:
++                    pass
++            if peer.version() and local.version():
++                return dict(expires=peer.getpeercert()['notAfter'],
++                            fingerprint=hashlib.sha256(peer.getpeercert(True)).hexdigest())
++    except (ValueError, KeyError, OSError):
++        pass
++    raise Rejected('invalid_tls')
+diff --git a/Manager_Ultra_LLM/Desktop/core/private_profile.py b/Manager_Ultra_LLM/Desktop/core/private_profile.py
+new file mode 100644
+index 0000000..479b2f2
+--- /dev/null
++++ b/Manager_Ultra_LLM/Desktop/core/private_profile.py
+@@ -0,0 +1,110 @@
++"""Windows per-user material. Create the private directory with its DACL in place."""
++import ctypes as c
++from ctypes import wintypes as w
++import json
++import os
++import re
++import secrets
++import time
++
++from setup_preflight import checked_stat, local_path, reject_duplicates, Rejected
++from windows_process import NativeWindows, read_shared_text
++
++
++class Attributes(c.Structure):
++    _fields_ = [('size', w.DWORD), ('descriptor', c.c_void_p), ('inherit', w.BOOL)]
++
++
++def _check(ok):
++    if not ok:
++        raise Rejected('private_acl')
++
++
++class Profile:
++    def __init__(self, parent):
++        parent = local_path(str(parent))
++        checked_stat(parent, True)
++        self.root = parent / 'manager-core-v1'
++        self.native = n = NativeWindows()
++        with n.process(os.getpid()) as h:
++            self.identity = n.identity(h)
++        self.sid = self.identity['owner_sid']
++        self._create()
++        self.verify(self.root, directory=True)
++
++    def _create(self):
++        n = self.native
++        sd = c.c_void_p()
++        sddl = f'O:{self.sid}D:P(A;OICI;FA;;;{self.sid})(A;OICI;FA;;;SY)'
++        _check(n.a.ConvertStringSecurityDescriptorToSecurityDescriptorW(
++            sddl, 1, c.byref(sd), None))
++        try:
++            sa = Attributes(c.sizeof(Attributes), sd, False)
++            if not n.k.CreateDirectoryW(str(self.root), c.byref(sa)):
++                _check(c.get_last_error() == 183)
++        finally:
++            n.k.LocalFree(sd)
++
++    def verify(self, path, directory=False):
++        info = checked_stat(path, directory)
++        _check(directory or info.st_nlink == 1)
++        n = self.native
++        sd, text = c.c_void_p(), w.LPWSTR()
++        # OWNER_SECURITY_INFORMATION | DACL_SECURITY_INFORMATION, SE_FILE_OBJECT
++        _check(n.a.GetNamedSecurityInfoW(str(path), 1, 5, None, None, None, None, c.byref(sd)) == 0)
++        try:
++            _check(n.a.ConvertSecurityDescriptorToStringSecurityDescriptorW(
++                sd, 1, 5, c.byref(text), None))
++            owner, _, acl = text.value.partition('D:')
++            _check(owner == 'O:' + self.sid and (not directory or acl.startswith('P')))
++            flags, *aces = acl.split('(')
++            _check(re.fullmatch('[PAI]*', flags) and aces)
++            grants = set()
++            for ace in aces:
++                match = re.fullmatch(r'A;[OICD]*;FA;;;([^;)]+)\)', ace)
++                _check(match and match[1] in (self.sid, 'SY'))
++                grants.add(match[1])
++            _check(self.sid in grants)
++        finally:
++            if text:
++                n.k.LocalFree(c.cast(text, c.c_void_p))
++            n.k.LocalFree(sd)
++        return path
++
++    def read(self, name):
++        return self.verify(self.root / name).read_bytes()
++
++    def json(self, name):
++        text = read_shared_text(self.verify(self.root / name))
++        return json.loads(text.removeprefix('\ufeff'), object_pairs_hook=reject_duplicates)
++
++    def write(self, name, data):
++        target = self.root / name
++        if target.exists():
++            self.verify(target)
++        if not isinstance(data, bytes):
++            data = (json.dumps(data, ensure_ascii=False, indent=2) + '\n').encode()
++        tmp = self.root / (secrets.token_hex(16) + '.tmp')
++        created = False
++        try:
++            with tmp.open('xb') as f:
++                created = True
++                self.verify(tmp)
++                f.write(data)
++                f.flush()
++                os.fsync(f.fileno())
++            # External readers (including live config reload) can briefly hold
++            # a handle without FILE_SHARE_DELETE. Never truncate the old file.
++            deadline = time.monotonic() + 2
++            while True:
++                try:
++                    os.replace(tmp, target)
++                    break
++                except OSError as exc:
++                    if exc.winerror not in (5, 32, 33) or time.monotonic() >= deadline:
++                        raise
++                    time.sleep(.025)
++        finally:
++            if created:
++                tmp.unlink(missing_ok=True)
++        return target
+diff --git a/Manager_Ultra_LLM/Desktop/main.cjs b/Manager_Ultra_LLM/Desktop/main.cjs
+index 5b66e98..ec9526e 100644
+--- a/Manager_Ultra_LLM/Desktop/main.cjs
++++ b/Manager_Ultra_LLM/Desktop/main.cjs
+@@ -3,7 +3,14 @@ const { app, Menu } = require("electron");
+ const { createWindow } = require("./window.cjs");
+ const { createDraftStore } = require("./setup-draft.cjs");
+ 
+-// This shell owns only its own setup draft, no Manager service or model process.
++const {createWorker}=require("./core-worker.cjs");
++// Explicit test profile also covers shortcut launches (which have no arguments).
++if(process.env.NEUROPOLIS_DEV_PROFILE){
++  const dir=process.env.NEUROPOLIS_DEV_PROFILE;
++  if(!require("node:path").isAbsolute(dir))throw Error("Absolute profile required");
++  app.setPath("userData",dir);
++  app.setPath("sessionData",dir);
++}
+ app.disableHardwareAcceleration();
+ app.commandLine.appendSwitch("disable-background-networking");
+ app.setAppUserModelId("org.neuropolis.manager.desktop");
+@@ -18,7 +25,10 @@ if (!app.requestSingleInstanceLock()) {
+   });
+   app.whenReady().then(async () => {
+     Menu.setApplicationMenu(null);
+-    window = await createWindow({setupStore:createDraftStore(app.getPath("userData"))});
++    const profile=app.getPath("userData");
++    const worker=createWorker(process.resourcesPath,profile);
++    app.once("before-quit",()=>worker.close());
++    window = await createWindow({setupStore:createDraftStore(profile),worker});
+     window.on("closed", () => { window = null; });
+   }).catch(error => {
+     console.error("Desktop window initialization failed:", error.name);
+diff --git a/Manager_Ultra_LLM/Desktop/observation.cjs b/Manager_Ultra_LLM/Desktop/observation.cjs
+index 4599d31..c6d06fc 100644
+--- a/Manager_Ultra_LLM/Desktop/observation.cjs
++++ b/Manager_Ultra_LLM/Desktop/observation.cjs
+@@ -69,7 +69,15 @@ function projectManager(snapshot,identity,now=Date.now()) {
+       else if(s.availability==="ready_unreserved")state="READY";
+     }
+     const model=exact?boundedText(exact.model_id):null;
+-    rows.push({slot:s.slot_id,instance:exact?id:null,model,mode:exact&&["cpu","cuda"].includes(exact.mode)?exact.mode.toUpperCase():null,state,
++    const observed={};
++    if(Number.isInteger(s.api_port)&&s.api_port>0&&s.api_port<=65535)observed.port=s.api_port;
++    if(s.protected===true)observed.protected=true;
++    if(Array.isArray(s.models))observed.reported=s.models.slice(0,30).map(x=>boundedText(x)).filter(Boolean);
++    if(s.scheduler&&["active","queued","capacity"].every(k=>Number.isSafeInteger(s.scheduler[k])&&s.scheduler[k]>=0)){
++      const {active,queued,capacity}=s.scheduler;
++      observed.scheduler={active,queued,capacity};
++    }
++    rows.push({...observed,slot:s.slot_id,instance:exact?id:null,model,mode:exact&&["cpu","cuda"].includes(exact.mode)?exact.mode.toUpperCase():null,state,
+       context:exact&&Number.isSafeInteger(s.context_tokens)&&s.context_tokens>0?s.context_tokens:null});
+   }
+   let gpu=null;
+@@ -91,6 +99,18 @@ function projectManager(snapshot,identity,now=Date.now()) {
+   const m=snapshot.memory;
+   const ram=m?.state==="live"&&finite(m.total_gib)&&m.total_gib>0&&finite(m.free_gib)&&m.free_gib<=m.total_gib?
+     {total:m.total_gib,free:m.free_gib}:null;
+-  return {id:identity.manager_id,name:boundedText(snapshot.display_name)||identity.manager_id,stamp,ram,gpu,slots:validControl?rows:null};
++  const models=Array.isArray(snapshot.models)?snapshot.models.slice(0,100).flatMap(item=>{
++    const name=boundedText(item?.directory_name);
++    return name&&item.evidence==="files_present_unverified"&&typeof item.metadata_detected==="boolean"?
++      [{name,metadata:item.metadata_detected}]:[];
++  }):null;
++  const catalog=validControl&&rows.length&&Array.isArray(control.models)?control.models.slice(0,256).flatMap(item=>{
++    const name=boundedText(item?.name);
++    if(!name)return [];
++    return [{name,files:item.installation_checked===true&&typeof item.files_present==="boolean"?item.files_present:null,
++      checked:typeof item.runtime_checked==="boolean"?item.runtime_checked:null,
++      running:Number.isSafeInteger(item.running_instances)&&item.running_instances>=0?item.running_instances:null}];
++  }):null;
++  return {id:identity.manager_id,name:boundedText(snapshot.display_name)||identity.manager_id,stamp,ram,gpu,models,catalog,slots:validControl?rows:null};
+ }
+ module.exports={cpuLoad,readLocalHardware,projectManager};
+diff --git a/Manager_Ultra_LLM/Desktop/package.json b/Manager_Ultra_LLM/Desktop/package.json
+index e67fbf6..d457bf5 100644
+--- a/Manager_Ultra_LLM/Desktop/package.json
++++ b/Manager_Ultra_LLM/Desktop/package.json
+@@ -1,8 +1,8 @@
+ {
+   "name": "neuropolis-manager-desktop",
+   "productName": "Neuropolis Manager",
+-  "version": "0.1.0",
++  "version": "0.3.0",
+   "private": true,
+-  "description": "Neuropolis Manager desktop UI — MGUI-01 offline candidate",
++  "description": "Neuropolis Manager with standalone Python core",
+   "main": "main.cjs"
+ }
+diff --git a/Manager_Ultra_LLM/Desktop/preload.cjs b/Manager_Ultra_LLM/Desktop/preload.cjs
+index ae7b2fe..6d27c25 100644
+--- a/Manager_Ultra_LLM/Desktop/preload.cjs
++++ b/Manager_Ultra_LLM/Desktop/preload.cjs
+@@ -1,5 +1,8 @@
+ "use strict";
+ const {contextBridge,ipcRenderer}=require("electron");
++contextBridge.exposeInMainWorld("managerCore",Object.freeze({
++  command:request=>ipcRenderer.invoke("mgui:core",request)
++}));
+ contextBridge.exposeInMainWorld("managerObservation",Object.freeze({
+   read:()=>ipcRenderer.invoke("mgui:read-observation")
+ }));
+diff --git a/Manager_Ultra_LLM/Desktop/qa/client-live.py b/Manager_Ultra_LLM/Desktop/qa/client-live.py
+new file mode 100644
+index 0000000..b5d328e
+--- /dev/null
++++ b/Manager_Ultra_LLM/Desktop/qa/client-live.py
+@@ -0,0 +1,39 @@
++"""Exercise the existing Client reader, with a separate limited grant in the test profile."""
++import json
++from pathlib import Path
++import ssl
++import sys
++import urllib.error
++import urllib.request
++
++sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'Client_Ultra_LLM'))
++import live_client
++
++root = Path(sys.argv[1]) / 'manager-core-v1'
++cfg = json.loads((root / 'manager.json').read_text('utf8'))
++token = sys.stdin.readline().strip()
++assert token != (root / 'viewer.key').read_text('ascii')
++endpoint = 'https://127.0.0.1:' + str(cfg['listen_port'])
++(root / 'qa-client.key').write_text(token, 'ascii')
++file = root / 'qa-client.json'
++file.write_text(json.dumps({'managers': [dict(manager_id=cfg['manager_id'], client_id='qa-reader',
++    endpoint=endpoint, ca_cert=cfg['cert_file'], token_file='qa-client.key')]}), 'utf8')
++profile, = live_client.load_profiles(file)
++result = live_client.fetch_one(profile)
++assert result['status'] == 'online', result['error']
++data = result['data']
++assert data['display_name'] == sys.argv[2] and data['viewer_id'] == 'qa-reader'
++assert data['memory']['state'] == 'live' and data['memory']['total_gib'] > 0
++assert len(data['slots']) == 2 and any(m['metadata_detected'] for m in data['models'])
++context = ssl.create_default_context(cafile=cfg['cert_file'])
++opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), urllib.request.HTTPSHandler(context=context))
++for method, route, key, expected in [('GET', '/v1/snapshot', 'x'*48, 401), ('POST', '/v1/chat', token, 403)]:
++    try:
++        opener.open(urllib.request.Request(endpoint+route, method=method,
++                    headers={'Authorization': 'Bearer '+key}), timeout=6)
++    except urllib.error.HTTPError as error:
++        assert error.code == expected, error.code
++    else:
++        raise AssertionError('unexpected access')
++print(json.dumps(dict(client='online', slots=len(data['slots']), folders=len(data['models']),
++                      ram_gib=data['memory']['total_gib'], wrong_token=401, chat_denied=403)))
+diff --git a/Manager_Ultra_LLM/Desktop/qa/observation.test.cjs b/Manager_Ultra_LLM/Desktop/qa/observation.test.cjs
+index f1f15ab..adbdfd9 100644
+--- a/Manager_Ultra_LLM/Desktop/qa/observation.test.cjs
++++ b/Manager_Ultra_LLM/Desktop/qa/observation.test.cjs
+@@ -6,6 +6,16 @@ const {cpuLoad,readLocalHardware,projectManager}=require("../observation.cjs");
+ const cpu=(user,idle)=>({model:"Synthetic CPU",times:{user,nice:0,sys:0,idle,irq:0}});
+ const now=Date.parse("2026-12-02T00:00:00Z");
+ const identity={manager_id:"m",client_id:"c"};
++test("catalog distinguishes missing, empty and observed markers without declaring readiness",()=>{
++  const s=sample();
++  assert.equal(projectManager(s,identity,now).models,null);
++  s.models=[];
++  assert.deepEqual(projectManager(s,identity,now).models,[]);
++  s.models.push({directory_name:"A",metadata_detected:true,evidence:"files_present_unverified",private:"omit"},
++    {directory_name:"B",metadata_detected:false,evidence:"files_present_unverified"},
++    {directory_name:"bad",metadata_detected:"true",evidence:"files_present_unverified"});
++  assert.deepEqual(projectManager(s,identity,now).models,[{name:"A",metadata:true},{name:"B",metadata:false}]);
++});
+ function sample(){
+   return {schema:"ultra.manager.live.v1",source:"LIVE_HOST",manager_id:"m",viewer_id:"c",
+     admission_enabled:false,reservation_granted:false,generated_at_utc:new Date(now).toISOString(),
+@@ -15,6 +25,17 @@ function sample(){
+       {slot_id:"s1",instance_id:"i1",released:false,model_id:"model",mode:"cuda",state:"READY"}],
+       gpu:{age_seconds:1,devices:[{uuid:"GPU-1",name:"A",total_gib:16,used_gib:4},{uuid:"GPU-2",name:"B",total_gib:8,used_gib:2}]}}};
+ }
++test("authorized slot details and catalogue expose only projected fields",()=>{
++  const s=sample();
++  Object.assign(s.slots[0],{api_port:8020,protected:true,models:["observed"],scheduler:{active:0,queued:1,capacity:2,secret:1}});
++  s.control.models=[{name:"model",installation_checked:true,files_present:false,runtime_checked:false,running_instances:0,secret:1}];
++  const row=projectManager(s,identity,now);
++  assert.deepEqual(row.slots[0].scheduler,{active:0,queued:1,capacity:2});
++  assert.equal(row.slots[0].port,8020);
++  assert.deepEqual(row.catalog,[{name:"model",files:false,checked:false,running:0}]);
++  s.control.slots[0].authorized=false;
++  assert.equal(projectManager(s,identity,now).catalog,null);
++});
+ test("CPU deltas, genuine zero, reset and unknown",()=>{
+   assert.equal(cpuLoad([cpu(10,20)],[cpu(20,50)]),25);
+   assert.equal(cpuLoad([cpu(10,20)],[cpu(10,30)]),0);
+diff --git a/Manager_Ultra_LLM/Desktop/qa/real-manager.mjs b/Manager_Ultra_LLM/Desktop/qa/real-manager.mjs
+new file mode 100644
+index 0000000..3ddbfb3
+--- /dev/null
++++ b/Manager_Ultra_LLM/Desktop/qa/real-manager.mjs
+@@ -0,0 +1,197 @@
++// Windows HOME integration. Only a NEW isolated profile. No edits to the package.
++// Arguments: distribution, new evidence directory, trusted Colibri root, models root,
++// test Python, optionally a prepared model directory and the matching engine executable.
++import assert from "node:assert/strict";
++import fs from "node:fs";
++import path from "node:path";
++import net from "node:net";
++import crypto from "node:crypto";
++import {spawn,spawnSync} from "node:child_process";
++import {fileURLToPath} from "node:url";
++import {setTimeout as delay} from "node:timers/promises";
++const [dist,out,engine,models,python,doctorModel,doctorEngine]=process.argv.slice(2).map(x=>path.resolve(x));
++assert.ok([7,9].includes(process.argv.length));
++fs.mkdirSync(out);
++const profile=path.join(out,"profile"),root=path.join(profile,"manager-core-v1");
++for(const dir of [profile,"tmp","roaming","local"])fs.mkdirSync(path.resolve(out,dir));
++const exe=path.join(dist,"NeuropolisManager.exe");
++const env={...process.env,NEUROPOLIS_DEV_PROFILE:profile,APPDATA:path.join(out,"roaming"),
++  LOCALAPPDATA:path.join(out,"local"),TEMP:path.join(out,"tmp"),TMP:path.join(out,"tmp")};
++for(const key of Object.keys(env))if(/^path$|^python(home|path)$|^node_options$|^electron_run_as_node$/i.test(key))delete env[key];
++env.Path=process.env.SystemRoot+"\\System32";
++const token=crypto.randomBytes(40).toString("hex");
++const hash=x=>crypto.createHash("sha256").update(x).digest("hex");
++const read=name=>JSON.parse(fs.readFileSync(path.join(root,name),"utf8"));
++const results=[];
++function pass(id,detail={}){
++  results.push({id,status:"PASS",...detail});console.log(JSON.stringify(results.at(-1)));
++}
++async function until(fn,label,ms=35000){
++  const end=Date.now()+ms;
++  while(Date.now()<end){const value=await fn();if(value)return value;await delay(100);}
++  throw Error("Deadline "+label);
++}
++async function listen(){
++  const s=net.createServer();await new Promise((ok,no)=>s.once("error",no).listen(0,"127.0.0.1",ok));return s;
++}
++async function free(){const s=await listen(),p=s.address().port;await new Promise(r=>s.close(r));return p;}
++let app,ws,serial=0,held,failed=false;
++const pending=new Map();
++function call(method,params={}){
++  return new Promise((resolve,reject)=>{
++    const id=++serial,timer=setTimeout(()=>{pending.delete(id);reject(Error("CDP "+method));},12000);
++    pending.set(id,m=>{clearTimeout(timer);m.error?reject(Error("CDP rejected "+method)):resolve(m.result);});
++    ws.send(JSON.stringify({id,method,params}));
++  });
++}
++async function js(expression){
++  const r=await call("Runtime.evaluate",{expression,returnByValue:true,awaitPromise:true});
++  if(r.exceptionDetails)throw Error("Renderer evaluation failed");
++  return r.result.value;
++}
++const el=id=>"document.getElementById("+JSON.stringify(id)+")";
++const val=id=>js(el(id)+".value");
++const text=id=>js(el(id)+".textContent");
++async function set(id,value){await js(el(id)+".value="+JSON.stringify(value)+";"+el(id)+".dispatchEvent(new Event('input',{bubbles:true}))");}
++async function click(id){
++  assert.ok(await js("!"+el(id)+".disabled"),id+" disabled");
++  await js(el(id)+".click()");
++}
++async function snap(name){
++  const {data}=await call("Page.captureScreenshot",{format:"png"});
++  fs.writeFileSync(path.join(out,name+".png"),Buffer.from(data,"base64"));
++}
++async function open(){
++  const debug=await free();
++  app=spawn(exe,["--user-data-dir="+profile,"--remote-debugging-address=127.0.0.1","--remote-debugging-port="+debug],
++    {cwd:dist,env,stdio:"ignore",windowsHide:true});
++  const tab=await until(async()=>{
++    assert.equal(app.exitCode,null,"app exited");
++    try{return (await (await fetch("http://127.0.0.1:"+debug+"/json/list")).json()).find(x=>x.type==="page"&&x.url.endsWith("/ui/index.html"));}
++    catch{return null;}
++  },"packaged window");
++  ws=new WebSocket(tab.webSocketDebuggerUrl);
++  ws.onmessage=e=>{const m=JSON.parse(e.data);if(pending.has(m.id)){pending.get(m.id)(m);pending.delete(m.id);}};
++  await new Promise((ok,no)=>{ws.onopen=ok;ws.onerror=no;});
++  await until(()=>js("document.getElementById('core-refresh')?.disabled===false"),"worker ready");
++}
++async function close(){
++  if(!app||app.exitCode!==null)return;
++  if(ws?.readyState===1)await js("setTimeout(()=>window.close(),50);true");
++  await until(()=>app.exitCode!==null,"normal window closure",10000);
++  assert.equal(app.exitCode,0);ws?.close();
++}
++async function online(){
++  await until(async()=>await text("manager-status")==="ONLINE"&&await js("!"+el("core-stop")+".disabled"),"authenticated snapshot");
++  const owner=read("owner.json");
++  assert.ok((await text("core-state")).includes(String(owner.identity.pid)));
++  assert.match(await text("observed-slots"),/alpha/);
++  assert.match(await text("observed-slots"),/beta/);
++  assert.ok(!JSON.stringify(await js("window.managerObservation.read()")).includes(fs.readFileSync(path.join(root,"viewer.key"),"ascii")));
++  return owner;
++}
++function client(name){
++  const r=spawnSync(python,["-B",fileURLToPath(new URL("./client-live.py",import.meta.url)),profile,name],
++    {env,input:token,encoding:"utf8",timeout:20000,windowsHide:true});
++  assert.equal(r.status,0,"Client "+(r.stderr||"").split("\n").slice(-2).join(" "));
++  pass("existing-client",JSON.parse(r.stdout));
++}
++async function finishForm(){await until(()=>js("!"+el("core-save")+".disabled"),"wizard completion",100000);}
++try{
++  await open();await click("nav-settings");
++  assert.equal(await val("setup-manager_id"),"");assert.ok(!fs.existsSync(path.join(root,"manager.json")));
++  pass("empty-profile-no-import");
++  held=await listen();
++  const port=held.address().port;
++  for(const [id,value] of Object.entries({"setup-manager_id":"home-qa","setup-display_name":"Испытательный узел",
++    "setup-colibri_root":engine,"setup-models_root":models,listen_port:port,
++    slots:"alpha "+await free()+"\nbeta "+await free()+" *",client_id:"qa-reader",client_digest:hash(token)}))await set(id,value);
++  await click("core-check");await finishForm();
++  assert.match(await text("setup-proof"),/порт HTTPS занят/);
++  assert.ok(!fs.existsSync(path.join(root,"manager.json")));pass("foreign-port-no-write");
++  await new Promise(r=>held.close(r));held=null;
++  if(doctorModel){
++    await set("doctor_model",doctorModel);await set("doctor_engine",doctorEngine);
++  }
++  await click("core-check");await finishForm();
++  assert.match(await text("setup-proof"),/2\.1\.0/);
++  if(doctorModel){
++    const proof=await text("setup-proof");
++    assert.match(proof,/engine.binary pass/);assert.match(proof,/model.shards pass/);
++    pass("real-doctor",{summary:proof.split("Colibri doctor").at(-1)});
++  }
++  assert.ok(!fs.existsSync(path.join(root,"manager.json")));pass("real-colibri-and-models-check-only");
++  await click("core-save");await finishForm();
++  assert.match(await text("setup-proof"),/TLS проверен/);
++  await js("document.getElementById('setup-proof').scrollIntoView({block:'end'})");
++  await snap("settings");
++  pass("canonical-save-tls", {port,slots:read("manager.json").slots.length});
++  await click("nav-overview");await click("core-start");
++  const first=await online();client("Испытательный узел");
++  const keyFile=path.join(root,"viewer.key"),original=fs.readFileSync(keyFile);
++  try{
++    fs.writeFileSync(keyFile,crypto.randomBytes(40).toString("hex"));
++    await until(async()=>await text("manager-status")!=="ONLINE"&&
++      (await text("core-state")).includes("unauthorized"),"revocation clears stale UI");
++    assert.ok(await js(el("observation-details")+".hidden"));
++    assert.equal(await js(el("core-stop")+".disabled"),false);
++    assert.equal(await js("document.querySelectorAll('.inventory').length"),0);
++    client("Испытательный узел");
++  }finally{fs.writeFileSync(keyFile,original);}
++  assert.equal((await online()).instance,first.instance);
++  pass("invalid-desktop-credential-clears-and-recovers-without-restart");
++  assert.equal((await js("window.managerCore.command({op:'status'})")).error,"worker_failure");
++  assert.equal((await js("window.managerCore.command({op:'stop',pid:1})")).error,"protocol");
++  pass("private-transport-and-arbitrary-pid-not-exposed");
++  await snap("overview");await click("nav-models");
++  assert.ok(await js("document.querySelectorAll('.inventory').length>0"));await snap("models");
++  pass("real-start-render",{pid:first.identity.pid});
++  const readState=()=>js("window.managerCore.command({op:'read'})");
++  const stale=await readState();
++  const mutation=(op,s)=>js("window.managerCore.command("+JSON.stringify({op,revision:s.revision,instance:s.instance})+")");
++  assert.equal((await mutation("start",stale)).error,"wrong_state");pass("duplicate-start-denied");
++  await close();client("Испытательный узел");await open();
++  assert.equal((await online()).instance,first.instance);
++  await click("nav-settings");
++  assert.equal(await val("setup-colibri_root"),engine);assert.equal(await val("setup-models_root"),models);
++  assert.equal(await val("listen_port"),String(port));pass("window-independent-and-settings-reopened");
++  if(doctorModel)assert.equal(await val("doctor_model"),doctorModel);
++  await set("setup-display_name","Узел после перезапуска");
++  await click("core-save");await finishForm();assert.equal((await readState()).pending,true);
++  client("Испытательный узел");pass("pending-does-not-disturb-current");
++  await click("nav-overview");await click("core-restart");
++  await until(async()=>{try{return read("owner.json").instance!==first.instance;}catch{return false;}},"new instance");
++  const second=await online();assert.notEqual(second.identity.pid,first.identity.pid);
++  assert.equal((await mutation("stop",stale)).error,"profile_changed");
++  client("Узел после перезапуска");pass("restart-new-identity-stale-stop-denied",{pid:second.identity.pid});
++  await click("core-stop");await until(()=>js("!"+el("core-start")+".disabled"),"stopped");
++  assert.equal((await readState()).state,"stopped");
++  assert.equal(await js("document.querySelectorAll('.inventory').length"),0);
++  assert.throws(()=>process.kill(second.identity.pid,0));
++  const check=net.createServer();await new Promise((ok,no)=>check.once("error",no).listen(port,"127.0.0.1",ok));check.close();
++  pass("graceful-stop-port-released");await close();
++}catch(error){
++  failed=true;console.error(error.message);
++  if(ws?.readyState===1)for(const id of ["core-state","core-feedback","setup-proof"]){
++    const value=await text(id).catch(()=>"");console.error(id,value.replace(/[a-f0-9]{64}/g,"[digest]"));
++  }
++}finally{
++  held?.close();
++  try{await close();}catch{failed=true;if(app?.exitCode===null)app.kill();}
++  // Recovery is scoped to this brand-new profile and still uses normal ownership checks.
++  const worker=spawnSync(path.join(dist,"resources/python/python.exe"),["-I","-B",
++    path.join(dist,"resources/python/core/desktop_host.py"),profile,"worker"],
++    {env,input:'{"v":1,"op":"read"}\n',encoding:"utf8",windowsHide:true});
++  if(worker.status===0){
++    const s=JSON.parse(worker.stdout);
++    if(s.state==="running"){
++      failed=true;
++      const clean=spawnSync(path.join(dist,"resources/python/python.exe"),["-I","-B",
++        path.join(dist,"resources/python/core/desktop_host.py"),profile,"worker"],{env,windowsHide:true,encoding:"utf8",
++        input:JSON.stringify({v:1,op:"stop",revision:s.revision,instance:s.instance})+"\n"});
++      console.log("recovery stop",clean.status===0&&JSON.parse(clean.stdout).state==="stopped");
++    }else if(s.state!=="stopped")failed=true;
++  }else failed=true;
++  fs.writeFileSync(path.join(out,"results.json"),JSON.stringify({status:failed?"FAIL":"PASS",results},null,2));
++  process.exitCode=failed?1:0;
++}
+diff --git a/Manager_Ultra_LLM/Desktop/qa/runner.cjs b/Manager_Ultra_LLM/Desktop/qa/runner.cjs
+index 50aec9d..d287f15 100644
+--- a/Manager_Ultra_LLM/Desktop/qa/runner.cjs
++++ b/Manager_Ultra_LLM/Desktop/qa/runner.cjs
+@@ -21,7 +21,17 @@ let observationFixture=null;
+ let localReads=0;
+ const folderAnswers=[];
+ const folderCalls=[];
++const stages=[];
++function progress(active,phase){
++  if(phase)stages.push({phase,utc:new Date().toISOString()});
++  fs.writeFileSync(path.join(out,"ui-progress.json"),JSON.stringify({
++    pid:process.pid,active,stages,completed:results.map(r=>r.id),
++    visible:win?.isVisible(),minimized:win?.isMinimized()
++  }));
++}
+ async function check(id,fn){
++  // Preserve the last stage even if Electron hangs before the final gate.
++  progress(id);
+   const started=Date.now();
+   try{const detail=await fn();results.push({id,status:"PASS",ms:Date.now()-started,detail});}
+   catch(error){results.push({id,status:"FAIL",ms:Date.now()-started,error:String(error.message)});throw error;}
+@@ -41,7 +51,9 @@ async function screenshot(name){
+   return {size:image.getSize(),sampledColors:colors.size};
+ }
+ async function run(){
++  progress("app-ready","main");
+   await app.whenReady();
++  progress("create-window","electron-ready");
+   Menu.setApplicationMenu(null);
+   // Reject invalid or ambiguous main-only provisioning before creating a window.
+   await assert.rejects(createWindow({managerProfile:{}}),/invalid_profile/);
+@@ -55,6 +67,7 @@ async function run(){
+       assert.ok(folderAnswers.length,"Unexpected folder chooser");return folderAnswers.shift();
+     }
+   });
++  progress("native-shell","window");
+   await wait(200);
+   await check("MGUI-NATIVE-SHELL",async()=>{
+     assert.ok(win.isVisible()&&win.isResizable()&&win.isMaximizable()&&win.isMinimizable());
+@@ -208,7 +221,8 @@ async function run(){
+     await waitFor('document.getElementById("manager-status").textContent==="ONLINE"');
+     assert.equal(await js('document.getElementById("metric-vram").textContent'),"6 / 24 GiB");
+     assert.equal(await js('document.getElementById("metric-models").textContent'),"1 / 1");
+-    assert.match(await js('document.getElementById("observed-slots").textContent'),/test-model.*CUDA.*BUSY.*65536/);
++    assert.equal(await js('document.getElementById("observed-slots").textContent'),
++      "s1 · BUSY · test-model · CUDA · 65536 ток.");
+     assert.ok(!(await js('document.getElementById("observed-slots").textContent')).includes("DO-NOT-DISPLAY"));
+     assert.equal(await js('document.querySelectorAll("#observed-gpus li").length'),2);
+     assert.equal(await js('[...document.querySelectorAll("[data-operation]")].every(e=>e.disabled)'),true);
+@@ -330,6 +344,7 @@ async function run(){
+   });
+ }
+ run().then(()=>{
++  progress(null);
+   fs.writeFileSync(path.join(out,"ui-results.json"),JSON.stringify({status:"PASS",results},null,2));
+   if(win&&!win.isDestroyed())win.destroy();
+   app.exit(0);
+diff --git a/Manager_Ultra_LLM/Desktop/qa/snapshot-contract.py b/Manager_Ultra_LLM/Desktop/qa/snapshot-contract.py
+index 65d2674..a7bd14e 100644
+--- a/Manager_Ultra_LLM/Desktop/qa/snapshot-contract.py
++++ b/Manager_Ultra_LLM/Desktop/qa/snapshot-contract.py
+@@ -140,7 +140,9 @@ def run(repo, scratch, evidence, openssl):
+                 check("DESKTOP-REAL-HANDLER",first.get("ok") is True)
+                 projected=first["projection"]
+                 check("AUTHORIZED-EXACT-SLOT",projected["slots"]==[{"slot":"slot2","instance":instance,
+-                    "model":"synthetic-model","mode":"CUDA","state":"BUSY","context":65536}])
++                    "model":"synthetic-model","mode":"CUDA","state":"BUSY","context":65536,
++                    "port":18001,"reported":["synthetic-model"],
++                    "scheduler":{"active":1,"queued":0,"capacity":1}}])
+                 check("GPU-RAM-PROJECTION",projected["gpu"]["total"]==16 and projected["gpu"]["used"]==4
+                       and projected["ram"]=={"total":64,"free":40})
+                 token_path=root/"client.token"
+@@ -202,7 +204,8 @@ if __name__=="__main__":
+     args=parser.parse_args()
+     repo=args.repo.resolve(strict=True)
+     scratch=args.scratch.resolve(strict=True)
+-    require(scratch.is_dir() and scratch.is_relative_to(repo/"Test"/"mgui"),"scratch scope")
++    # CI uses Test/mgui. Owner tasks keep all scratch under their own Test/<TASK-ID>.
++    require(scratch.is_dir() and (repo/"Test") in scratch.parents,"scratch scope")
+     if args.evidence:
+         args.evidence=args.evidence.resolve()
+         require(args.evidence.is_relative_to(scratch),"evidence scope")
+diff --git a/Manager_Ultra_LLM/Desktop/snapshot-transport.cjs b/Manager_Ultra_LLM/Desktop/snapshot-transport.cjs
+index f1237f0..7add496 100644
+--- a/Manager_Ultra_LLM/Desktop/snapshot-transport.cjs
++++ b/Manager_Ultra_LLM/Desktop/snapshot-transport.cjs
+@@ -6,19 +6,21 @@ const {X509Certificate}=require("node:crypto");
+ const {TextDecoder}=require("node:util");
+ const {projectManager}=require("./observation.cjs");
+ const ID=/^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$/;
+-const ENDPOINT=/^https:\/\/127\.0\.0\.1:([1-9][0-9]{0,4})\/?$/;
++const ENDPOINT=/^https:\/\/(\[[0-9a-f:]+\]|[0-9.]+):([1-9][0-9]{0,4})\/?$/;
+ const LIMIT=256*1024;
+ class SnapshotError extends Error {
+   constructor(code){super(code);this.name="SnapshotError";this.code=code;}
+ }
+-function createSnapshotReader(profile,{timeoutMs=6000}={}){
++function createSnapshotReader(profile,{timeoutMs=6000,ownedHost=null}={}){
+   const bad=()=>{throw new SnapshotError("invalid_profile");};
+   if(!profile||typeof profile!=="object"||Array.isArray(profile)||
+       Object.keys(profile).sort().join(",")!=="ca,client_id,endpoint,manager_id,token"||
+       typeof profile.manager_id!=="string"||!ID.test(profile.manager_id)||
+       typeof profile.client_id!=="string"||!ID.test(profile.client_id)||
+       typeof profile.endpoint!=="string")bad();
+-  const match=ENDPOINT.exec(profile.endpoint),port=match?Number(match[1]):0;
++  const match=ENDPOINT.exec(profile.endpoint),port=match?Number(match[2]):0;
++  const host=match?.[1].replace(/^\[|\]$/g,"");
++  if(!host||!require("node:net").isIP(host)||host!==(ownedHost??"127.0.0.1"))bad();
+   if(port<1024||port>65535||!Number.isSafeInteger(timeoutMs)||timeoutMs<100||timeoutMs>15000||
+       typeof profile.token!=="string"||!/^[A-Za-z0-9._~-]{32,249}$/.test(profile.token)||
+       typeof profile.ca!=="string"||profile.ca.length>16384||
+@@ -36,8 +38,13 @@ function createSnapshotReader(profile,{timeoutMs=6000}={}){
+     };
+     timer=setTimeout(()=>finish("timeout"),timeoutMs);
+     try{
+-      request=https.request({hostname:"127.0.0.1",port,path:"/v1/snapshot",method:"GET",
+-        agent:false,ca,rejectUnauthorized:true,minVersion:"TLSv1.2",
++      request=https.request({hostname:host,port,path:"/v1/snapshot",method:"GET",
++        agent:false,ca,rejectUnauthorized:true,minVersion:"TLSv1.2",allowPartialTrustChain:ownedHost!==null,
++        checkServerIdentity:(name,cert)=>{
++          const error=require("node:tls").checkServerIdentity(host,cert);
++          if(error)return error;
++          if(ownedHost!==null&&!new X509Certificate(ca).raw.equals(cert.raw))return Error("TLS identity");
++        },
+         headers:{Accept:"application/json","Accept-Encoding":"identity",Authorization:"Bearer "+token}},
+       response=>{
+         response.once("error",()=>finish("transport"));
+diff --git a/Manager_Ultra_LLM/Desktop/ui/index.html b/Manager_Ultra_LLM/Desktop/ui/index.html
+index 27b02aa..435da40 100644
+--- a/Manager_Ultra_LLM/Desktop/ui/index.html
++++ b/Manager_Ultra_LLM/Desktop/ui/index.html
+@@ -26,8 +26,8 @@
+       <button id="nav-settings" class="nav-item" data-page="settings" type="button" aria-label="Настройки" title="Настройки"><span class="nav-icon" aria-hidden="true">⚙</span><span class="nav-label">Настройки</span></button>
+     </nav>
+     <div class="sidebar-bottom">
+-      <div class="local-state"><span class="status-dot" aria-hidden="true"></span><span class="side-label"><b>Локальное окно</b><small>Без подключения к ядру</small></span></div>
+-      <p class="side-label version">MANAGER · MGUI-03A</p>
++      <div class="local-state"><span class="status-dot" aria-hidden="true"></span><span class="side-label"><b>Локальное окно</b><small id="side-core">Без подключения к ядру</small></span></div>
++      <p class="side-label version">MANAGER · MGUI-03C</p>
+     </div>
+   </aside>
+   <main class="workspace" id="workspace">
+@@ -45,8 +45,15 @@
+       <section id="page-overview" class="page" aria-labelledby="overview-title">
+         <div class="hero">
+           <div><p class="eyebrow">ЛОКАЛЬНЫЙ ВЫЧИСЛИТЕЛЬНЫЙ УЗЕЛ</p><h1 id="overview-title">Нейрополис <span>Manager</span></h1><p class="sub">Состояние сервера, модели и ресурсы в одном окне.</p></div>
+-          <div class="actions"><button type="button" class="btn primary" data-operation disabled title="Подключение штатного lifecycle — следующий этап">▶ Запустить Manager</button><button type="button" class="btn secondary" data-operation disabled title="Не подключено к ядру">■ Остановить</button></div>
++          <div class="actions core-actions">
++            <button type="button" class="btn primary" id="core-start" data-operation disabled>▶ Запустить Manager</button>
++            <button type="button" class="btn secondary" id="core-restart" data-operation disabled>↻ Перезапустить</button>
++            <button type="button" class="btn secondary" id="core-stop" data-operation disabled>■ Остановить</button>
++          </div>
+         </div>
++        <div class="core-line"><strong id="core-state">Состояние ядра не проверено</strong>
++          <button type="button" class="btn secondary" id="core-refresh" disabled>Обновить</button></div>
++        <p id="core-feedback" role="status" class="muted"></p>
+         <div class="metrics" aria-label="Ресурсы компьютера">
+           <article class="metric"><span>ПРОЦЕССОР</span><strong id="metric-cpu">—</strong><small id="metric-cpu-note">Не измерено</small><span class="meter" aria-hidden="true"><i id="bar-cpu"></i></span></article>
+           <article class="metric"><span>ОПЕРАТИВНАЯ ПАМЯТЬ</span><strong id="metric-ram">—</strong><small id="metric-ram-note">Не измерено</small><span class="meter" aria-hidden="true"><i id="bar-ram"></i></span></article>
+@@ -59,6 +66,7 @@
+           <p class="muted" id="manager-ram">RAM Manager: —</p>
+           <h3>Видеокарты</h3><ul class="observed-items" id="observed-gpus"></ul>
+           <h3>Разрешённые слоты</h3><ul class="observed-items" id="observed-slots"></ul>
++          <h3>Каталог ядра</h3><ul class="observed-items" id="observed-catalog"></ul>
+         </article>
+         <div class="section-head"><div><p class="eyebrow">УПРАВЛЕНИЕ УЗЛОМ</p><h2>Состояние Manager</h2></div></div>
+         <article class="card manager-card">
+@@ -66,7 +74,7 @@
+           <div class="divider"></div>
+           <div class="manager-footer"><label class="check"><input type="checkbox" data-operation disabled> Автозапуск с Windows</label><button class="btn secondary" id="open-models" type="button">Открыть модели →</button></div>
+         </article>
+-        <p class="footnote">MGUI-02a · только чтение ресурсов. Интерфейс пока не запускает и не перенастраивает Manager.</p>
++        <p class="footnote">Закрытие окна оставляет ядро работающим. Остановка завершает обслуживание после текущих запросов. Модели отдельно не останавливаются.</p>
+       </section>
+       <section id="page-models" class="page" aria-labelledby="models-title" hidden>
+         <div class="hero">
+@@ -112,8 +120,9 @@
+       </section>
+       <section id="page-settings" class="page" aria-labelledby="settings-title" hidden>
+         <div class="hero"><div><p class="eyebrow">ПРИЛОЖЕНИЕ</p><h1 id="settings-title">Настройки <span>Manager</span></h1><p class="sub">Локальная оболочка, запуск и интеграция с действующим ядром.</p></div></div>
+-        <article class="card"><h2>Оболочка</h2><dl class="details"><div><dt>Тип</dt><dd>Electron · отдельное окно</dd></div><div><dt>Вид</dt><dd>Тёмный · Neuropolis</dd></div><div><dt>Режим</dt><dd id="settings-mode">OFFLINE · интерфейс</dd></div><div><dt>Ядро Manager</dt><dd>Не подключено</dd></div></dl><p class="muted">Закрытие окна не завершает Manager или модели. Параметры запуска и автозапуска не меняются.</p></article>
+-        <article class="card lower" id="setup-card"><h2>Первоначальная настройка · 1 из 3</h2><p class="muted">Создайте отдельный черновик. Выберите папки через диалог Windows для проверки доступности каталога и структуры Colibri. Ручной ввод сохраняется без проверки наличия. Версия, совместимость, TLS, порты и запуск ядра — следующие шаги.</p>
++        <article class="card"><h2>Оболочка</h2><dl class="details"><div><dt>Тип</dt><dd>Electron · отдельное окно</dd></div><div><dt>Вид</dt><dd>Тёмный · Neuropolis</dd></div><div><dt>Режим</dt><dd id="settings-mode">OFFLINE · интерфейс</dd></div><div><dt>Ядро Manager</dt><dd id="settings-core">Не подключено</dd></div></dl><p class="muted">Закрытие окна не завершает Manager или модели. Параметры запуска и автозапуска не меняются.</p></article>
++        <article class="card lower" id="setup-card"><h2>1. Узел и каталоги</h2>
++          <p class="muted">Укажите доверенную папку Colibri. При проверке и сохранении Manager выполнит в ней команды coli --version и coli serve --help с вашими правами. Модели не загружаются.</p>
+           <div class="field-grid" id="setup-fields">
+             <div class="field"><label for="setup-manager_id">Идентификатор Manager (латиница)</label><input id="setup-manager_id" maxlength="64" autocomplete="off"></div>
+             <div class="field"><label for="setup-display_name">Отображаемое имя</label><input id="setup-display_name" maxlength="160" autocomplete="off"></div>
+@@ -121,7 +130,34 @@
+             <div class="field"><label for="setup-models_root">Каталог моделей (локальный абсолютный путь)</label><input id="setup-models_root" maxlength="1024" autocomplete="off" aria-describedby="check-models_root"><button type="button" class="btn secondary" id="pick-models_root" disabled>Выбрать папку…</button><small id="check-models_root" class="folder-check" role="status" data-state="unchecked">Не проверено</small></div>
+           </div>
+           <p class="muted" id="setup-status" role="status" aria-live="polite">Проверка отдельного профиля…</p>
+-          <button type="button" class="btn primary" id="save-setup" disabled>Сохранить черновик</button>
++          <button type="button" class="btn primary" id="save-setup" disabled>Сохранить черновик этих четырёх полей</button>
++          <div id="core-settings" hidden>
++            <details><summary>Проверить конкретную модель и исполняемый файл движка</summary>
++              <p class="muted">Необязательно. Заполните оба пути для штатной диагностики coli doctor. Она проверяет файлы и план размещения без генерации. Результат не выдаёт разрешения на запуск модели.</p>
++              <div class="field-grid"><label class="field">Папка подготовленной модели (.colibri)<input id="doctor_model"></label><label class="field">Файл движка для этой модели (.exe)<input id="doctor_engine"></label></div>
++            </details>
++            <h2>2. Сеть и слоты</h2>
++            <p class="muted">По умолчанию доступ локальный. Для LAN укажите собственный частный IP узла и разрешённые IP клиентов. Адрес узла добавляется для окна Manager. Для доступа нужен также отдельный ключ.</p>
++            <div class="field-grid">
++              <label class="field">IP узла<input id="bind_host" value="127.0.0.1"></label>
++              <label class="field">Порт HTTPS · 1024–65535<input id="listen_port" type="number" value="8443" min="1024" max="65535"></label>
++              <label class="field">Дополнительные IP через запятую<input id="allowed_client_ips"></label>
++              <label class="field">Слоты · по одному на строку, ID и порт через пробел. Добавьте * для защиты<textarea id="slots" rows="3">slot1 8001</textarea></label>
++            </div>
++            <h2>3. Защита TLS</h2>
++            <label class="field">Сертификат<select id="tls_mode"><option value="auto">Создать в профиле для IP узла · 365 дней</option><option value="pem">Использовать существующие файлы PEM</option></select></label>
++            <div id="tls-files" class="field-grid" hidden><label class="field">Путь к сертификату с IP в SAN<input id="cert_file"></label><label class="field">Путь к закрытому ключу без пароля<input id="key_file"></label></div>
++            <label class="check" id="renew-line"><input type="checkbox" id="renew"> Выпустить новый сертификат при сохранении. Клиентам потребуется обновить доверие.</label>
++            <p class="muted" id="certificate"></p>
++            <details><summary>Добавить отдельный доступ Client к снимку состояния</summary>
++              <p class="muted">Необязательно. Укажите новый ID и SHA-256 случайного ключа Client длиной 32–249 символов. Сам ключ остаётся у Client. Доступ только к снимку выбранных слотов, без чата и управления. Существующие разрешения сохраняются.</p>
++              <div class="field-grid"><label class="field">Новый ID Client<input id="client_id" autocomplete="off"></label><label class="field">SHA-256 · 64 знака, нижний регистр<input id="client_digest" maxlength="64" autocomplete="off"></label></div>
++            </details>
++            <h2>4. Проверка и применение</h2>
++            <p class="muted">При работающем ядре изменения вступят в силу при следующем запуске. Для запуска вернитесь в «Обзор».</p>
++            <div class="actions"><button class="btn secondary" id="core-check" type="button">Проверить</button><button class="btn primary" id="core-save" type="button">Сохранить настройки</button><button class="btn secondary" id="core-reload" type="button">Загрузить сохранённые</button></div>
++            <p class="muted" id="setup-proof" role="status"></p>
++          </div>
+         </article>
+       </section>
+     </div>
+diff --git a/Manager_Ultra_LLM/Desktop/ui/manager.css b/Manager_Ultra_LLM/Desktop/ui/manager.css
+index 4e6f77a..a959eab 100644
+--- a/Manager_Ultra_LLM/Desktop/ui/manager.css
++++ b/Manager_Ultra_LLM/Desktop/ui/manager.css
+@@ -13,3 +13,15 @@
+ .observed-items{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:6px}.observed-items li{border-top:1px solid var(--line);padding:8px 0;color:var(--muted);font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+ 
+ .folder-check{font-size:11px;line-height:1.45;color:var(--muted);overflow-wrap:anywhere}.folder-check[data-state="folder_accessible"],.folder-check[data-state="colibri_layout_present"]{color:var(--green)}.folder-check[data-state="colibri_layout_missing"],.folder-check[data-state="folder_unavailable"],.folder-check[data-state="linked_path"],.folder-check[data-state="not_directory"],.folder-check[data-state="invalid_path"],.folder-check[data-state="folder_busy"]{color:var(--amber)}
++
++.core-line,.core-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
++.core-line{justify-content:space-between;font-size:13px;overflow-wrap:anywhere}
++#core-settings h2{margin:28px 0 12px;padding-top:18px;border-top:1px solid var(--line)}
++#core-settings select,#core-settings textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:#101721;color:inherit;font:inherit}
++#core-settings details,#renew-line{margin:18px 0;font-size:13px}
++#core-settings summary{cursor:pointer}
++#setup-proof,#core-feedback,#certificate{white-space:pre-line;overflow-wrap:anywhere;line-height:1.6}
++#setup-proof[data-error=true],#core-feedback[data-error=true]{color:var(--amber)}
++#setup-proof[data-error=false]{color:var(--green)}
++#core-settings [hidden]{display:none}
++#model-list .inventory{padding:12px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+diff --git a/Manager_Ultra_LLM/Desktop/ui/manager.js b/Manager_Ultra_LLM/Desktop/ui/manager.js
+index 5d2f0cf..332fe45 100644
+--- a/Manager_Ultra_LLM/Desktop/ui/manager.js
++++ b/Manager_Ultra_LLM/Desktop/ui/manager.js
+@@ -56,6 +56,7 @@
+     $("save-setup").disabled=preview||setupBusy||!available;
+     for(const key of setupKeys)$("setup-"+key).disabled=preview||setupBusy||!available;
+     for(const key of folderKeys)$("pick-"+key).disabled=preview||setupBusy||!available;
++    drawCore();
+   }
+   async function loadSetup(){
+     try{
+@@ -84,6 +85,128 @@
+     }catch(_){setupState="error";$("setup-status").textContent=setupErrors.save_failed;}
+     finally{setupBusy=false;renderSetup();}
+   }
++
++  let core=null,revision="",commandBusy=false;
++  const messages={
++    invalid_fields:"Проверьте адрес, порты, имена и формат слотов.",
++    invalid_local_path:"Нужен абсолютный локальный путь.",
++    core_config_rejected:"Ядро отклонило конфигурацию. Проверьте ID, адреса, порты, права и уникальность слотов.",
++    invalid_tls:"Не прошла проверка TLS. Проверьте срок, IP в SAN и соответствие ключа.",
++    certificate_creation_failed:"Windows не выпустила сертификат. Проверьте доступность PowerShell и CNG.",
++    private_acl:"Не подтверждены права на закрытый профиль. Проверьте владельца и ACL.",
++    address_or_port_busy:"Адрес недоступен или порт HTTPS занят. Проверьте IP и порт.",
++    colibri_version_mismatch:"Текущий адаптер ожидает Colibri 2.1.0.",
++    colibri_layout_missing:"Не найдены обязательные файлы Colibri.",
++    colibri_probe_failed:"Команда версии или справки Colibri завершилась с ошибкой.",
++    colibri_timeout:"Colibri не ответил за время проверки.",
++    models_unavailable:"Каталог моделей недоступен.",
++    profile_changed:"Настройки или экземпляр изменились. Обновите состояние и загрузите сохранённые настройки.",
++    client_exists:"Такой ID Client уже выдан. Укажите новый ID.",
++    startup_failed:"Ядро не запустилось. Проверьте сеть, TLS и закрытый журнал core.log.",
++    drain_pending:"Ядро завершает запросы. Проверьте состояние позже. Автоматического повтора не будет.",
++    identity_mismatch:"Принадлежность процесса не подтверждена.",
++    listener_mismatch:"Владелец порта не совпадает с процессом ядра.",
++    worker_unavailable:"Нет ответа комплектного Python. Проверьте комплект и профиль, затем обновите состояние.",
++    action_busy:"Другая операция ещё выполняется."
++  };
++  const errorText=key=>messages[key]||"Операция не подтверждена. Код "+key+".";
++  function feedback(id,text,error=false){
++    $(id).textContent=text;$(id).dataset.error=String(error);
++  }
++  function drawCore(){
++    const busy=preview||commandBusy||setupBusy, running=core?.state==="running";
++    const labels={running:"Ядро работает",stopped:"Ядро остановлено",draining:"Завершение запросов"};
++    let text=core?.error?errorText(core.error):labels[core?.state]||"Состояние ядра не подтверждено";
++    if(core?.configured===false)text="Ядро не настроено";
++    if(core?.pid)text+=" · PID "+core.pid;
++    if(core?.endpoint)text+=" · "+core.endpoint;
++    if(core?.pending)text+=" · изменения ждут перезапуска";
++    if(core?.transportError)text+=" · снимок недоступен ("+core.transportError+")";
++    for(const id of ["core-state","settings-core"])$(id).textContent=preview?"Пример · управление отключено":text;
++    $("side-core").textContent=preview?"Пример":running?"Процесс подтверждён":"См. состояние в обзоре";
++    $("core-start").disabled=busy||!core?.configured||core.state!=="stopped";
++    for(const op of ["stop","restart"])$("core-"+op).disabled=busy||!running;
++    $("core-refresh").disabled=busy||!core;
++    $("core-settings").hidden=!core||preview;
++    for(const el of $("core-settings").querySelectorAll("input,textarea,select,button"))el.disabled=busy;
++    $("preview-toggle").disabled=commandBusy;
++    $("setup-banner").hidden=preview||!!core?.configured||!["unconfigured","draft","error"].includes(setupState);
++    if(core?.configured)$("save-setup").disabled=true;
++    const pem=$("tls_mode").value==="pem";
++    $("tls-files").hidden=!pem;$("renew-line").hidden=pem;
++  }
++  function form(){
++    const value=id=>$(id).value.trim();
++    const fields=Object.fromEntries(setupKeys.map(k=>[k,value("setup-"+k)]));
++    for(const key of ["bind_host","tls_mode","cert_file","key_file","client_id","client_digest","doctor_model","doctor_engine"])fields[key]=value(key);
++    fields.listen_port=Number(value("listen_port"));fields.renew=$("renew").checked;
++    fields.allowed_client_ips=value("allowed_client_ips").split(",").map(x=>x.trim()).filter(Boolean);
++    fields.slots=value("slots").split(/\r?\n/).filter(x=>x.trim()).map(line=>{
++      const match=/^(\S+)\s+(\d+)(?:\s+(\*))?$/.exec(line.trim());
++      if(!match)throw Error("invalid_fields");
++      return {slot_id:match[1],api_port:Number(match[2]),protected:!!match[3]};
++    });
++    return fields;
++  }
++  function fill(data){
++    revision=data.revision;
++    const f=data.fields;
++    if(!f)return;
++    for(const k of setupKeys)$("setup-"+k).value=f[k];
++    for(const k of ["bind_host","listen_port","tls_mode","cert_file","key_file","client_id","client_digest","doctor_model","doctor_engine"])$(k).value=f[k];
++    $("renew").checked=false;
++    $("allowed_client_ips").value=f.allowed_client_ips.filter(x=>x!==f.bind_host).join(", ");
++    $("slots").value=f.slots.map(s=>s.slot_id+" "+s.api_port+(s.protected?" *":"")).join("\n");
++    $("certificate").textContent="Сертификат текущей конфигурации для Client · "+data.certificate;
++    $("setup-status").textContent=data.pending?"Открыты настройки следующего запуска.":"Открыта сохранённая конфигурация ядра.";
++    for(const key of folderKeys)folderStatus(key,"unchecked");
++  }
++  function proofText(p){
++    const m=p.models;
++    const doctor=p.doctor?"\nColibri doctor · "+p.doctor.state+" · "+
++      (Object.entries(p.doctor.checks).map(([k,v])=>k+" "+v).join(", ")||"Проверьте оба пути и доступность диагностики. "+(p.doctor.reason||"")):"";
++    return p.version+" · версия и справка serve проверены. Вычисления не запускались.\n"+
++      "Папок моделей с признаками файлов "+m.with_metadata_markers+" из "+m.directories+
++      (m.complete?"":" · просмотр неполный")+". Совместимость весов не проверена.\n"+
++      (p.port==="owned"?"Порт принадлежит ядру.":"Адрес и порт доступны.")+
++      (p.tls?" TLS проверен. Срок до "+p.tls.expires+". SHA-256 "+p.tls.fingerprint:" Сертификат будет создан и проверен при сохранении.")+doctor;
++  }
++  async function command(op,initial=false){
++    if(commandBusy||preview)return;
++    const edit=op==="check"||op==="save",dest=edit||op==="reload"?"setup-proof":"core-feedback";
++    commandBusy=true;setupBusy=true;renderSetup();
++    if(!initial)feedback(dest,"Выполняется проверка…");
++    stopObservation();drawObservation();
++    try{
++      const read=["read","reload","refresh"].includes(op);
++      const req=read?{op:"read"}:{op,revision,instance:core?.instance||""};
++      if(edit)req.fields=form();
++      const result=await window.managerCore.command(req);
++      if(result.unbound)return;
++      if(result.error)throw Error(result.error);
++      core=result;
++      if(op==="read"||op==="reload"||op==="save")fill(result);
++      if(!read&&!edit){
++        revision=result.revision;
++        $("certificate").textContent="Сертификат текущей конфигурации для Client · "+result.certificate;
++      }
++      const state={start:"Запуск подтверждён.",stop:"Ядро остановлено.",restart:"Новый процесс подтверждён.",
++        reload:"Настройки загружены.",refresh:"Состояние обновлено.",check:"Проверка без сохранения.",
++        save:result.pending?"Сохранено для следующего запуска.":"Настройки сохранены."};
++      feedback(dest,(state[op]||"")+(result.proof?"\n"+proofText(result.proof):""));
++      if(result.proof?.doctor&&result.proof.doctor.state!=="ok")$(dest).dataset.error="true";
++    }catch(error){
++      core={error:error.message};feedback(dest,errorText(error.message),true);
++    }finally{
++      commandBusy=false;setupBusy=false;renderSetup();
++      if(core&&!preview&&!observing)toggleObservation();
++    }
++  }
++  for(const op of ["check","save","reload","refresh","start","stop","restart"])
++    $("core-"+op).addEventListener("click",()=>command(op));
++  $("tls_mode").addEventListener("change",drawCore);
++  $("setup-card").addEventListener("input",()=>feedback("setup-proof","Изменения ещё не проверены."));
++
+   const narrow = matchMedia('(max-width:760px)');
+   function setCollapsed(value) {
+     $('shell').classList.toggle('collapsed',value);
+@@ -122,6 +245,17 @@
+     list.replaceChildren();
+     $("model-empty").hidden=preview;
+     $("model-count").textContent=preview?String(examples.length):"—";
++    if(!preview&&observation?.manager?.models){
++      const models=observation.manager.models;
++      $("model-count").textContent=String(models.length);
++      $("model-empty").hidden=models.length>0;
++      $("model-empty").textContent="Manager не сообщил о папках моделей.";
++      for(const row of models){
++        const item=document.createElement("div");item.className="inventory";
++        item.textContent=row.name+" · "+(row.metadata?"найдены признаки модели, совместимость не проверена":"папка без признаков модели");
++        list.append(item);
++      }
++    }else $("model-empty").textContent="Каталог пока не подключён.";
+     if (preview) {
+       for (const row of examples) {
+         const button=document.createElement("button");
+@@ -150,6 +284,8 @@
+   const fmt=n=>num(n)?n.toFixed(1).replace(/\.0$/,""):"—";
+   function drawObservation(){
+     if(preview)return;
++    if(observation?.core)core=observation.core;
++    drawCore();drawModels();
+     const local=observation?.local, manager=observation?.manager;
+     const cpu=local?.cpu, ram=local?.ram, gpu=manager?.gpu, slots=manager?.slots;
+     const metric=(id,label,note,percentage)=>{
+@@ -177,10 +313,20 @@
+     $("observation-details").hidden=!manager;
+     $("manager-ram").textContent=manager?.ram?"RAM Manager: "+fmt(manager.ram.total-manager.ram.free)+" / "+fmt(manager.ram.total)+" GiB":"RAM Manager: —";
+     renderRows("observed-gpus",gpu?.devices?gpu.devices.map(d=>d.name+" · "+fmt(d.used)+" / "+fmt(d.total)+" GiB"):[gpu?"GPU 0 · "+fmt(gpu.used)+" / "+fmt(gpu.total)+" GiB":"Нет подтверждённых данных"]);
+-    renderRows("observed-slots",Array.isArray(slots)?(slots.length?slots.map(s=>s.slot+" · "+(s.model||"—")+" · "+(s.mode||"—")+" · "+s.state+(s.context?" · "+s.context+" ток.":"")):["Нет разрешённых слотов"]):["Нет подтверждённых данных"]);
+-    status($("manager-status"),manager?"ONLINE":"НЕИЗВЕСТНО",manager?"ready":"");
++    renderRows("observed-slots",Array.isArray(slots)?(slots.length?slots.map(s=>[
++      s.slot,s.port?"порт "+s.port:null,s.protected?"защищён":null,s.state,s.model,s.mode,
++      s.context?s.context+" ток.":null,s.reported?.length?"API сообщает "+s.reported.join(", "):null,
++      s.scheduler?"активно "+s.scheduler.active+", в очереди "+s.scheduler.queued+", ёмкость "+s.scheduler.capacity:null
++    ].filter(Boolean).join(" · ")):["Нет разрешённых слотов"]):["Нет подтверждённых данных"]);
++    renderRows("observed-catalog",manager?.catalog?.length?manager.catalog.map(m=>[
++      m.name,m.files===true?"файлы найдены":m.files===false?"файлы не найдены":"файлы не проверены",
++      m.checked===true?"среда проверена":"среда не подтверждена","готовых экземпляров "+(m.running??"—")
++    ].join(" · ")):["Нет подтверждённого каталога"]);
++    const stopped=core?.state==="stopped";
++    status($("manager-status"),manager?"ONLINE":stopped?"ОСТАНОВЛЕНО":"НЕИЗВЕСТНО",manager?"ready":"");
+     $("manager-name").textContent=manager?.name||"Локальный Manager";
+-    $("manager-detail").textContent=manager?"Получен авторизованный snapshot · "+new Date(manager.stamp).toLocaleTimeString():"Ядро не подключено; состояние не подтверждено.";
++    $("manager-detail").textContent=manager?"Получен авторизованный снимок · "+new Date(manager.stamp).toLocaleTimeString():
++      stopped?"В этом профиле ядро остановлено.":"Нет свежего авторизованного снимка.";
+     status($("shell-status"),observation?"НАБЛЮДЕНИЕ":"НЕ ПРОВЕРЕНО");
+     $("observation-source").textContent=observing?(observation?"Локальные ресурсы ОС · "+(manager?"snapshot Manager получен.":"Manager не подключён."):"Ожидаем измерение…"):"Измерения отключены. Источник Manager не подключён.";
+   }
+@@ -192,6 +338,7 @@
+       observation=data;
+     }catch(_){
+       if(epoch!==observationEpoch||!observing||preview)return;
++      if(core)core={error:"worker_unavailable"};
+       observation=null;
+     }
+     drawObservation();
+@@ -215,6 +362,7 @@
+     $("observe-toggle").disabled=value;
+     $("observation-details").hidden=true;
+     preview=value;selected=value?examples[0]:null;mode=selected?.mode||null;
++    $("core-feedback").hidden=value;
+     $("preview-banner").hidden=!value;
+     $("preview-toggle").setAttribute("aria-pressed",String(value));
+     $("preview-toggle").textContent=value?"Выйти из примера":"Пример интерфейса";
+@@ -258,5 +406,5 @@
+   setCollapsed(narrow.matches||wideCollapsed);
+   setPreview(false);
+   showPage("overview");
+-  loadSetup();
++  loadSetup().then(()=>command("read",true));
+ })();
+diff --git a/Manager_Ultra_LLM/Desktop/window.cjs b/Manager_Ultra_LLM/Desktop/window.cjs
+index a2385e4..b698189 100644
+--- a/Manager_Ultra_LLM/Desktop/window.cjs
++++ b/Manager_Ultra_LLM/Desktop/window.cjs
+@@ -10,9 +10,8 @@ const nativeFolderPicker=(owner,kind)=>dialog.showOpenDialog(owner,{
+   properties:["openDirectory","dontAddToRecent"]
+ });
+ 
+-async function createWindow({localReader=readLocalHardware,managerReader=null,managerProfile=null,setupStore=null,folderPicker=nativeFolderPicker}={}) {
+-  // Trusted main-process provisioning only. Default launch remains disconnected;
+-  // no automatic discovery of the installed Manager or Client credentials.
++async function createWindow({localReader=readLocalHardware,managerReader=null,managerProfile=null,setupStore=null,folderPicker=nativeFolderPicker,worker=null}={}) {
++  if(worker&&(managerReader||managerProfile))throw Error("Ambiguous observation source");
+   if(managerProfile!==null){
+     if(managerReader!==null)throw Error("Ambiguous observation source");
+     managerReader=createSnapshotReader(managerProfile);
+@@ -60,8 +59,7 @@ async function createWindow({localReader=readLocalHardware,managerReader=null,ma
+   win.webContents.on("will-navigate", event => event.preventDefault());
+   win.webContents.on("will-redirect", event => event.preventDefault());
+   win.webContents.on("will-attach-webview", event => event.preventDefault());
+-  // Observation remains read-only. Setup IPC can write only the isolated draft, never core config.
+-  // managerReader/profile is a trusted main-process dependency; default launch remains unbound.
++  // Observation is read-only. Only explicit, authorized commands mutate the private profile.
+   let pending=null;
+   const channel="mgui:read-observation";
+   const read=async(event,...args)=>{
+@@ -79,7 +77,8 @@ async function createWindow({localReader=readLocalHardware,managerReader=null,ma
+           }catch(_){}
+         }
+         // Local reader is internal; no private fields passed to renderer.
+-        return {local:{cpu:local?.cpu??null,ram:local?.ram??null},manager};
++        const remote=worker?await worker.observe():{manager};
++        return {local:{cpu:local?.cpu??null,ram:local?.ram??null},...remote};
+       })().finally(()=>{pending=null;});
+     }
+     return pending;
+@@ -113,7 +112,13 @@ async function createWindow({localReader=readLocalHardware,managerReader=null,ma
+     try{return await selectSetupFolder(args[0],kind=>folderPicker(win,kind));}
+     finally{folderPending=false;}
+   });
+-  win.once("closed",()=>[channel,...setupChannels].forEach(c=>ipcMain.removeHandler(c)));
++  ipcMain.handle("mgui:core",async(event,...args)=>{
++    authorize(event);
++    if(args.length!==1)throw Error("Command denied");
++    if(!worker)return {unbound:true};
++    try{return await worker.command(args[0]);}catch(_){return {error:"worker_failure"};}
++  });
++  win.once("closed",()=>[channel,"mgui:core",...setupChannels].forEach(c=>ipcMain.removeHandler(c)));
+   try {
+     await win.loadFile(entry);
+     win.show();
+diff --git a/Manager_Ultra_LLM/live_manager.py b/Manager_Ultra_LLM/live_manager.py
+index 5baaa1a..3bc7397 100644
+--- a/Manager_Ultra_LLM/live_manager.py
++++ b/Manager_Ultra_LLM/live_manager.py
+@@ -613,6 +613,8 @@ def validate_config(raw):
+             raise ValueError("Invalid pairing_admin role")
+         if type(client.get("control_models", False)) is not bool:
+             raise ValueError("Invalid control_models role")
++        if type(client.get("snapshot_only", False)) is not bool:
++            raise ValueError("Invalid snapshot_only role")
+         if client.get("allowed_models") is not None and (type(client["allowed_models"]) is not list
+                 or any(type(k) is not str or k not in __import__('resource_catalog').initial_catalogue()
+                        for k in client["allowed_models"])):
+@@ -929,6 +931,11 @@ def make_handler(config_file, config, inbox, *, controller=None):
+             elif self.client_address[0] not in current["allowed_client_ips"]:
+                 self._reply(403, {"error": "source_not_permitted"})
+                 return None
++            principal = _authorized_client(current, self.headers.get("Authorization", ""))
++            if principal and principal.get("snapshot_only") and (
++                    self.command != "GET" or self.path != "/v1/snapshot"):
++                self._reply(403, {"error": "snapshot_only"})
++                return None
+             return controller.runtime_config(current)
+ 
+         def _admin(self, current):
+@@ -1404,7 +1411,7 @@ def vpn_listener_loop(config_file, config, handler, stopped):
+             return
+ 
+ 
+-def run(config_file):
++def run(config_file, *, on_listening=None):
+     config = load_config(config_file)
+     inbox = PairingInbox()
+     controller = ModelControl(config)
+@@ -1412,10 +1419,27 @@ def run(config_file):
+     context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+     context.minimum_version = ssl.TLSVersion.TLSv1_2
+     context.load_cert_chain(config["cert_file"], config["key_file"])
+-    server = ShortTimeoutManagerHTTPServer(
+-        (config["bind_host"], config["listen_port"]), handler)
+-    server.daemon_threads = True
+-    server.socket = context.wrap_socket(server.socket, server_side=True)
++    address = (config["bind_host"], config["listen_port"])
++    server_type = ShortTimeoutManagerHTTPServer
++    if ipaddress.ip_address(address[0]).version == 6:
++        class IPv6Server(ShortTimeoutManagerHTTPServer):
++            address_family = socket.AF_INET6
++        server_type = IPv6Server
++    server = server_type(address, handler, bind_and_activate=False)
++    try:
++        if hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
++            server.allow_reuse_address = False
++            server.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
++        server.server_bind()
++        server.server_activate()
++        # Handshake after accept with the request timeout, so an idle TCP peer
++        # cannot wedge serve_forever or graceful shutdown in SSL_accept.
++        server.socket = context.wrap_socket(server.socket, server_side=True,
++                                            do_handshake_on_connect=False)
++        server.daemon_threads = on_listening is None
++    except Exception:
++        server.server_close()
++        raise
+     _LOG.info("Manager %s listening securely at %s:%d",
+               config["manager_id"], config["bind_host"], config["listen_port"])
+     stop_watchdog = threading.Event()
+@@ -1430,6 +1454,8 @@ def run(config_file):
+             args=(config_file, config, handler, stop_watchdog), name="manager-vpn", daemon=True)
+         vpn_worker.start()
+     try:
++        if on_listening is not None:
++            on_listening(server)
+         server.serve_forever(poll_interval=0.5)
+     finally:
+         stop_watchdog.set()
+diff --git a/Manager_Ultra_LLM/windows_process.py b/Manager_Ultra_LLM/windows_process.py
+index 6c9feef..a2d16cd 100644
+--- a/Manager_Ultra_LLM/windows_process.py
++++ b/Manager_Ultra_LLM/windows_process.py
+@@ -193,7 +193,7 @@ class NativeWindows:
+         self.checked(self.k.GlobalMemoryStatusEx(c.byref(info)), "RAM telemetry unknown")
+         return {"total_gib": info.total / 2**30, "free_gib": info.available / 2**30}
+ 
+-    def listeners(self):
++    def listeners(self, *, addresses=False):
+         """IPv4 + IPv6 listening PID tables, including wildcard listeners."""
+         dll = c.WinDLL("iphlpapi", use_last_error=True)
+         query = dll.GetExtendedTcpTable
+@@ -214,7 +214,12 @@ class NativeWindows:
+                 raise WindowsError("Invalid listener inventory")
+             for i in range(count):
+                 row = (w.DWORD * words).from_buffer(buf, 4 + i * stride)
+-                rows.append({"port": socket.ntohs(row[port_index] & 0xffff), "pid": int(row[pid_index])})
++                item = {"port": socket.ntohs(row[port_index] & 0xffff), "pid": int(row[pid_index])}
++                if addresses:
++                    raw = bytes(row)
++                    item["address"] = (socket.inet_ntop(socket.AF_INET, raw[4:8]) if family == 2
++                                       else socket.inet_ntop(socket.AF_INET6, raw[:16]))
++                rows.append(item)
+         return rows
+ 
+     def job_pids(self, job):
+diff --git a/Manager_Ultra_LLM/Desktop/qa/test_packaged_core.py b/Manager_Ultra_LLM/Desktop/qa/test_packaged_core.py
+new file mode 100644
+index 0000000..ba590e2
+--- /dev/null
++++ b/Manager_Ultra_LLM/Desktop/qa/test_packaged_core.py
+@@ -0,0 +1,235 @@
++"""Windows OFFLINE. Real packaged Manager, synthetic Colibri/catalog and private certificates.
++Run with host Python -B test_packaged_core.py DIST NEW_SCRATCH. No installed profile.
++"""
++import concurrent.futures
++import hashlib
++import json
++from pathlib import Path
++import socket
++import ssl
++import subprocess
++import sys
++import time
++import unittest
++
++DIST, OUT = map(lambda x: Path(x).resolve(), sys.argv[1:3])
++del sys.argv[1:3]
++OUT.mkdir()
++RUNTIME = DIST / 'resources/python'
++sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
++from test_colibri2_runner import CLI_CONTRACT_SOURCE
++
++
++def port():
++    with socket.socket() as sock:
++        sock.bind(('127.0.0.1', 0))
++        return sock.getsockname()[1]
++
++
++class Package(unittest.TestCase):
++    def setUp(self):
++        self.home = OUT / self._testMethodName
++        self.root = self.home / 'manager-core-v1'
++        self.home.mkdir()
++        self.addCleanup(self.cleanup_core)
++        engine = self.home / 'Движок'
++        (engine / 'c').mkdir(parents=True)
++        for marker in ('ULTRA-CONTROL.py', 'c/openai_server.py'):
++            (engine / marker).touch()
++        (engine / 'c/version.py').write_text("__version__='2.1.0'", 'utf8')
++        self.cli = engine / 'c/coli'
++        self.cli.write_text("import sys\nprint('colibri 2.1.0' if '--version' in sys.argv else "
++                            "'serve --ctx --port --model')\nsys.exit(0)\n"+CLI_CONTRACT_SOURCE, 'utf8')
++        models = self.home / 'Models'
++        models.mkdir()
++        self.fields = dict(manager_id='test', display_name='Проверка', colibri_root=str(engine),
++            models_root=str(models), bind_host='127.0.0.1', listen_port=port(), allowed_client_ips=[],
++            slots=[dict(slot_id='slot', api_port=port(), protected=False)], tls_mode='auto',
++            cert_file='', key_file='', renew=False, client_id='', client_digest='', doctor_model='', doctor_engine='')
++
++    def request(self, obj):
++        data = obj if isinstance(obj, bytes) else json.dumps(dict(v=1, **obj)).encode()
++        proc = subprocess.run([RUNTIME/'python.exe', '-I', '-B', RUNTIME/'core/desktop_host.py',
++                               self.home, 'worker'], input=data+b'\n', capture_output=True, timeout=50)
++        self.assertEqual(proc.returncode, 0)
++        return json.loads(proc.stdout)
++
++    def state(self):
++        return self.request(dict(op='read'))
++
++    def act(self, op, before=None):
++        state = before or self.state()
++        args = dict(op=op, revision=state['revision'], instance=state['instance'])
++        if op in ('save', 'check'):
++            args['fields'] = self.fields
++        return self.request(args)
++
++    def cleanup_core(self):
++        state = self.state()
++        if state.get('state') == 'running':
++            state = self.act('stop', state)
++        self.assertEqual(state.get('state'), 'stopped')
++
++    def save(self):
++        data = self.act('save')
++        self.assertNotIn('error', data)
++        self.assertTrue(data['proof']['tls'])
++        return data
++
++    def test_strict_input_no_write(self):
++        for raw in (b'{"v":1,"v":1,"op":"read"}', b'{"v":true,"op":"read"}',
++                    b'{"v":1,"op":"kill"}', b'{"v":1,"op":"read","pid":4}'):
++            self.assertIn('error', self.request(raw))
++        self.fields['listen_port'] = self.fields['slots'][0]['api_port']
++        self.assertIn('error', self.act('save'))
++        self.assertFalse((self.root/'manager.json').exists())
++
++    def test_inherited_directory_rejected_without_rewriting_acl(self):
++        unsafe = self.home/'unprotected'
++        (unsafe/'manager-core-v1').mkdir(parents=True)
++        proc = subprocess.run([RUNTIME/'python.exe', '-I', '-B', RUNTIME/'core/desktop_host.py',
++                               unsafe, 'worker'], input=b'{"v":1,"op":"read"}\n', capture_output=True, timeout=15)
++        self.assertNotEqual(proc.returncode, 0)
++        self.assertIn(b'private_acl', proc.stderr)
++        self.assertEqual(list((unsafe/'manager-core-v1').iterdir()), [])
++
++    def test_source_probe_is_real_and_empty_catalog_allowed(self):
++        self.assertEqual(self.act('check')['proof']['models']['with_metadata_markers'], 0)
++        self.cli.write_text('raise RuntimeError("PRIVATE")\n'+CLI_CONTRACT_SOURCE, 'utf8')
++        self.assertEqual(self.act('save')['error'], 'colibri_probe_failed')
++        self.assertFalse((self.root/'manager.json').exists())
++
++    def test_bad_tls_no_overwrite_backup_rotation(self):
++        saved = self.save()
++        config = self.root/'manager.json'
++        before = config.read_bytes()
++        first = json.loads(before)
++        self.fields.update(tls_mode='pem', cert_file=first['cert_file'], key_file=first['key_file'])
++        self.assertTrue(self.act('check')['proof']['tls'])
++        self.fields['bind_host'] = '127.0.0.2'
++        self.assertEqual(self.act('save')['error'], 'invalid_tls')
++        self.assertEqual(config.read_bytes(), before)
++        self.fields.update(bind_host='127.0.0.1', tls_mode='auto', renew=True)
++        second = self.save()
++        self.assertNotEqual(second['proof']['tls'], saved['proof']['tls'])
++        self.assertEqual(next(self.root.glob('backup-*.json')).read_bytes(), before)
++        self.fields.update(tls_mode='pem', cert_file=second['certificate'])
++        self.assertEqual(self.act('check')['error'], 'invalid_tls')
++
++    def test_competing_start_identity_and_port(self):
++        ready = self.save()
++        with concurrent.futures.ThreadPoolExecutor(2) as pool:
++            outcomes = list(pool.map(lambda _: self.act('start', ready), range(2)))
++        self.assertEqual(sum(r.get('state') == 'running' for r in outcomes), 1)
++        self.assertIn(next(r['error'] for r in outcomes if 'error' in r), ('action_busy','profile_changed'))
++        state = self.state()
++        record = self.root/'owner.json'
++        original = record.read_bytes()
++        try:
++            for field in ('created_filetime', 'owner_sid', 'exe'):
++                data = json.loads(original)
++                data['identity'][field] = 1 if field == 'created_filetime' else 'foreign'
++                record.write_text(json.dumps(data), 'utf8')
++                self.assertEqual(self.act('stop', state)['error'], 'identity_mismatch')
++            data = json.loads(original)
++            data['port'] += 1
++            record.write_text(json.dumps(data), 'utf8')
++            self.assertEqual(self.act('stop', state)['error'], 'identity_mismatch')
++        finally:
++            record.write_bytes(original)
++        self.assertEqual(self.state()['pid'], state['pid'])
++
++    def test_conflict_after_save_and_stale_stop(self):
++        self.save()
++        with socket.socket() as sock:
++            sock.bind(('127.0.0.1', self.fields['listen_port']))
++            sock.listen()
++            self.assertEqual(self.act('start')['error'], 'address_or_port_busy')
++            self.assertEqual(self.state()['state'], 'stopped')
++        one = self.act('start')
++        two = self.act('restart')
++        self.assertNotEqual(one['instance'], two['instance'])
++        self.assertEqual(self.act('stop', one)['error'], 'profile_changed')
++        self.assertEqual(self.state()['instance'], two['instance'])
++
++    def test_pending_preserves_grants_and_unknown_settings(self):
++        self.save()
++        file = self.root/'manager.json'
++        cfg = json.loads(file.read_bytes())
++        cfg['extension'] = {'keep': True}
++        file.write_text(json.dumps(cfg), 'utf8')
++        self.act('start')
++        self.fields.update(client_id='extra', client_digest=hashlib.sha256(b'x'*40).hexdigest())
++        self.assertTrue(self.save()['pending'])
++        self.fields.update(client_id='', client_digest='', display_name='Second edit')
++        self.assertTrue(self.save()['pending'])
++        self.assertNotEqual(json.loads(file.read_bytes())['display_name'], 'Second edit')
++        restarted = self.act('restart')
++        self.assertNotIn('error', restarted)
++        self.assertFalse(restarted['pending'])
++        cfg = json.loads(file.read_bytes())
++        self.assertEqual(cfg['extension'], {'keep': True})
++        self.assertEqual(cfg['display_name'], 'Second edit')
++        self.assertCountEqual([x['client_id'] for x in cfg['clients']], ['extra','desktop-observer'])
++        grant = next(x for x in cfg['clients'] if x['client_id'] == 'extra')
++        self.assertEqual(grant['sha256'], hashlib.sha256(b'x'*40).hexdigest())
++        self.assertEqual(grant['allowed_slots'], ['slot'])
++        self.assertTrue(all(x['snapshot_only'] for x in cfg['clients']))
++
++    def test_idle_tls_peer_does_not_prevent_stop(self):
++        self.save()
++        self.act('start')
++        with socket.create_connection(('127.0.0.1', self.fields['listen_port']), timeout=4):
++            time.sleep(.15)
++            with concurrent.futures.ThreadPoolExecutor(1) as pool:
++                stopped = pool.submit(self.act, 'stop')
++                deadline = time.monotonic()+5
++                while self.state()['state'] != 'draining' and time.monotonic()<deadline:
++                    time.sleep(.05)
++                self.assertEqual(self.state()['state'], 'draining')
++                self.assertEqual(stopped.result(timeout=12)['state'], 'stopped')
++
++    def test_ipv6_and_optional_doctor_failure(self):
++        if not socket.has_ipv6:
++            self.skipTest('No IPv6')
++        self.fields.update(bind_host='::1', doctor_model='bad')
++        saved = self.save()
++        self.assertEqual(saved['proof']['doctor']['state'], 'unavailable')
++        self.assertEqual(self.act('start')['state'], 'running')
++        ctx = ssl.create_default_context(cafile=saved['certificate'])
++        with socket.create_connection(('::1', self.fields['listen_port']), timeout=4) as raw:
++            with ctx.wrap_socket(raw, server_hostname='::1') as tls:
++                self.assertTrue(tls.version())
++
++    def test_large_doctor_output_and_overflow(self):
++        self.fields.update(doctor_model=str(self.home), doctor_engine=str(self.cli))
++        for size, expected in ((160000, 'warning'), (9*1024*1024, 'unavailable')):
++            self.cli.write_text("import json,sys\nif 'doctor' in sys.argv:\n"
++                " print(json.dumps(dict(status='warning',checks=[dict(id='engine.binary',status='pass')],"
++                f"plan='x'*{size})))\nelif '--version' in sys.argv: print('colibri 2.1.0')\n"
++                "else: print('--model --port --ctx')\nsys.exit(0)\n"+CLI_CONTRACT_SOURCE, 'utf8')
++            started = time.monotonic()
++            result = self.act('check')['proof']['doctor']
++            self.assertEqual(result['state'], expected)
++            self.assertNotEqual(result.get('reason'), 'colibri_timeout')
++            self.assertNotIn('plan', result)
++            self.assertLess(time.monotonic()-started, 30)
++
++    def test_windows_rename_contention(self):
++        saved = self.save()
++        file = self.root/'manager.json'
++        self.fields['display_name'] = 'Replacement'
++        with concurrent.futures.ThreadPoolExecutor(1) as pool:
++            with file.open('rb'):
++                pending = pool.submit(self.act, 'save', saved)
++                deadline = time.monotonic()+12
++                while time.monotonic()<deadline and not (list(self.root.glob('backup-*')) and list(self.root.glob('*.tmp'))):
++                    time.sleep(.01)
++                self.assertTrue(list(self.root.glob('*.tmp')))
++                time.sleep(.1)
++            self.assertEqual(pending.result()['fields']['display_name'], 'Replacement')
++        self.assertFalse(list(self.root.glob('*.tmp')))
++
++
++if __name__ == '__main__':
++    unittest.main(verbosity=2)

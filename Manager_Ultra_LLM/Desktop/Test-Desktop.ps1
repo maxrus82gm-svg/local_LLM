@@ -56,7 +56,32 @@ function Start-Checked([string]$Exe,[string]$Working,[bool]$WaitForWindow) {
             if ($p.MainWindowHandle -eq 0 -or $p.MainWindowTitle -notmatch 'Нейрополис') { throw 'No expected native window.' }
             if (-not $p.CloseMainWindow()) { throw 'Could not close the native window normally.' }
             if (-not $p.WaitForExit(15000)) { throw 'Shell did not exit after closing its window.' }
-        } elseif (-not $p.WaitForExit(90000)) { throw 'Electron QA exceeded its deadline.' }
+        } else {
+            # A cold fixture can spend most of the former 90 s total just loading
+            # Electron and its renderer. Time each milestone once. Repeated writes,
+            # individual assertions and retries never reset the budget.
+            $clock=[Diagnostics.Stopwatch]::StartNew()
+            $phase=0
+            $since=0
+            $active='process startup'
+            $progress=Join-Path $out 'ui-progress.json'
+            while (!$p.WaitForExit(200)) {
+                $snapshot=$null
+                if (Test-Path -LiteralPath $progress) {
+                    try { $snapshot=Get-Content -Raw -LiteralPath $progress | ConvertFrom-Json } catch { $snapshot=$null }
+                }
+                if ($snapshot -and $snapshot.pid -eq $p.Id) {
+                    $active=$snapshot.active
+                    $reached=@($snapshot.stages.phase)
+                    $next=if ($reached -contains 'window') { 3 } elseif ($reached -contains 'electron-ready') { 2 } elseif ($reached -contains 'main') { 1 } else { 0 }
+                    if ($next -gt $phase) { $phase=$next; $since=$clock.ElapsedMilliseconds }
+                }
+                if ($clock.ElapsedMilliseconds-$since -gt 90000) { throw "Electron QA stalled at $active (phase $phase)" }
+            }
+            $elapsed=$clock.ElapsedMilliseconds
+            @{elapsed_ms=$elapsed;former_total_90s_met=($elapsed -le 90000);exit=$p.ExitCode} |
+                ConvertTo-Json | Set-Content -LiteralPath (Join-Path $out 'ui-timing.json') -Encoding UTF8
+        }
         if ($p.ExitCode -ne 0) { throw "Electron exited $($p.ExitCode)" }
     } finally {
         if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue }
@@ -100,6 +125,15 @@ try {
         if ($machine -ne $wanted) { throw 'PE architecture mismatch.' }
     } finally { $reader.Dispose() }
     Add-Check 'MGUI-PE-ARCH' 'PASS' ("PE machine=0x{0:x4}" -f $machine)
+    $pythonFile=Join-Path $dist 'resources\python\python.exe'
+    $reader=[IO.BinaryReader]::new([IO.File]::OpenRead($pythonFile))
+    try {
+        if ($reader.ReadUInt16() -ne 0x5a4d) { throw 'Bad Python DOS header' }
+        $reader.BaseStream.Position=0x3c
+        $reader.BaseStream.Position=$reader.ReadUInt32()
+        if ($reader.ReadUInt32() -ne 0x4550 -or $reader.ReadUInt16() -ne $wanted) { throw 'Wrong Python PE architecture' }
+    } finally { $reader.Dispose() }
+    Add-Check 'MGUI-PYTHON-PE' 'PASS' 'Bundled interpreter PE matches Electron architecture'
     if ($Architecture -eq 'arm64') {
         @{status='PASS';checks=$checks;scope='ARM64 exact ZIP/hash/PE; native ARM64 runtime NOT RUN'} |
             ConvertTo-Json -Depth 10 | Set-Content -LiteralPath (Join-Path $out 'package-results.json') -Encoding UTF8

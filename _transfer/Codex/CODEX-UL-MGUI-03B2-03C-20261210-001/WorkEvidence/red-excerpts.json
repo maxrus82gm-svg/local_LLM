@@ -1,0 +1,80 @@
+{
+  "manager2": [
+    "Ran 491 tests in 274.476s",
+    "OK",
+    "error: missing config value GIT_CONFIG_VALUE_0",
+    "fatal: unable to parse command-line config"
+  ],
+  "client2": [
+    "Ran 118 tests in 111.623s",
+    "OK (skipped=1)",
+    "error: missing config value GIT_CONFIG_VALUE_0",
+    "fatal: unable to parse command-line config"
+  ],
+  "client4": [
+    "FAIL: test_colibri_manager_client_browser_http_first_fragment_before_done (test_streaming.FullChainTests.test_colibri_manager_client_browser_http_first_fragment_before_done)",
+    "AssertionError: 3.0459999999729916 not less than 1.5",
+    "Ran 118 tests in 285.789s",
+    "FAILED (failures=1)"
+  ],
+  "chrome4": [
+    "Error: DOM deadline: document.querySelectorAll(\".working-slot\").length===3"
+  ],
+  "chrome5": [
+    "Error: DOM deadline: document.querySelector(\".reasoning-text\")?.textContent.length>500 && scrollDistance()<=3"
+  ],
+  "chrome6": [
+    "Studio Bridge Chrome scenario PASS",
+    "[Error: EBUSY: resource busy or locked, unlink '{T}/tmp/chrome6/studio-bridge-TEWjCs/chrome-3/Local State8b62bf1c-0990-4f92-9dfe-e97d1964f57f.tmp'] {"
+  ],
+  "qa1": [
+    "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    'malformed',\n    'pwsh',\n-   'windows-powershell',\n    'wrong-arguments',\n    'wrong-icon',\n    'wrong-target'\n  ]\n"
+  ],
+  "qa3": [
+    "The input did not match the regular expression /test-model.*CUDA.*BUSY.*65536/. Input:\n\n's1 · BUSY · test-model · CUDA · 65536 ток.'\n"
+  ],
+  "qa5": [
+    "  59 |  … $p.WaitForExit(90000)) { throw 'Electron QA exceeded its deadline.' }",
+    "     | Electron QA exceeded its deadline."
+  ],
+  "qa6": [
+    "  59 |  … $p.WaitForExit(90000)) { throw 'Electron QA exceeded its deadline.' }",
+    "     | Electron QA exceeded its deadline."
+  ],
+  "qa7": [
+    "  59 |  … $p.WaitForExit(90000)) { throw 'Electron QA exceeded its deadline.' }",
+    "     | Electron QA exceeded its deadline."
+  ],
+  "package2": [
+    "ERROR: test_pending_preserves_grants_and_unknown_settings (__main__.Package.test_pending_preserves_grants_and_unknown_settings)",
+    "KeyError: 'pending'",
+    "Ran 8 tests in 38.686s",
+    "FAILED (errors=1)"
+  ],
+  "package3": [
+    "FAIL: test_pending_preserves_grants_and_unknown_settings (__main__.Package.test_pending_preserves_grants_and_unknown_settings)",
+    "AssertionError: Lists differ: ['desktop-observer', 'extra'] != ['extra', 'desktop-observer']",
+    "Ran 10 tests in 44.197s",
+    "FAILED (failures=1)"
+  ],
+  "real2": [
+    "  'Colibri doctor · unavailable · Проверьте оба пути и доступность диагностики.'",
+    "Colibri doctor · unavailable · Проверьте оба пути и доступность диагностики."
+  ],
+  "dev3": [
+    "  16 |  … aitForExit(15000) -or $p.ExitCode -ne 0){throw 'Normal close failed'}",
+    "     | Normal close failed"
+  ],
+  "renameRed": [
+    "ERROR: test_windows_rename_contention (__main__.Package.test_windows_rename_contention)",
+    "KeyError: 'fields'",
+    "Ran 1 test in 2.899s",
+    "FAILED (errors=1)"
+  ],
+  "doctorRed": [
+    "FAIL: test_large_doctor_output_and_overflow (__main__.Package.test_large_doctor_output_and_overflow)",
+    "AssertionError: 'unavailable' != 'warning'",
+    "Ran 1 test in 31.016s",
+    "FAILED (failures=1)"
+  ]
+}

@@ -1,0 +1,1 @@
+PASS dev launcher exact manifest, new empty profile, window and normal exit PID=31900

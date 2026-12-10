@@ -1,0 +1,21 @@
+{
+  "results": [
+    {
+      "path_length": 86,
+      "case": "ascii path",
+      "target_exists": true,
+      "target_type": "System.String",
+      "status": "PASS",
+      "stage": "Save and readback"
+    },
+    {
+      "path_length": 95,
+      "case": "Кириллица и пробелы",
+      "target_exists": true,
+      "target_type": "System.String",
+      "status": "PASS",
+      "stage": "Save and readback"
+    }
+  ],
+  "scope": "historical WScript.Shell diagnostic only"
+}

@@ -1,0 +1,2 @@
+# Keep the exact evidence bytes across Windows and GitHub checkouts.
+* -text

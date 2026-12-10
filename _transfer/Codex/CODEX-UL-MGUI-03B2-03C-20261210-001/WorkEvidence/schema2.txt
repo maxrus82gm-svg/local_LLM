@@ -1,0 +1,6 @@
+test_exact_schema_if_validator_available (test_client_bridge.BridgeTests.test_exact_schema_if_validator_available) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 1.277s
+
+OK

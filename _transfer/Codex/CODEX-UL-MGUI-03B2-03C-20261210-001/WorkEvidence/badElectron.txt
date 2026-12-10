@@ -1,0 +1,5 @@
+Exception: {REPO}/Manager_Ultra_LLM/Desktop/Build-Desktop.ps1:29
+Line |
+  29 |  … igests[$Architecture]) { throw 'Electron archive SHA-256 mismatch.' }
+     |                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Electron archive SHA-256 mismatch.

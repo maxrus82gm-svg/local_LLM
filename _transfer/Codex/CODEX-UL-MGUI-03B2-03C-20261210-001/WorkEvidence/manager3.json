@@ -1,0 +1,18 @@
+{
+  "status": "PASS",
+  "tests": 491,
+  "failures": 0,
+  "errors": 0,
+  "skips": 0,
+  "expected_failures": 0,
+  "unexpected_successes": 0,
+  "exit_code": 0,
+  "failure_details": [],
+  "seconds": 266.955,
+  "scope": "OFFLINE SOURCE / synthetic; no LIVE/EXE/LLM",
+  "base_head": "5ce9d19e3fd3083134322cd3129346f344fbefbb",
+  "github_sha": null,
+  "github_run_id": null,
+  "python": "3.12.10",
+  "tested_runner_sha256": "f08775578a2ab6d85acaca424f70abc71fe96cd33af1922ce2270b1fd2ed34a3"
+}

@@ -1,0 +1,24 @@
+test_cli_config_protocol_does_not_echo_digest_paths_or_claim_tls (test_setup_preflight.SetupPreflightTests.test_cli_config_protocol_does_not_echo_digest_paths_or_claim_tls) ... ok
+test_cli_inspect_protocol_returns_no_paths_or_activation (test_setup_preflight.SetupPreflightTests.test_cli_inspect_protocol_returns_no_paths_or_activation) ... ok
+test_cli_rejects_bad_schema_unknown_keys_duplicate_json_oversize (test_setup_preflight.SetupPreflightTests.test_cli_rejects_bad_schema_unknown_keys_duplicate_json_oversize) ... ok
+test_config_uses_explicit_slots_and_canonical_acl_port_rules (test_setup_preflight.SetupPreflightTests.test_config_uses_explicit_slots_and_canonical_acl_port_rules) ... ok
+test_control_vpn_unknown_field_and_plaintext_token_denied (test_setup_preflight.SetupPreflightTests.test_control_vpn_unknown_field_and_plaintext_token_denied) ... ok
+test_empty_model_directory_is_observation_not_compatibility (test_setup_preflight.SetupPreflightTests.test_empty_model_directory_is_observation_not_compatibility) ... ok
+test_existing_runner_source_contract_and_no_execution (test_setup_preflight.SetupPreflightTests.test_existing_runner_source_contract_and_no_execution) ... ok
+test_in_memory_config_uses_canonical_loader_rules_without_write (test_setup_preflight.SetupPreflightTests.test_in_memory_config_uses_canonical_loader_rules_without_write) ... ok
+test_invalid_source_rejected_without_exception_text (test_setup_preflight.SetupPreflightTests.test_invalid_source_rejected_without_exception_text) ... ok
+test_missing_cli_flag_and_stop_protocol_rejected (test_setup_preflight.SetupPreflightTests.test_missing_cli_flag_and_stop_protocol_rejected) ... ok
+test_missing_marker_rejected (test_setup_preflight.SetupPreflightTests.test_missing_marker_rejected) ... ok
+test_model_inventory_bounded_by_directory_count (test_setup_preflight.SetupPreflightTests.test_model_inventory_bounded_by_directory_count) ... ok
+test_model_inventory_bounded_by_entry_budget (test_setup_preflight.SetupPreflightTests.test_model_inventory_bounded_by_entry_budget) ... ok
+test_model_markers_count_without_opening_weights_or_metadata (test_setup_preflight.SetupPreflightTests.test_model_markers_count_without_opening_weights_or_metadata) ... ok
+test_oversized_source_rejected_before_read (test_setup_preflight.SetupPreflightTests.test_oversized_source_rejected_before_read) ... ok
+test_relative_and_traversal_paths_rejected (test_setup_preflight.SetupPreflightTests.test_relative_and_traversal_paths_rejected) ... ok
+test_reparse_attribute_rejected_and_no_source_read (test_setup_preflight.SetupPreflightTests.test_reparse_attribute_rejected_and_no_source_read) ... ok
+test_same_tls_path_and_duplicate_grants_rejected (test_setup_preflight.SetupPreflightTests.test_same_tls_path_and_duplicate_grants_rejected) ... ok
+test_wrong_version_rejected (test_setup_preflight.SetupPreflightTests.test_wrong_version_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 2.841s
+
+OK
