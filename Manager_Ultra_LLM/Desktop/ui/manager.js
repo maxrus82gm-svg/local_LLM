@@ -138,7 +138,7 @@
   function form(){
     const value=id=>$(id).value.trim();
     const fields=Object.fromEntries(setupKeys.map(k=>[k,value("setup-"+k)]));
-    for(const key of ["bind_host","tls_mode","cert_file","key_file","client_id","client_digest"])fields[key]=value(key);
+    for(const key of ["bind_host","tls_mode","cert_file","key_file","client_id","client_digest","doctor_model","doctor_engine"])fields[key]=value(key);
     fields.listen_port=Number(value("listen_port"));fields.renew=$("renew").checked;
     fields.allowed_client_ips=value("allowed_client_ips").split(",").map(x=>x.trim()).filter(Boolean);
     fields.slots=value("slots").split(/\r?\n/).filter(x=>x.trim()).map(line=>{
@@ -153,7 +153,7 @@
     const f=data.fields;
     if(!f)return;
     for(const k of setupKeys)$("setup-"+k).value=f[k];
-    for(const k of ["bind_host","listen_port","tls_mode","cert_file","key_file","client_id","client_digest"])$(k).value=f[k];
+    for(const k of ["bind_host","listen_port","tls_mode","cert_file","key_file","client_id","client_digest","doctor_model","doctor_engine"])$(k).value=f[k];
     $("renew").checked=false;
     $("allowed_client_ips").value=f.allowed_client_ips.filter(x=>x!==f.bind_host).join(", ");
     $("slots").value=f.slots.map(s=>s.slot_id+" "+s.api_port+(s.protected?" *":"")).join("\n");
@@ -163,11 +163,13 @@
   }
   function proofText(p){
     const m=p.models;
+    const doctor=p.doctor?"\nColibri doctor · "+p.doctor.state+" · "+
+      (Object.entries(p.doctor.checks).map(([k,v])=>k+" "+v).join(", ")||"Проверьте оба пути и доступность диагностики."):"";
     return p.version+" · версия и справка serve проверены. Вычисления не запускались.\n"+
       "Папок моделей с признаками файлов "+m.with_metadata_markers+" из "+m.directories+
       (m.complete?"":" · просмотр неполный")+". Совместимость весов не проверена.\n"+
       (p.port==="owned"?"Порт принадлежит ядру.":"Адрес и порт доступны.")+
-      (p.tls?" TLS проверен до "+p.tls.expires+". SHA-256 "+p.tls.fingerprint:" Сертификат будет создан и проверен при сохранении.");
+      (p.tls?" TLS проверен. Срок до "+p.tls.expires+". SHA-256 "+p.tls.fingerprint:" Сертификат будет создан и проверен при сохранении.")+doctor;
   }
   async function command(op,initial=false){
     if(commandBusy||preview)return;
@@ -192,6 +194,7 @@
         reload:"Настройки загружены.",refresh:"Состояние обновлено.",check:"Проверка без сохранения.",
         save:result.pending?"Сохранено для следующего запуска.":"Настройки сохранены."};
       feedback(dest,(state[op]||"")+(result.proof?"\n"+proofText(result.proof):""));
+      if(result.proof?.doctor&&result.proof.doctor.state!=="ok")$(dest).dataset.error="true";
     }catch(error){
       core={error:error.message};feedback(dest,errorText(error.message),true);
     }finally{

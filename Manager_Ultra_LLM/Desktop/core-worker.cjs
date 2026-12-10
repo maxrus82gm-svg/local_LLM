@@ -44,7 +44,9 @@ function createWorker(resources,profile){
     const run=()=>new Promise(resolve=>{
       if(closed)return resolve({error:"worker_unavailable"});
       if(!child)connect();
-      const timer=setTimeout(reset,75000);
+      // Two CLI probes (12 s each), optional doctor (30 s) and CNG (20 s)
+      // have separate deadlines. Leave time for profile I/O and cleanup.
+      const timer=setTimeout(reset,95000);
       active=data=>{clearTimeout(timer);active=null;resolve(data);};
       child.stdin.write(line);
     });

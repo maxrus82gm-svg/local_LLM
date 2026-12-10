@@ -3,7 +3,9 @@ import copy
 import hashlib
 import ipaddress
 import json
+import os
 from pathlib import Path
+import re
 import secrets
 import socket
 import subprocess
@@ -19,7 +21,8 @@ CONFIG = 'manager.json'
 VIEWER = 'desktop-observer'
 FIELDS = ('manager_id', 'display_name', 'colibri_root', 'models_root', 'bind_host',
           'listen_port', 'allowed_client_ips', 'slots')
-OPTIONS = ('tls_mode', 'cert_file', 'key_file', 'renew', 'client_id', 'client_digest')
+OPTIONS = ('tls_mode', 'cert_file', 'key_file', 'renew', 'client_id', 'client_digest',
+           'doctor_model', 'doctor_engine')
 
 
 def digest(data):
@@ -48,20 +51,22 @@ def public(cfg):
                      for s in current['slots']]
     mode = current['desktop']['tls_mode']
     return dict(data, tls_mode=mode, renew=False, client_id='', client_digest='',
+                doctor_model=current['desktop'].get('doctor_model', ''),
+                doctor_engine=current['desktop'].get('doctor_engine', ''),
                 cert_file=current['cert_file'] if mode == 'pem' else '',
                 key_file=current['key_file'] if mode == 'pem' else '')
 
 
-def probe(command, cwd):
+def probe(command, cwd, *, env=None, diagnostic=False):
     # Never use PATH, shell interpolation or inherited stdin. Drain a bounded
     # amount even when a broken launcher floods stdout. Only stop our own probe.
-    with subprocess.Popen(command, cwd=cwd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+    with subprocess.Popen(command, cwd=cwd, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                           stderr=subprocess.STDOUT, creationflags=subprocess.CREATE_NO_WINDOW) as child:
         output = []
         thread = threading.Thread(target=lambda: output.append(child.stdout.read(65537)), daemon=True)
         thread.start()
         try:
-            if child.wait(timeout=12) != 0:
+            if child.wait(timeout=30 if diagnostic else 12) not in ((0, 1) if diagnostic else (0,)):
                 raise Rejected('colibri_probe_failed')
         except subprocess.TimeoutExpired:
             child.kill()
@@ -70,6 +75,30 @@ def probe(command, cwd):
         if not output or len(output[0]) > 65536:
             raise Rejected('colibri_probe_failed')
         return output[0]
+
+
+def doctor(fields, command, cwd):
+    """Optional Colibri diagnostic, independent of launch admission and model control."""
+    model, engine = fields['doctor_model'], fields['doctor_engine']
+    if not model and not engine:
+        return None
+    try:
+        checked_stat(local_path(model), True)
+        checked_stat(local_path(engine), False)
+        raw = probe(command + ['doctor', '--model', model, '--json'], cwd,
+                    env=dict(os.environ, COLI_ENGINE=engine), diagnostic=True)
+        report = json.loads(raw)
+        checks = {}
+        for item in report['checks']:
+            if (not re.fullmatch(r'[a-z0-9_.-]{1,60}', item['id'])
+                    or item['status'] not in ('pass', 'warn', 'fail', 'skip')):
+                raise ValueError()
+            checks[item['id']] = item['status']
+        if not checks or report['status'] not in ('ok', 'warning', 'error'):
+            raise ValueError()
+        return dict(state=report['status'], checks=checks)
+    except (OSError, ValueError, TypeError, KeyError):
+        return dict(state='unavailable', checks={})
 
 
 def inspect(fields, cwd):
@@ -87,7 +116,7 @@ def inspect(fields, cwd):
     help_text = probe(command + ['serve', '--help'], cwd)
     if not all(x in help_text for x in (b'--model', b'--port', b'--ctx')):
         raise Rejected('colibri_probe_failed')
-    return dict(version=version.decode(), models=models)
+    return dict(version=version.decode(), models=models, doctor=doctor(fields, command, cwd))
 
 
 def port_check(cfg, running=None):
@@ -142,7 +171,7 @@ def commit(p, old, updated):
 def prepare(p, old, fields, *, save, running):
     if (type(fields) is not dict or set(fields) != set(FIELDS + OPTIONS)
             or fields['tls_mode'] not in ('auto', 'pem') or type(fields['renew']) is not bool
-            or any(type(fields[k]) is not str for k in ('client_id', 'client_digest', 'cert_file', 'key_file'))):
+            or any(type(fields[k]) is not str for k in OPTIONS if k != 'renew')):
         raise Rejected('invalid_fields')
     host = str(ipaddress.ip_address(fields['bind_host']))
     if '%' in host or type(fields['allowed_client_ips']) is not list:
@@ -170,7 +199,11 @@ def prepare(p, old, fields, *, save, running):
     prepare_candidate(desired)
     for grant in grants:
         grant['snapshot_only'] = True
-    desired['desktop'] = {'version': 1, 'tls_mode': mode}
+    # A second edit before restart must retain newly requested client grants.
+    if old and old['desktop'].get('pending'):
+        grants.extend(c for c in previous['clients'] if c['client_id'] != VIEWER)
+    desired['desktop'] = dict(version=1, tls_mode=mode, doctor_model=fields['doctor_model'],
+                              doctor_engine=fields['doctor_engine'])
     candidate = merge(old, desired)
     port = port_check(candidate, old if running else None)
     proof = inspect(fields, p.root)

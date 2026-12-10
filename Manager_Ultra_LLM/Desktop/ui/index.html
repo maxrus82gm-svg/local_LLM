@@ -131,6 +131,10 @@
           <p class="muted" id="setup-status" role="status" aria-live="polite">Проверка отдельного профиля…</p>
           <button type="button" class="btn primary" id="save-setup" disabled>Сохранить черновик этих четырёх полей</button>
           <div id="core-settings" hidden>
+            <details><summary>Проверить конкретную модель и исполняемый файл движка</summary>
+              <p class="muted">Необязательно. Заполните оба пути для штатной диагностики coli doctor. Она проверяет файлы и план размещения без генерации. Результат не выдаёт разрешения на запуск модели.</p>
+              <div class="field-grid"><label class="field">Папка подготовленной модели (.colibri)<input id="doctor_model"></label><label class="field">Файл движка для этой модели (.exe)<input id="doctor_engine"></label></div>
+            </details>
             <h2>2. Сеть и слоты</h2>
             <p class="muted">По умолчанию доступ локальный. Для LAN укажите собственный частный IP узла и разрешённые IP клиентов. Адрес узла добавляется для окна Manager. Для доступа нужен также отдельный ключ.</p>
             <div class="field-grid">
