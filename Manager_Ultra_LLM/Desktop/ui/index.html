@@ -26,8 +26,8 @@
       <button id="nav-settings" class="nav-item" data-page="settings" type="button" aria-label="Настройки" title="Настройки"><span class="nav-icon" aria-hidden="true">⚙</span><span class="nav-label">Настройки</span></button>
     </nav>
     <div class="sidebar-bottom">
-      <div class="local-state"><span class="status-dot" aria-hidden="true"></span><span class="side-label"><b>Локальное окно</b><small>Без подключения к ядру</small></span></div>
-      <p class="side-label version">MANAGER · MGUI-03A</p>
+      <div class="local-state"><span class="status-dot" aria-hidden="true"></span><span class="side-label"><b>Локальное окно</b><small id="side-core">Без подключения к ядру</small></span></div>
+      <p class="side-label version">MANAGER · MGUI-03C</p>
     </div>
   </aside>
   <main class="workspace" id="workspace">
@@ -45,8 +45,15 @@
       <section id="page-overview" class="page" aria-labelledby="overview-title">
         <div class="hero">
           <div><p class="eyebrow">ЛОКАЛЬНЫЙ ВЫЧИСЛИТЕЛЬНЫЙ УЗЕЛ</p><h1 id="overview-title">Нейрополис <span>Manager</span></h1><p class="sub">Состояние сервера, модели и ресурсы в одном окне.</p></div>
-          <div class="actions"><button type="button" class="btn primary" data-operation disabled title="Подключение штатного lifecycle — следующий этап">▶ Запустить Manager</button><button type="button" class="btn secondary" data-operation disabled title="Не подключено к ядру">■ Остановить</button></div>
+          <div class="actions core-actions">
+            <button type="button" class="btn primary" id="core-start" data-operation disabled>▶ Запустить Manager</button>
+            <button type="button" class="btn secondary" id="core-restart" data-operation disabled>↻ Перезапустить</button>
+            <button type="button" class="btn secondary" id="core-stop" data-operation disabled>■ Остановить</button>
+          </div>
         </div>
+        <div class="core-line"><strong id="core-state">Состояние ядра не проверено</strong>
+          <button type="button" class="btn secondary" id="core-refresh" disabled>Обновить</button></div>
+        <p id="core-feedback" role="status" class="muted"></p>
         <div class="metrics" aria-label="Ресурсы компьютера">
           <article class="metric"><span>ПРОЦЕССОР</span><strong id="metric-cpu">—</strong><small id="metric-cpu-note">Не измерено</small><span class="meter" aria-hidden="true"><i id="bar-cpu"></i></span></article>
           <article class="metric"><span>ОПЕРАТИВНАЯ ПАМЯТЬ</span><strong id="metric-ram">—</strong><small id="metric-ram-note">Не измерено</small><span class="meter" aria-hidden="true"><i id="bar-ram"></i></span></article>
@@ -66,7 +73,7 @@
           <div class="divider"></div>
           <div class="manager-footer"><label class="check"><input type="checkbox" data-operation disabled> Автозапуск с Windows</label><button class="btn secondary" id="open-models" type="button">Открыть модели →</button></div>
         </article>
-        <p class="footnote">MGUI-02a · только чтение ресурсов. Интерфейс пока не запускает и не перенастраивает Manager.</p>
+        <p class="footnote">Закрытие окна оставляет ядро работающим. Остановка завершает обслуживание после текущих запросов. Модели отдельно не останавливаются.</p>
       </section>
       <section id="page-models" class="page" aria-labelledby="models-title" hidden>
         <div class="hero">
@@ -112,8 +119,9 @@
       </section>
       <section id="page-settings" class="page" aria-labelledby="settings-title" hidden>
         <div class="hero"><div><p class="eyebrow">ПРИЛОЖЕНИЕ</p><h1 id="settings-title">Настройки <span>Manager</span></h1><p class="sub">Локальная оболочка, запуск и интеграция с действующим ядром.</p></div></div>
-        <article class="card"><h2>Оболочка</h2><dl class="details"><div><dt>Тип</dt><dd>Electron · отдельное окно</dd></div><div><dt>Вид</dt><dd>Тёмный · Neuropolis</dd></div><div><dt>Режим</dt><dd id="settings-mode">OFFLINE · интерфейс</dd></div><div><dt>Ядро Manager</dt><dd>Не подключено</dd></div></dl><p class="muted">Закрытие окна не завершает Manager или модели. Параметры запуска и автозапуска не меняются.</p></article>
-        <article class="card lower" id="setup-card"><h2>Первоначальная настройка · 1 из 3</h2><p class="muted">Создайте отдельный черновик. Выберите папки через диалог Windows для проверки доступности каталога и структуры Colibri. Ручной ввод сохраняется без проверки наличия. Версия, совместимость, TLS, порты и запуск ядра — следующие шаги.</p>
+        <article class="card"><h2>Оболочка</h2><dl class="details"><div><dt>Тип</dt><dd>Electron · отдельное окно</dd></div><div><dt>Вид</dt><dd>Тёмный · Neuropolis</dd></div><div><dt>Режим</dt><dd id="settings-mode">OFFLINE · интерфейс</dd></div><div><dt>Ядро Manager</dt><dd id="settings-core">Не подключено</dd></div></dl><p class="muted">Закрытие окна не завершает Manager или модели. Параметры запуска и автозапуска не меняются.</p></article>
+        <article class="card lower" id="setup-card"><h2>1. Узел и каталоги</h2>
+          <p class="muted">Укажите доверенную папку Colibri. При проверке и сохранении Manager выполнит в ней команды coli --version и coli serve --help с вашими правами. Модели не загружаются.</p>
           <div class="field-grid" id="setup-fields">
             <div class="field"><label for="setup-manager_id">Идентификатор Manager (латиница)</label><input id="setup-manager_id" maxlength="64" autocomplete="off"></div>
             <div class="field"><label for="setup-display_name">Отображаемое имя</label><input id="setup-display_name" maxlength="160" autocomplete="off"></div>
@@ -121,7 +129,30 @@
             <div class="field"><label for="setup-models_root">Каталог моделей (локальный абсолютный путь)</label><input id="setup-models_root" maxlength="1024" autocomplete="off" aria-describedby="check-models_root"><button type="button" class="btn secondary" id="pick-models_root" disabled>Выбрать папку…</button><small id="check-models_root" class="folder-check" role="status" data-state="unchecked">Не проверено</small></div>
           </div>
           <p class="muted" id="setup-status" role="status" aria-live="polite">Проверка отдельного профиля…</p>
-          <button type="button" class="btn primary" id="save-setup" disabled>Сохранить черновик</button>
+          <button type="button" class="btn primary" id="save-setup" disabled>Сохранить черновик этих четырёх полей</button>
+          <div id="core-settings" hidden>
+            <h2>2. Сеть и слоты</h2>
+            <p class="muted">По умолчанию доступ локальный. Для LAN укажите собственный частный IP узла и разрешённые IP клиентов. Адрес узла добавляется для окна Manager. Для доступа нужен также отдельный ключ.</p>
+            <div class="field-grid">
+              <label class="field">IP узла<input id="bind_host" value="127.0.0.1"></label>
+              <label class="field">Порт HTTPS · 1024–65535<input id="listen_port" type="number" value="8443" min="1024" max="65535"></label>
+              <label class="field">Дополнительные IP через запятую<input id="allowed_client_ips"></label>
+              <label class="field">Слоты · по одному на строку, ID и порт через пробел. Добавьте * для защиты<textarea id="slots" rows="3">slot1 8001</textarea></label>
+            </div>
+            <h2>3. Защита TLS</h2>
+            <label class="field">Сертификат<select id="tls_mode"><option value="auto">Создать в профиле для IP узла · 365 дней</option><option value="pem">Использовать существующие файлы PEM</option></select></label>
+            <div id="tls-files" class="field-grid" hidden><label class="field">Путь к сертификату с IP в SAN<input id="cert_file"></label><label class="field">Путь к закрытому ключу без пароля<input id="key_file"></label></div>
+            <label class="check" id="renew-line"><input type="checkbox" id="renew"> Выпустить новый сертификат при сохранении. Клиентам потребуется обновить доверие.</label>
+            <p class="muted" id="certificate"></p>
+            <details><summary>Добавить отдельный доступ Client к снимку состояния</summary>
+              <p class="muted">Необязательно. Укажите новый ID и SHA-256 случайного ключа Client длиной 32–249 символов. Сам ключ остаётся у Client. Доступ только к снимку выбранных слотов, без чата и управления. Существующие разрешения сохраняются.</p>
+              <div class="field-grid"><label class="field">Новый ID Client<input id="client_id" autocomplete="off"></label><label class="field">SHA-256 · 64 знака, нижний регистр<input id="client_digest" maxlength="64" autocomplete="off"></label></div>
+            </details>
+            <h2>4. Проверка и применение</h2>
+            <p class="muted">При работающем ядре изменения вступят в силу при следующем запуске. Для запуска вернитесь в «Обзор».</p>
+            <div class="actions"><button class="btn secondary" id="core-check" type="button">Проверить</button><button class="btn primary" id="core-save" type="button">Сохранить настройки</button><button class="btn secondary" id="core-reload" type="button">Загрузить сохранённые</button></div>
+            <p class="muted" id="setup-proof" role="status"></p>
+          </div>
         </article>
       </section>
     </div>

@@ -91,6 +91,11 @@ function projectManager(snapshot,identity,now=Date.now()) {
   const m=snapshot.memory;
   const ram=m?.state==="live"&&finite(m.total_gib)&&m.total_gib>0&&finite(m.free_gib)&&m.free_gib<=m.total_gib?
     {total:m.total_gib,free:m.free_gib}:null;
-  return {id:identity.manager_id,name:boundedText(snapshot.display_name)||identity.manager_id,stamp,ram,gpu,slots:validControl?rows:null};
+  const models=Array.isArray(snapshot.models)?snapshot.models.slice(0,100).flatMap(item=>{
+    const name=boundedText(item?.directory_name);
+    return name&&item.evidence==="files_present_unverified"&&typeof item.metadata_detected==="boolean"?
+      [{name,metadata:item.metadata_detected}]:[];
+  }):null;
+  return {id:identity.manager_id,name:boundedText(snapshot.display_name)||identity.manager_id,stamp,ram,gpu,models,slots:validControl?rows:null};
 }
 module.exports={cpuLoad,readLocalHardware,projectManager};

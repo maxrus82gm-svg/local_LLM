@@ -613,6 +613,8 @@ def validate_config(raw):
             raise ValueError("Invalid pairing_admin role")
         if type(client.get("control_models", False)) is not bool:
             raise ValueError("Invalid control_models role")
+        if type(client.get("snapshot_only", False)) is not bool:
+            raise ValueError("Invalid snapshot_only role")
         if client.get("allowed_models") is not None and (type(client["allowed_models"]) is not list
                 or any(type(k) is not str or k not in __import__('resource_catalog').initial_catalogue()
                        for k in client["allowed_models"])):
@@ -928,6 +930,11 @@ def make_handler(config_file, config, inbox, *, controller=None):
                     return None
             elif self.client_address[0] not in current["allowed_client_ips"]:
                 self._reply(403, {"error": "source_not_permitted"})
+                return None
+            principal = _authorized_client(current, self.headers.get("Authorization", ""))
+            if principal and principal.get("snapshot_only") and (
+                    self.command != "GET" or self.path != "/v1/snapshot"):
+                self._reply(403, {"error": "snapshot_only"})
                 return None
             return controller.runtime_config(current)
 
@@ -1404,7 +1411,7 @@ def vpn_listener_loop(config_file, config, handler, stopped):
             return
 
 
-def run(config_file):
+def run(config_file, *, on_listening=None):
     config = load_config(config_file)
     inbox = PairingInbox()
     controller = ModelControl(config)
@@ -1412,10 +1419,27 @@ def run(config_file):
     context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     context.minimum_version = ssl.TLSVersion.TLSv1_2
     context.load_cert_chain(config["cert_file"], config["key_file"])
-    server = ShortTimeoutManagerHTTPServer(
-        (config["bind_host"], config["listen_port"]), handler)
-    server.daemon_threads = True
-    server.socket = context.wrap_socket(server.socket, server_side=True)
+    address = (config["bind_host"], config["listen_port"])
+    server_type = ShortTimeoutManagerHTTPServer
+    if ipaddress.ip_address(address[0]).version == 6:
+        class IPv6Server(ShortTimeoutManagerHTTPServer):
+            address_family = socket.AF_INET6
+        server_type = IPv6Server
+    server = server_type(address, handler, bind_and_activate=False)
+    try:
+        if hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
+            server.allow_reuse_address = False
+            server.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        server.server_bind()
+        server.server_activate()
+        # Handshake after accept with the request timeout, so an idle TCP peer
+        # cannot wedge serve_forever or graceful shutdown in SSL_accept.
+        server.socket = context.wrap_socket(server.socket, server_side=True,
+                                            do_handshake_on_connect=False)
+        server.daemon_threads = on_listening is None
+    except Exception:
+        server.server_close()
+        raise
     _LOG.info("Manager %s listening securely at %s:%d",
               config["manager_id"], config["bind_host"], config["listen_port"])
     stop_watchdog = threading.Event()
@@ -1430,6 +1454,8 @@ def run(config_file):
             args=(config_file, config, handler, stop_watchdog), name="manager-vpn", daemon=True)
         vpn_worker.start()
     try:
+        if on_listening is not None:
+            on_listening(server)
         server.serve_forever(poll_interval=0.5)
     finally:
         stop_watchdog.set()

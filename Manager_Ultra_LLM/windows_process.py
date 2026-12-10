@@ -193,7 +193,7 @@ class NativeWindows:
         self.checked(self.k.GlobalMemoryStatusEx(c.byref(info)), "RAM telemetry unknown")
         return {"total_gib": info.total / 2**30, "free_gib": info.available / 2**30}
 
-    def listeners(self):
+    def listeners(self, *, addresses=False):
         """IPv4 + IPv6 listening PID tables, including wildcard listeners."""
         dll = c.WinDLL("iphlpapi", use_last_error=True)
         query = dll.GetExtendedTcpTable
@@ -214,7 +214,12 @@ class NativeWindows:
                 raise WindowsError("Invalid listener inventory")
             for i in range(count):
                 row = (w.DWORD * words).from_buffer(buf, 4 + i * stride)
-                rows.append({"port": socket.ntohs(row[port_index] & 0xffff), "pid": int(row[pid_index])})
+                item = {"port": socket.ntohs(row[port_index] & 0xffff), "pid": int(row[pid_index])}
+                if addresses:
+                    raw = bytes(row)
+                    item["address"] = (socket.inet_ntop(socket.AF_INET, raw[4:8]) if family == 2
+                                       else socket.inet_ntop(socket.AF_INET6, raw[:16]))
+                rows.append(item)
         return rows
 
     def job_pids(self, job):

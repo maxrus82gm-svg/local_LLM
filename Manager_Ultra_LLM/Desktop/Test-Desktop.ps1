@@ -11,6 +11,8 @@ $build = (Resolve-Path -LiteralPath $BuildDirectory).Path
 $out = [IO.Path]::GetFullPath($EvidenceDirectory)
 if (Test-Path -LiteralPath $out) { throw 'Evidence directory must be new.' }
 New-Item -ItemType Directory -Path $out | Out-Null
+$env:NEUROPOLIS_DEV_PROFILE = Join-Path $out 'smoke-profile'
+New-Item -ItemType Directory -Path $env:NEUROPOLIS_DEV_PROFILE | Out-Null
 $checks = [Collections.Generic.List[object]]::new()
 function Add-Check([string]$Id,[string]$Status,[string]$Detail) {
     $checks.Add(@{id=$Id;status=$Status;detail=$Detail})
@@ -103,6 +105,10 @@ try {
             ConvertTo-Json -Depth 10 | Set-Content -LiteralPath (Join-Path $out 'package-results.json') -Encoding UTF8
         return
     }
+    $runtime=Join-Path $dist 'resources\python'
+    & (Join-Path $runtime 'python.exe') -I -B -c "import sys,ssl,sqlite3,desktop_host,live_manager; assert sys.flags.isolated and sys.version_info[:3]==(3,13,17)"
+    if ($LASTEXITCODE -ne 0) { throw 'Packaged Python smoke failed.' }
+    Add-Check 'MGUI-PYTHON-CORE' 'PASS' 'Isolated CPython imports TLS, SQLite and real Manager'
     Start-Checked $exe $dist $true
     Add-Check 'MGUI-PACKAGED-EXE' 'PASS' 'Real relocated executable launched expected native window and closed normally.'
     # Reproduce the old dispatch-layer setter against two controlled existing

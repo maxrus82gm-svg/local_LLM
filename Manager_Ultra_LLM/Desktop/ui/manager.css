@@ -13,3 +13,15 @@
 .observed-items{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:6px}.observed-items li{border-top:1px solid var(--line);padding:8px 0;color:var(--muted);font-size:12px;line-height:1.5;overflow-wrap:anywhere}
 
 .folder-check{font-size:11px;line-height:1.45;color:var(--muted);overflow-wrap:anywhere}.folder-check[data-state="folder_accessible"],.folder-check[data-state="colibri_layout_present"]{color:var(--green)}.folder-check[data-state="colibri_layout_missing"],.folder-check[data-state="folder_unavailable"],.folder-check[data-state="linked_path"],.folder-check[data-state="not_directory"],.folder-check[data-state="invalid_path"],.folder-check[data-state="folder_busy"]{color:var(--amber)}
+
+.core-line,.core-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.core-line{justify-content:space-between;font-size:13px;overflow-wrap:anywhere}
+#core-settings h2{margin:28px 0 12px;padding-top:18px;border-top:1px solid var(--line)}
+#core-settings select,#core-settings textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:#101721;color:inherit;font:inherit}
+#core-settings details,#renew-line{margin:18px 0;font-size:13px}
+#core-settings summary{cursor:pointer}
+#setup-proof,#core-feedback,#certificate{white-space:pre-line;overflow-wrap:anywhere;line-height:1.6}
+#setup-proof[data-error=true],#core-feedback[data-error=true]{color:var(--amber)}
+#setup-proof[data-error=false]{color:var(--green)}
+#core-settings [hidden]{display:none}
+#model-list .inventory{padding:12px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}

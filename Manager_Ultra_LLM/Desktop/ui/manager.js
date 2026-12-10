@@ -56,6 +56,7 @@
     $("save-setup").disabled=preview||setupBusy||!available;
     for(const key of setupKeys)$("setup-"+key).disabled=preview||setupBusy||!available;
     for(const key of folderKeys)$("pick-"+key).disabled=preview||setupBusy||!available;
+    drawCore();
   }
   async function loadSetup(){
     try{
@@ -84,6 +85,125 @@
     }catch(_){setupState="error";$("setup-status").textContent=setupErrors.save_failed;}
     finally{setupBusy=false;renderSetup();}
   }
+
+  let core=null,revision="",commandBusy=false;
+  const messages={
+    invalid_fields:"Проверьте адрес, порты, имена и формат слотов.",
+    invalid_local_path:"Нужен абсолютный локальный путь.",
+    core_config_rejected:"Ядро отклонило конфигурацию. Проверьте ID, адреса, порты, права и уникальность слотов.",
+    invalid_tls:"Не прошла проверка TLS. Проверьте срок, IP в SAN и соответствие ключа.",
+    certificate_creation_failed:"Windows не выпустила сертификат. Проверьте доступность PowerShell и CNG.",
+    private_acl:"Не подтверждены права на закрытый профиль. Проверьте владельца и ACL.",
+    address_or_port_busy:"Адрес недоступен или порт HTTPS занят. Проверьте IP и порт.",
+    colibri_version_mismatch:"Текущий адаптер ожидает Colibri 2.1.0.",
+    colibri_layout_missing:"Не найдены обязательные файлы Colibri.",
+    colibri_probe_failed:"Команда версии или справки Colibri завершилась с ошибкой.",
+    colibri_timeout:"Colibri не ответил за время проверки.",
+    models_unavailable:"Каталог моделей недоступен.",
+    profile_changed:"Настройки или экземпляр изменились. Обновите состояние и загрузите сохранённые настройки.",
+    client_exists:"Такой ID Client уже выдан. Укажите новый ID.",
+    startup_failed:"Ядро не запустилось. Проверьте сеть, TLS и закрытый журнал core.log.",
+    drain_pending:"Ядро завершает запросы. Проверьте состояние позже. Автоматического повтора не будет.",
+    identity_mismatch:"Принадлежность процесса не подтверждена.",
+    listener_mismatch:"Владелец порта не совпадает с процессом ядра.",
+    worker_unavailable:"Нет ответа комплектного Python. Проверьте комплект и профиль, затем обновите состояние.",
+    action_busy:"Другая операция ещё выполняется."
+  };
+  const errorText=key=>messages[key]||"Операция не подтверждена. Код "+key+".";
+  function feedback(id,text,error=false){
+    $(id).textContent=text;$(id).dataset.error=String(error);
+  }
+  function drawCore(){
+    const busy=preview||commandBusy||setupBusy, running=core?.state==="running";
+    const labels={running:"Ядро работает",stopped:"Ядро остановлено",draining:"Завершение запросов"};
+    let text=core?.error?errorText(core.error):labels[core?.state]||"Состояние ядра не подтверждено";
+    if(core?.configured===false)text="Ядро не настроено";
+    if(core?.pid)text+=" · PID "+core.pid;
+    if(core?.endpoint)text+=" · "+core.endpoint;
+    if(core?.pending)text+=" · изменения ждут перезапуска";
+    if(core?.transportError)text+=" · снимок недоступен ("+core.transportError+")";
+    for(const id of ["core-state","settings-core"])$(id).textContent=preview?"Пример · управление отключено":text;
+    $("side-core").textContent=preview?"Пример":running?"Процесс подтверждён":"См. состояние в обзоре";
+    $("core-start").disabled=busy||!core?.configured||core.state!=="stopped";
+    for(const op of ["stop","restart"])$("core-"+op).disabled=busy||!running;
+    $("core-refresh").disabled=busy||!core;
+    $("core-settings").hidden=!core||preview;
+    for(const el of $("core-settings").querySelectorAll("input,textarea,select,button"))el.disabled=busy;
+    $("preview-toggle").disabled=commandBusy;
+    $("setup-banner").hidden=preview||!!core?.configured||!["unconfigured","draft","error"].includes(setupState);
+    if(core?.configured)$("save-setup").disabled=true;
+    const pem=$("tls_mode").value==="pem";
+    $("tls-files").hidden=!pem;$("renew-line").hidden=pem;
+  }
+  function form(){
+    const value=id=>$(id).value.trim();
+    const fields=Object.fromEntries(setupKeys.map(k=>[k,value("setup-"+k)]));
+    for(const key of ["bind_host","tls_mode","cert_file","key_file","client_id","client_digest"])fields[key]=value(key);
+    fields.listen_port=Number(value("listen_port"));fields.renew=$("renew").checked;
+    fields.allowed_client_ips=value("allowed_client_ips").split(",").map(x=>x.trim()).filter(Boolean);
+    fields.slots=value("slots").split(/\r?\n/).filter(x=>x.trim()).map(line=>{
+      const match=/^(\S+)\s+(\d+)(?:\s+(\*))?$/.exec(line.trim());
+      if(!match)throw Error("invalid_fields");
+      return {slot_id:match[1],api_port:Number(match[2]),protected:!!match[3]};
+    });
+    return fields;
+  }
+  function fill(data){
+    revision=data.revision;
+    const f=data.fields;
+    if(!f)return;
+    for(const k of setupKeys)$("setup-"+k).value=f[k];
+    for(const k of ["bind_host","listen_port","tls_mode","cert_file","key_file","client_id","client_digest"])$(k).value=f[k];
+    $("renew").checked=false;
+    $("allowed_client_ips").value=f.allowed_client_ips.filter(x=>x!==f.bind_host).join(", ");
+    $("slots").value=f.slots.map(s=>s.slot_id+" "+s.api_port+(s.protected?" *":"")).join("\n");
+    $("certificate").textContent="Сертификат текущей конфигурации для Client · "+data.certificate;
+    $("setup-status").textContent=data.pending?"Открыты настройки следующего запуска.":"Открыта сохранённая конфигурация ядра.";
+    for(const key of folderKeys)folderStatus(key,"unchecked");
+  }
+  function proofText(p){
+    const m=p.models;
+    return p.version+" · версия и справка serve проверены. Вычисления не запускались.\n"+
+      "Папок моделей с признаками файлов "+m.with_metadata_markers+" из "+m.directories+
+      (m.complete?"":" · просмотр неполный")+". Совместимость весов не проверена.\n"+
+      (p.port==="owned"?"Порт принадлежит ядру.":"Адрес и порт доступны.")+
+      (p.tls?" TLS проверен до "+p.tls.expires+". SHA-256 "+p.tls.fingerprint:" Сертификат будет создан и проверен при сохранении.");
+  }
+  async function command(op,initial=false){
+    if(commandBusy||preview)return;
+    const edit=op==="check"||op==="save",dest=edit||op==="reload"?"setup-proof":"core-feedback";
+    commandBusy=true;setupBusy=true;renderSetup();
+    if(!initial)feedback(dest,"Выполняется проверка…");
+    stopObservation();drawObservation();
+    try{
+      const read=["read","reload","refresh"].includes(op);
+      const req=read?{op:"read"}:{op,revision,instance:core?.instance||""};
+      if(edit)req.fields=form();
+      const result=await window.managerCore.command(req);
+      if(result.unbound)return;
+      if(result.error)throw Error(result.error);
+      core=result;
+      if(op==="read"||op==="reload"||op==="save")fill(result);
+      if(!read&&!edit){
+        revision=result.revision;
+        $("certificate").textContent="Сертификат текущей конфигурации для Client · "+result.certificate;
+      }
+      const state={start:"Запуск подтверждён.",stop:"Ядро остановлено.",restart:"Новый процесс подтверждён.",
+        reload:"Настройки загружены.",refresh:"Состояние обновлено.",check:"Проверка без сохранения.",
+        save:result.pending?"Сохранено для следующего запуска.":"Настройки сохранены."};
+      feedback(dest,(state[op]||"")+(result.proof?"\n"+proofText(result.proof):""));
+    }catch(error){
+      core={error:error.message};feedback(dest,errorText(error.message),true);
+    }finally{
+      commandBusy=false;setupBusy=false;renderSetup();
+      if(core&&!preview&&!observing)toggleObservation();
+    }
+  }
+  for(const op of ["check","save","reload","refresh","start","stop","restart"])
+    $("core-"+op).addEventListener("click",()=>command(op));
+  $("tls_mode").addEventListener("change",drawCore);
+  $("setup-card").addEventListener("input",()=>feedback("setup-proof","Изменения ещё не проверены."));
+
   const narrow = matchMedia('(max-width:760px)');
   function setCollapsed(value) {
     $('shell').classList.toggle('collapsed',value);
@@ -122,6 +242,17 @@
     list.replaceChildren();
     $("model-empty").hidden=preview;
     $("model-count").textContent=preview?String(examples.length):"—";
+    if(!preview&&observation?.manager?.models){
+      const models=observation.manager.models;
+      $("model-count").textContent=String(models.length);
+      $("model-empty").hidden=models.length>0;
+      $("model-empty").textContent="Manager не сообщил о папках моделей.";
+      for(const row of models){
+        const item=document.createElement("div");item.className="inventory";
+        item.textContent=row.name+" · "+(row.metadata?"найдены признаки модели, совместимость не проверена":"папка без признаков модели");
+        list.append(item);
+      }
+    }else $("model-empty").textContent="Каталог пока не подключён.";
     if (preview) {
       for (const row of examples) {
         const button=document.createElement("button");
@@ -150,6 +281,8 @@
   const fmt=n=>num(n)?n.toFixed(1).replace(/\.0$/,""):"—";
   function drawObservation(){
     if(preview)return;
+    if(observation?.core)core=observation.core;
+    drawCore();drawModels();
     const local=observation?.local, manager=observation?.manager;
     const cpu=local?.cpu, ram=local?.ram, gpu=manager?.gpu, slots=manager?.slots;
     const metric=(id,label,note,percentage)=>{
@@ -258,5 +391,5 @@
   setCollapsed(narrow.matches||wideCollapsed);
   setPreview(false);
   showPage("overview");
-  loadSetup();
+  loadSetup().then(()=>command("read",true));
 })();

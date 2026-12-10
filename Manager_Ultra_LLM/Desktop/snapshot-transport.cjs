@@ -6,19 +6,21 @@ const {X509Certificate}=require("node:crypto");
 const {TextDecoder}=require("node:util");
 const {projectManager}=require("./observation.cjs");
 const ID=/^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$/;
-const ENDPOINT=/^https:\/\/127\.0\.0\.1:([1-9][0-9]{0,4})\/?$/;
+const ENDPOINT=/^https:\/\/(\[[0-9a-f:]+\]|[0-9.]+):([1-9][0-9]{0,4})\/?$/;
 const LIMIT=256*1024;
 class SnapshotError extends Error {
   constructor(code){super(code);this.name="SnapshotError";this.code=code;}
 }
-function createSnapshotReader(profile,{timeoutMs=6000}={}){
+function createSnapshotReader(profile,{timeoutMs=6000,ownedHost=null}={}){
   const bad=()=>{throw new SnapshotError("invalid_profile");};
   if(!profile||typeof profile!=="object"||Array.isArray(profile)||
       Object.keys(profile).sort().join(",")!=="ca,client_id,endpoint,manager_id,token"||
       typeof profile.manager_id!=="string"||!ID.test(profile.manager_id)||
       typeof profile.client_id!=="string"||!ID.test(profile.client_id)||
       typeof profile.endpoint!=="string")bad();
-  const match=ENDPOINT.exec(profile.endpoint),port=match?Number(match[1]):0;
+  const match=ENDPOINT.exec(profile.endpoint),port=match?Number(match[2]):0;
+  const host=match?.[1].replace(/^\[|\]$/g,"");
+  if(!host||!require("node:net").isIP(host)||host!==(ownedHost??"127.0.0.1"))bad();
   if(port<1024||port>65535||!Number.isSafeInteger(timeoutMs)||timeoutMs<100||timeoutMs>15000||
       typeof profile.token!=="string"||!/^[A-Za-z0-9._~-]{32,249}$/.test(profile.token)||
       typeof profile.ca!=="string"||profile.ca.length>16384||
@@ -36,8 +38,13 @@ function createSnapshotReader(profile,{timeoutMs=6000}={}){
     };
     timer=setTimeout(()=>finish("timeout"),timeoutMs);
     try{
-      request=https.request({hostname:"127.0.0.1",port,path:"/v1/snapshot",method:"GET",
-        agent:false,ca,rejectUnauthorized:true,minVersion:"TLSv1.2",
+      request=https.request({hostname:host,port,path:"/v1/snapshot",method:"GET",
+        agent:false,ca,rejectUnauthorized:true,minVersion:"TLSv1.2",allowPartialTrustChain:ownedHost!==null,
+        checkServerIdentity:(name,cert)=>{
+          const error=require("node:tls").checkServerIdentity(host,cert);
+          if(error)return error;
+          if(ownedHost!==null&&!new X509Certificate(ca).raw.equals(cert.raw))return Error("TLS identity");
+        },
         headers:{Accept:"application/json","Accept-Encoding":"identity",Authorization:"Bearer "+token}},
       response=>{
         response.once("error",()=>finish("transport"));

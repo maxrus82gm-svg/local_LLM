@@ -4,7 +4,8 @@
 param(
     [Parameter(Mandatory=$true)][ValidateSet('x64','arm64')][string]$Architecture,
     [Parameter(Mandatory=$true)][string]$OutputDirectory,
-    [string]$ElectronArchive
+    [string]$ElectronArchive,
+    [string]$PythonArchive
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
@@ -33,7 +34,23 @@ $resources = Join-Path $dist 'resources'
 $app = Join-Path $resources 'app'
 if (Test-Path -LiteralPath $app) { throw 'Unexpected app directory in vendor runtime.' }
 New-Item -ItemType Directory -Path $app,(Join-Path $app 'ui') | Out-Null
-foreach ($name in @('package.json','main.cjs','window.cjs','observation.cjs','snapshot-transport.cjs','setup-draft.cjs','setup-folders.cjs','preload.cjs','neuropolis.ico')) {
+$pyVersion = '3.13.17'
+$pyArch = if ($Architecture -eq 'x64') { 'amd64' } else { 'arm64' }
+$pyHashes = @{
+    amd64 = '9e35319bffedab8b36ad44d8f377cb4f1733bcec257a0b6d04d94f01486ddb38'
+    arm64 = '7b58787a047b400edbfcb539aa3cdb4e2ed77bf0f22cae42b7c01cedd7dd6614'
+}
+if (!$PythonArchive) {
+    $PythonArchive = Join-Path $out "python-$pyVersion-embed-$pyArch.zip"
+    Invoke-WebRequest "https://www.python.org/ftp/python/$pyVersion/python-$pyVersion-embed-$pyArch.zip" -OutFile $PythonArchive
+}
+$pyHash = (Get-FileHash -LiteralPath $PythonArchive -Algorithm SHA256).Hash.ToLowerInvariant()
+if ($pyHash -ne $pyHashes[$pyArch]) { throw 'CPython archive SHA-256 mismatch.' }
+$runtime = Join-Path $resources 'python'
+Expand-Archive -LiteralPath $PythonArchive -DestinationPath $runtime
+& python.exe -I -B (Join-Path $PSScriptRoot 'bundle_core.py') $runtime
+if ($LASTEXITCODE -ne 0) { throw 'Manager runtime closure failed.' }
+foreach ($name in @('package.json','main.cjs','window.cjs','core-worker.cjs','observation.cjs','snapshot-transport.cjs','setup-draft.cjs','setup-folders.cjs','preload.cjs','neuropolis.ico')) {
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot $name) -Destination (Join-Path $app $name)
 }
 foreach ($name in @('index.html','manager.css','manager.js')) {
@@ -58,7 +75,8 @@ $zipHash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvari
 $source = $env:GITHUB_SHA
 if (-not $source) { $source = 'local-unattested' }
 @{ source_sha=$source; architecture=$Architecture; electron=$version; electron_sha256=$actual
-   zip_sha256=$zipHash; scope='MGUI-03A.2 isolated draft and explicit folder chooser; default core unbound; not Manager installer; no project signing' } |
+   python=$pyVersion; python_sha256=$pyHash; zip_sha256=$zipHash
+   scope='MGUI-03B.2/03C portable Manager with independent Python core. No profile, models, installer or project signature.' } |
     ConvertTo-Json | Set-Content -LiteralPath (Join-Path $out 'build.json') -Encoding UTF8
 if (-not $ElectronArchive) { Remove-Item -LiteralPath $download }
 Write-Output ("DESKTOP_BUILD_PASS="+$dist)

@@ -1,6 +1,21 @@
+[CmdletBinding(DefaultParameterSetName='Current')]
+param(
+ [Parameter(ParameterSetName='Current')][string]$OutputDirectory,
+ [Parameter(ParameterSetName='Current')][string]$ElectronArchive,
+ [Parameter(ParameterSetName='Current')][string]$PythonArchive,
+ [Parameter(ParameterSetName='Current')][ValidateSet('x64','arm64')][string]$Architecture='x64',
+ [Parameter(ParameterSetName='Legacy',Mandatory)][switch]$Legacy196
+)
 $ErrorActionPreference='Stop'
 Set-StrictMode -Version Latest
 $root=$PSScriptRoot
+if (!$Legacy196) {
+    if (!$OutputDirectory) { $OutputDirectory=Join-Path $root ".runtime\current-$Architecture" }
+    $env:TEMP=$env:TMP=Join-Path ([IO.Path]::GetDirectoryName([IO.Path]::GetFullPath($OutputDirectory))) 'scratch'
+    New-Item -ItemType Directory -Force -Path $env:TEMP | Out-Null
+    & (Join-Path $root '..\Manager_Ultra_LLM\Desktop\Build-Desktop.ps1') -Architecture $Architecture -OutputDirectory $OutputDirectory -ElectronArchive $ElectronArchive -PythonArchive $PythonArchive
+    return
+}
 $src=Get-Content -LiteralPath (Join-Path $root 'SOURCE.json') -Raw | ConvertFrom-Json
 if ($src.source_commit -notmatch '^[0-9a-f]{40}$') { throw 'Invalid source pin' }
 $runtime=Join-Path $root '.runtime'

@@ -10,9 +10,8 @@ const nativeFolderPicker=(owner,kind)=>dialog.showOpenDialog(owner,{
   properties:["openDirectory","dontAddToRecent"]
 });
 
-async function createWindow({localReader=readLocalHardware,managerReader=null,managerProfile=null,setupStore=null,folderPicker=nativeFolderPicker}={}) {
-  // Trusted main-process provisioning only. Default launch remains disconnected;
-  // no automatic discovery of the installed Manager or Client credentials.
+async function createWindow({localReader=readLocalHardware,managerReader=null,managerProfile=null,setupStore=null,folderPicker=nativeFolderPicker,worker=null}={}) {
+  if(worker&&(managerReader||managerProfile))throw Error("Ambiguous observation source");
   if(managerProfile!==null){
     if(managerReader!==null)throw Error("Ambiguous observation source");
     managerReader=createSnapshotReader(managerProfile);
@@ -60,8 +59,7 @@ async function createWindow({localReader=readLocalHardware,managerReader=null,ma
   win.webContents.on("will-navigate", event => event.preventDefault());
   win.webContents.on("will-redirect", event => event.preventDefault());
   win.webContents.on("will-attach-webview", event => event.preventDefault());
-  // Observation remains read-only. Setup IPC can write only the isolated draft, never core config.
-  // managerReader/profile is a trusted main-process dependency; default launch remains unbound.
+  // Observation is read-only. Only explicit, authorized commands mutate the private profile.
   let pending=null;
   const channel="mgui:read-observation";
   const read=async(event,...args)=>{
@@ -79,7 +77,8 @@ async function createWindow({localReader=readLocalHardware,managerReader=null,ma
           }catch(_){}
         }
         // Local reader is internal; no private fields passed to renderer.
-        return {local:{cpu:local?.cpu??null,ram:local?.ram??null},manager};
+        const remote=worker?await worker.observe():{manager};
+        return {local:{cpu:local?.cpu??null,ram:local?.ram??null},...remote};
       })().finally(()=>{pending=null;});
     }
     return pending;
@@ -113,7 +112,13 @@ async function createWindow({localReader=readLocalHardware,managerReader=null,ma
     try{return await selectSetupFolder(args[0],kind=>folderPicker(win,kind));}
     finally{folderPending=false;}
   });
-  win.once("closed",()=>[channel,...setupChannels].forEach(c=>ipcMain.removeHandler(c)));
+  ipcMain.handle("mgui:core",async(event,...args)=>{
+    authorize(event);
+    if(args.length!==1)throw Error("Command denied");
+    if(!worker)return {unbound:true};
+    try{return await worker.command(args[0]);}catch(_){return {error:"worker_failure"};}
+  });
+  win.once("closed",()=>[channel,"mgui:core",...setupChannels].forEach(c=>ipcMain.removeHandler(c)));
   try {
     await win.loadFile(entry);
     win.show();
