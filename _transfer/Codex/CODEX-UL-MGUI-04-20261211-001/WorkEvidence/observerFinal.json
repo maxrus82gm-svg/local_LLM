@@ -1,0 +1,94 @@
+[
+  {
+    "event": "multi-manager",
+    "manager_count": 2,
+    "cpu": {
+      "model": "12th Gen Intel(R) Core(TM) i5-12400F",
+      "physical_cores": 6,
+      "logical_threads": 12,
+      "utilization_pct": 12.1
+    },
+    "ram": {
+      "total_gib": 31.83,
+      "available_gib": 13.43,
+      "used_gib": 18.4
+    },
+    "gpu": [
+      {
+        "id_scope": "hardware",
+        "name": "NVIDIA GeForce RTX 3070 Ti",
+        "dedicated_total_bytes": 8406433792,
+        "shared_limit_bytes": 17087787008,
+        "utilization_pct": 36,
+        "temperature_c": 40,
+        "dedicated_used_bytes": 3046379520,
+        "shared_used_bytes": 89903104,
+        "utilization_source": "NVML",
+        "dedicated_free_bytes": 5360054272,
+        "vram_total_bytes": 8589934592,
+        "vram_used_bytes": 3218857984,
+        "vram_free_bytes": 5371076608
+      }
+    ],
+    "sample_times": [
+      null,
+      1796979684.7953618,
+      1796979687.8580434,
+      1796979690.9318035
+    ]
+  },
+  {
+    "event": "system-reference",
+    "threads": 12,
+    "available_gib": 13.401859283447266,
+    "ram_gib": 31.82848358154297,
+    "cores": 6,
+    "load_pct": 29,
+    "nvidia_smi": [
+      {
+        "total_mib": 8192.0,
+        "used_mib": 2895.0,
+        "load_pct": 13.0,
+        "temp_c": 42.0
+      }
+    ]
+  },
+  {
+    "event": "fast-read-and-revocation"
+  },
+  {
+    "event": "packaged-client-chrome",
+    "managers": 2
+  },
+  {
+    "event": "disconnect-recovery"
+  },
+  {
+    "event": "ready-model",
+    "state": "ready",
+    "context": 512,
+    "authorized_model": true,
+    "mode": null,
+    "job_memory_known": false
+  },
+  {
+    "event": "generation",
+    "samples": 40,
+    "metrics": {
+      "current_tok_s": 3.115,
+      "request_mean_tok_s": 3.273,
+      "first_token_s": 2.81,
+      "prompt_tokens": 20,
+      "output_tokens": 46
+    }
+  },
+  {
+    "event": "snapshot-observer",
+    "state": "generating",
+    "shared_rate": true,
+    "request_counts_private": true
+  },
+  {
+    "event": "completed-request-cleared"
+  }
+]

@@ -428,6 +428,21 @@ function makeManager(row) {
     "Свободно " + formatNumber(memory.free_gib) + " GiB"
   ].join(" · ") : "Память: нет подтверждённых данных";
   top.append(node("span", "manager-memory-summary", memoryText));
+  if(online&&row.data?.scope==="hardware_only")top.append(node("span","manager-memory-summary","Доступны только показатели оборудования"));
+  const telemetry=online?row.data?.telemetry:null;
+  if(telemetry?.schema==="neuropolis.telemetry.v1"&&telemetry.manager_id===row.manager_id){
+    for(const source of [telemetry.cpu,telemetry.gpu]){
+      if(source?.state!=="live"||Date.now()/1000-source.sampled_at>15)continue;
+      const label=source===telemetry.cpu ? source.value?.model+" · CPU "+(source.value?.utilization_pct??"—")+"%" :
+        Array.isArray(source.value)?source.value.map(g=>g.name+" · GPU "+(g.utilization_pct??"—")+"% · VRAM "+
+          (Number.isFinite(g.dedicated_used_bytes)?formatNumber(g.dedicated_used_bytes/2**30):"—")+" GiB").join(" / "):"";
+      if(label){
+        const line=node("span","manager-memory-summary",label);
+        line.dataset.telemetryExpiry=String((source.sampled_at+15)*1000);
+        top.append(line);
+      }
+    }
+  }
   top.append(node("span", "status-pill" + (online ? "" : " offline"), online ? "● ONLINE" : "● OFFLINE"));
   card.append(top);
   const body = node("div", "manager-body");
@@ -791,6 +806,9 @@ setInterval(() => {
       renderChatControls();
     } else renderLiveStatus();
     renderModelPerformance();
+  }
+  for(const item of document.querySelectorAll("[data-telemetry-expiry]")){
+    if(Date.now()>Number(item.dataset.telemetryExpiry))item.remove();
   }
   if (!statusSampleTime || performance.now()-statusSampleTime>7000) {
     for(const label of document.querySelectorAll(".slot-performance.model-performance-live")) {

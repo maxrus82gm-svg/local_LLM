@@ -11,7 +11,7 @@ const LIMIT=256*1024;
 class SnapshotError extends Error {
   constructor(code){super(code);this.name="SnapshotError";this.code=code;}
 }
-function createSnapshotReader(profile,{timeoutMs=6000,ownedHost=null}={}){
+function createSnapshotReader(profile,{timeoutMs=6000,ownedHost=null,hardwareOnly=false}={}){
   const bad=()=>{throw new SnapshotError("invalid_profile");};
   if(!profile||typeof profile!=="object"||Array.isArray(profile)||
       Object.keys(profile).sort().join(",")!=="ca,client_id,endpoint,manager_id,token"||
@@ -38,7 +38,7 @@ function createSnapshotReader(profile,{timeoutMs=6000,ownedHost=null}={}){
     };
     timer=setTimeout(()=>finish("timeout"),timeoutMs);
     try{
-      request=https.request({hostname:host,port,path:"/v1/snapshot",method:"GET",
+      request=https.request({hostname:host,port,path:hardwareOnly?"/v1/snapshot/hardware":"/v1/snapshot",method:"GET",
         agent:false,ca,rejectUnauthorized:true,minVersion:"TLSv1.2",allowPartialTrustChain:ownedHost!==null,
         checkServerIdentity:(name,cert)=>{
           const error=require("node:tls").checkServerIdentity(host,cert);

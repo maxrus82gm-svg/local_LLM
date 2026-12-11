@@ -1,0 +1,201 @@
+{
+  "task_id": "CODEX-UL-MGUI-04-20261211-001",
+  "author": "Codex",
+  "reviewer": "independent coordinator PENDING",
+  "head": "9793769cdd18eb424093876a1562741feef5279f",
+  "document_base": "9322076ab04edfbcd71d9cb7a6ec28d6dcf982ae",
+  "tested_diff_sha256": "6529f8cf186cf24a28bfcf0d68a86426aef3372fdc9688132c3e47a45cff4e71",
+  "source_manifest_sha256": "582d5f5dc080e7c24bfbd2db3f2b08a2d8344792490b0f519ff1c5c84a5baf32",
+  "files": [
+    {
+      "path": ".gitattributes",
+      "bytes": 8,
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da"
+    },
+    {
+      "path": "application.patch",
+      "bytes": 79621,
+      "sha256": "6529f8cf186cf24a28bfcf0d68a86426aef3372fdc9688132c3e47a45cff4e71"
+    },
+    {
+      "path": "commands.json",
+      "bytes": 19489,
+      "sha256": "098b8f4c17d24c9093742634951df937c8df9c57fc16e57f777c1c10db34d387"
+    },
+    {
+      "path": "README.md",
+      "bytes": 19812,
+      "sha256": "32d45f52e1df3f1df30ae832a8593267db592cf1dca570a8ce4231c38133f154"
+    },
+    {
+      "path": "source.json",
+      "bytes": 45533,
+      "sha256": "582d5f5dc080e7c24bfbd2db3f2b08a2d8344792490b0f519ff1c5c84a5baf32"
+    },
+    {
+      "path": "tests/Client_Ultra_LLM/test_browser_manager_telemetry.mjs",
+      "bytes": 1120,
+      "sha256": "49a24329861dabf0d0d1d60e9c51ccde29de872c0261e8092d6de04474575735"
+    },
+    {
+      "path": "tests/Client_Ultra_LLM/test_manager_telemetry.py",
+      "bytes": 1604,
+      "sha256": "20aafe7fb848e553fb39a1cf46d8ffa29b493983e58351e8e3efa796c6a5db0d"
+    },
+    {
+      "path": "tests/Manager_Ultra_LLM/Desktop/qa/observation.test.cjs",
+      "bytes": 7385,
+      "sha256": "2d7d213368c404043c1ef7f44055b591d9b92a75b99e5a1dc9a9d093cbf749fe"
+    },
+    {
+      "path": "tests/Manager_Ultra_LLM/Desktop/qa/observe-cost.ps1",
+      "bytes": 780,
+      "sha256": "045bc4d8bfcd67d2544e6bfdc431667d7efceabb249265eeb68d392efcba2cbd"
+    },
+    {
+      "path": "tests/Manager_Ultra_LLM/Desktop/qa/real-manager.mjs",
+      "bytes": 13662,
+      "sha256": "90a2a072f9c07568b3fb380e277c58b235104e3448e61995252dbc15d996a01f"
+    },
+    {
+      "path": "tests/Manager_Ultra_LLM/Desktop/qa/runner.cjs",
+      "bytes": 21869,
+      "sha256": "0e7a7bd0da1740f48706a6ff0ef50ce55281db53564ce7498f4f9e324144d053"
+    },
+    {
+      "path": "tests/Manager_Ultra_LLM/Desktop/qa/telemetry-home.py",
+      "bytes": 15114,
+      "sha256": "75673429207cf1841f58125d922525fbe5b538b208096c59fa66e1b9746737c6"
+    },
+    {
+      "path": "tests/Manager_Ultra_LLM/test_engine_telemetry.py",
+      "bytes": 4228,
+      "sha256": "d2d35af47f67eb60ec48a3090617b2f38cd14c9ccb296000631e3d8ecd219195"
+    },
+    {
+      "path": "tools/record.py",
+      "bytes": 570,
+      "sha256": "3edc669bd66aec624d999574490634f9df63b9d86dcf3a14c72301994684d8b9"
+    },
+    {
+      "path": "tools/verify_candidate.py",
+      "bytes": 2979,
+      "sha256": "a733f245b750c2647ff42530faa0a5232d762bd5ecc2e2b3c33ec3b729113d7b"
+    },
+    {
+      "path": "tools/verify_client.py",
+      "bytes": 1874,
+      "sha256": "01be6d9a02d7976b989933dc56c3777a73b4a975bca9e6c6c5aad42df11a7917"
+    },
+    {
+      "path": "tools/verify_transfer.py",
+      "bytes": 1634,
+      "sha256": "296c55f8ab4c9188751e2dc20ec615a8c207f54615df997a8ca87a7d280f8f93"
+    },
+    {
+      "path": "WorkEvidence/arm-static.json",
+      "bytes": 237,
+      "sha256": "f31a828c8867cd57a5059931c89cce0f9445b92b4cb77b097597978ddd9cb007"
+    },
+    {
+      "path": "WorkEvidence/chrome.json",
+      "bytes": 2965,
+      "sha256": "98a1c6c5439fbda80e88551cb2ba55603067c6be5521e4a0cfe4bf35d5ea5a7a"
+    },
+    {
+      "path": "WorkEvidence/client-build.json",
+      "bytes": 217,
+      "sha256": "d0f00f2369fba3465d5da7f4e25759326c31d161f5125ddf44f4a290594e0860"
+    },
+    {
+      "path": "WorkEvidence/clientFinal.json",
+      "bytes": 486,
+      "sha256": "203585d1c7c12c66682dd1478695180a65b863686f2e66b70f2ae87ade5312f7"
+    },
+    {
+      "path": "WorkEvidence/electron-ui.json",
+      "bytes": 951,
+      "sha256": "4fe31168943a44b879dcec7f011373d2b79bdd89782b1745c16f819a81cf791b"
+    },
+    {
+      "path": "WorkEvidence/generationFinal.json",
+      "bytes": 1626,
+      "sha256": "f63551ab83eac7fccbc3091c43ebac159c34d64fd41ed8824baa15296cb4027e"
+    },
+    {
+      "path": "WorkEvidence/https-contract.json",
+      "bytes": 1625,
+      "sha256": "75c17b1bdac271b4e797da83c187c29b9b8486d6515c1b05a1dfcfeaa62b0396"
+    },
+    {
+      "path": "WorkEvidence/index.json",
+      "bytes": 8508,
+      "sha256": "039bba08e4cb0c42e2589352dd51d071345f8fd90b504007b3489631efea51d4"
+    },
+    {
+      "path": "WorkEvidence/logs.json",
+      "bytes": 103079,
+      "sha256": "d129af7614c23b7766206b8614adef3e7fc350dc5adb2f6c353e4292bb3ceabb"
+    },
+    {
+      "path": "WorkEvidence/manager-builds.json",
+      "bytes": 11291,
+      "sha256": "2b38d64140e1506cc70af6f7b4e6d20d68b223f0da869f09e5f8e06bfb5b9442"
+    },
+    {
+      "path": "WorkEvidence/managerFinal.json",
+      "bytes": 486,
+      "sha256": "42ebc7af91e28ceff6177765758780e6c900e268ea29e45e1f347a1800e9deb5"
+    },
+    {
+      "path": "WorkEvidence/observerFinal.json",
+      "bytes": 2028,
+      "sha256": "923a9ae9eaa356ca230b97518244b0e741d0373a587a954299b9f486668f02d4"
+    },
+    {
+      "path": "WorkEvidence/overview-crop.png",
+      "bytes": 74605,
+      "sha256": "634e598bbe6203b93d22929760029d7e60827a9c03d4923ce1947aa2732ef7ac"
+    },
+    {
+      "path": "WorkEvidence/pairFinal.json",
+      "bytes": 1694,
+      "sha256": "b331ba88a51442a7d0966340a848776c8e2a80bd438d448b7c970625f66e9a47"
+    },
+    {
+      "path": "WorkEvidence/pairRepeat.json",
+      "bytes": 1899,
+      "sha256": "893f8b395097328bff6a1db60cb30b5de0d85217c3d7730793afcf05dcae6932"
+    },
+    {
+      "path": "WorkEvidence/real-desktop.json",
+      "bytes": 2922,
+      "sha256": "02afce95ad467e13175814a7e5ccec7ac7c70020757d83d7b88b9dbabe2ae5aa"
+    },
+    {
+      "path": "WorkEvidence/retention-receipt.json",
+      "bytes": 211,
+      "sha256": "403249d99ec95f9537c9a10eb2293f3d50ee02f9aba409540980848399098b6b"
+    },
+    {
+      "path": "WorkEvidence/rotation.json",
+      "bytes": 463,
+      "sha256": "ef10f60e5417412ea72f07f2128af5788e5ba12a655fe5c46f2f0c35efb2695a"
+    },
+    {
+      "path": "WorkEvidence/soak.json",
+      "bytes": 12407,
+      "sha256": "7e01d4beb8233348fbac330ff03804697a137e12b9cb1d056e595703d5713e51"
+    },
+    {
+      "path": "WorkEvidence/teardown.json",
+      "bytes": 71,
+      "sha256": "f824c5025bea28952bc038251446c68b106b635046b46494370eb9c7d78475b8"
+    },
+    {
+      "path": "WorkEvidence/x64-package.json",
+      "bytes": 757,
+      "sha256": "f2d533e8adf23a288de8eecb9bfd079ed79379e0751ad1346ea1281d75a87c9f"
+    }
+  ]
+}

@@ -1,0 +1,650 @@
+{
+  "environment": {
+    "cwd": "<WORKSPACE>",
+    "scratch": "Test/CODEX-UL-MGUI-04-20261211-001",
+    "python": "3.12.10 / packaged 3.13.17",
+    "electron": "45.5.0",
+    "portable_client": "Python3.12 x64 / PyInstaller 6.16.0",
+    "TEMP/TMP": "<TASK>/tmp",
+    "APPDATA/LOCALAPPDATA": "<TASK>/roaming and local (real profiles in own test folders)",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "fixture": "<COLIBRI_ROOT>, <MODELS_ROOT>, <MODEL_METADATA>, <ENGINE_EXE> are read-only HOME inputs",
+    "MGUI_TELEMETRY_SOAK": "1 for soak",
+    "Chrome": "isolated UL_QA_ROOT for each regression",
+    "OPENSSL_CONF": "task-local empty config",
+    "PSExecutionPolicyPreference": "RemoteSigned process scope for QA, existing machine/user policies untouched"
+  },
+  "runs": [
+    {
+      "name": "build",
+      "utc": "2026-12-11T08:38:10.846665+00:00",
+      "cwd": "<WORKSPACE>",
+      "cmd": [
+        "<PWSH7>",
+        "-NoProfile",
+        "-File",
+        "Dev_Test_manager_client/Build-Test-Manager.ps1",
+        "-OutputDirectory",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-20261211-001/b3",
+        "-Architecture",
+        "x64",
+        "-ElectronArchive",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001/assets/electron.zip",
+        "-PythonArchive",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001/assets/python-amd64.zip"
+      ],
+      "exit": 0,
+      "seconds": 17.795
+    },
+    {
+      "name": "ui",
+      "utc": "2026-12-11T08:38:28.700396+00:00",
+      "cwd": "<WORKSPACE>",
+      "cmd": [
+        "<PWSH7>",
+        "-NoProfile",
+        "-File",
+        "<WORKSPACE>/Manager_Ultra_LLM/Desktop/Test-Desktop.ps1",
+        "-BuildDirectory",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-20261211-001/b3",
+        "-EvidenceDirectory",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-20261211-001/q9",
+        "-Architecture",
+        "x64"
+      ],
+      "exit": 1,
+      "seconds": 93.28
+    },
+    {
+      "name": "real",
+      "utc": "2026-12-11T08:40:02.085142+00:00",
+      "cwd": "<WORKSPACE>",
+      "cmd": [
+        "node",
+        "<WORKSPACE>/Manager_Ultra_LLM/Desktop/qa/real-manager.mjs",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-20261211-001/b3/NeuropolisManager-win-x64",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-20261211-001/real5",
+        "<COLIBRI_ROOT>",
+        "<MODELS_ROOT>",
+        "<PY312>",
+        "<MODEL_METADATA>",
+        "<ENGINE_EXE>"
+      ],
+      "exit": 0,
+      "seconds": 21.681
+    },
+    {
+      "name": "package",
+      "utc": "2026-12-11T08:40:23.829247+00:00",
+      "cwd": "<WORKSPACE>",
+      "cmd": [
+        "<PY312>",
+        "-B",
+        "<WORKSPACE>/Manager_Ultra_LLM/Desktop/qa/test_packaged_core.py",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-20261211-001/b3/NeuropolisManager-win-x64",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-20261211-001/pkg5"
+      ],
+      "exit": 0,
+      "seconds": 50.081
+    },
+    {
+      "name": "generation",
+      "utc": "2026-12-11T08:40:58.169502+00:00",
+      "cwd": "<WORKSPACE>",
+      "cmd": [
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-20261211-001/b3/NeuropolisManager-win-x64/resources/python/python.exe",
+        "-I",
+        "-B",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/qa/telemetry-home.py",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-20261211-001/live1",
+        "<COLIBRI_ROOT>",
+        "<MODELS_ROOT>",
+        "<MODEL_METADATA>",
+        "<ENGINE_EXE>",
+        "<PY312>",
+        "--generate"
+      ],
+      "exit": 1,
+      "seconds": 20.417
+    },
+    {
+      "name": "live2",
+      "utc": "2026-12-11T08:41:36.416380+00:00",
+      "cwd": "<WORKSPACE>",
+      "cmd": [
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-20261211-001/b3/NeuropolisManager-win-x64/resources/python/python.exe",
+        "-I",
+        "-B",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/qa/telemetry-home.py",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-20261211-001/live2",
+        "<COLIBRI_ROOT>",
+        "<MODELS_ROOT>",
+        "<MODEL_METADATA>",
+        "<ENGINE_EXE>",
+        "<PY312>",
+        "--generate"
+      ],
+      "exit": 1,
+      "seconds": 20.677
+    },
+    {
+      "name": "manager",
+      "utc": "2026-12-11T08:38:16.026137+00:00",
+      "cwd": "<WORKSPACE>",
+      "cmd": [
+        "<PY312>",
+        "-B",
+        "<WORKSPACE>/Manager_Ultra_LLM/test_gate2_hardening.py",
+        "--suite",
+        "Manager_Ultra_LLM",
+        "--minimum",
+        "330",
+        "--output",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-20261211-001/log/manager.json"
+      ],
+      "exit": 1,
+      "seconds": 261.375
+    },
+    {
+      "name": "live3",
+      "utc": "2026-12-11T08:42:30.090333+00:00",
+      "cwd": "<WORKSPACE>",
+      "cmd": [
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-20261211-001/b3/NeuropolisManager-win-x64/resources/python/python.exe",
+        "-I",
+        "-B",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/qa/telemetry-home.py",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-20261211-001/live3",
+        "<COLIBRI_ROOT>",
+        "<MODELS_ROOT>",
+        "<MODEL_METADATA>",
+        "<ENGINE_EXE>",
+        "<PY312>",
+        "--generate"
+      ],
+      "exit": 0,
+      "seconds": 45.301
+    },
+    {
+      "name": "client",
+      "utc": "2026-12-11T08:42:37.467441+00:00",
+      "cwd": "<WORKSPACE>",
+      "cmd": [
+        "<PY312>",
+        "-B",
+        "<WORKSPACE>/Manager_Ultra_LLM/test_gate2_hardening.py",
+        "--suite",
+        "Client_Ultra_LLM",
+        "--minimum",
+        "49",
+        "--output",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-20261211-001/log/client.json"
+      ],
+      "exit": 0,
+      "seconds": 105.815
+    },
+    {
+      "name": "contract",
+      "utc": "2026-12-11T08:44:23.481447+00:00",
+      "cwd": "<WORKSPACE>",
+      "cmd": [
+        "<PY312>",
+        "-B",
+        "<WORKSPACE>/Manager_Ultra_LLM/Desktop/qa/snapshot-contract.py",
+        "--repo",
+        "<WORKSPACE>",
+        "--scratch",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-20261211-001/contract2",
+        "--openssl",
+        "C:\\Program Files\\Git\\usr\\bin\\openssl.exe",
+        "--evidence",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-20261211-001/contract2/result.json"
+      ],
+      "exit": 0,
+      "seconds": 2.949
+    },
+    {
+      "name": "node",
+      "utc": "2026-12-11T08:44:26.490763+00:00",
+      "cwd": "<WORKSPACE>",
+      "cmd": [
+        "node",
+        "--test",
+        "<WORKSPACE>/Manager_Ultra_LLM/Desktop/qa/observation.test.cjs",
+        "<WORKSPACE>/Manager_Ultra_LLM/Desktop/qa/setup-draft.test.cjs",
+        "<WORKSPACE>/Manager_Ultra_LLM/Desktop/qa/setup-folders.test.cjs"
+      ],
+      "exit": 0,
+      "seconds": 0.74
+    },
+    {
+      "name": "gate",
+      "utc": "2026-12-11T08:44:27.281688+00:00",
+      "cwd": "<WORKSPACE>",
+      "cmd": [
+        "<PWSH7>",
+        "-NoProfile",
+        "-File",
+        "<WORKSPACE>/Manager_Ultra_LLM/Desktop/qa/Test-UiResultGate.ps1"
+      ],
+      "exit": 0,
+      "seconds": 0.597
+    },
+    {
+      "name": "buildFinal",
+      "utc": "2026-12-11T08:46:53.244391+00:00",
+      "cwd": "<WORKSPACE>",
+      "cmd": [
+        "<PWSH7>",
+        "-NoProfile",
+        "-File",
+        "Dev_Test_manager_client/Build-Test-Manager.ps1",
+        "-OutputDirectory",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-20261211-001/final-x64",
+        "-Architecture",
+        "x64",
+        "-ElectronArchive",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001/assets/electron.zip",
+        "-PythonArchive",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001/assets/python-amd64.zip"
+      ],
+      "exit": 0,
+      "seconds": 15.92
+    },
+    {
+      "name": "buildArm",
+      "utc": "2026-12-11T08:46:59.416317+00:00",
+      "cwd": "<WORKSPACE>",
+      "cmd": [
+        "<PWSH7>",
+        "-NoProfile",
+        "-File",
+        "Dev_Test_manager_client/Build-Test-Manager.ps1",
+        "-OutputDirectory",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-20261211-001/final-arm64",
+        "-Architecture",
+        "arm64",
+        "-ElectronArchive",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001/assets/arm.zip",
+        "-PythonArchive",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001/assets/python-arm64.zip"
+      ],
+      "exit": 0,
+      "seconds": 31.655
+    },
+    {
+      "name": "armQA",
+      "utc": "2026-12-11T08:47:31.126336+00:00",
+      "cwd": "<WORKSPACE>",
+      "cmd": [
+        "<PWSH7>",
+        "-NoProfile",
+        "-File",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/Test-Desktop.ps1",
+        "-BuildDirectory",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-20261211-001/final-arm64",
+        "-EvidenceDirectory",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-20261211-001/armQA",
+        "-Architecture",
+        "arm64"
+      ],
+      "exit": 0,
+      "seconds": 4.105
+    },
+    {
+      "name": "compare",
+      "utc": "2026-12-11T08:47:35.281855+00:00",
+      "cwd": "<WORKSPACE>",
+      "cmd": [
+        "python",
+        "-B",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-20261211-001/verify_candidate.py",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-20261211-001/final-x64",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-20261211-001/final-arm64"
+      ],
+      "exit": 0,
+      "seconds": 5.506
+    },
+    {
+      "name": "packageFinal",
+      "utc": "2026-12-11T08:47:40.837735+00:00",
+      "cwd": "<WORKSPACE>",
+      "cmd": [
+        "<PY312>",
+        "-B",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/qa/test_packaged_core.py",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-20261211-001/final-x64/NeuropolisManager-win-x64",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-20261211-001/pkgFinal"
+      ],
+      "exit": 0,
+      "seconds": 48.534
+    },
+    {
+      "name": "chrome1",
+      "utc": "2026-12-11T08:48:11.801820+00:00",
+      "cwd": "<WORKSPACE>",
+      "cmd": [
+        "node",
+        "Client_Ultra_LLM/test_browser_control_stream.mjs"
+      ],
+      "exit": 0,
+      "seconds": 25.533
+    },
+    {
+      "name": "generationFinal",
+      "utc": "2026-12-11T08:48:01.789542+00:00",
+      "cwd": "<WORKSPACE>",
+      "cmd": [
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-20261211-001/final-x64/NeuropolisManager-win-x64/resources/python/python.exe",
+        "-I",
+        "-B",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/qa/telemetry-home.py",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-20261211-001/generationFinal",
+        "<COLIBRI_ROOT>",
+        "<MODELS_ROOT>",
+        "<MODEL_METADATA>",
+        "<ENGINE_EXE>",
+        "<PY312>",
+        "--generate"
+      ],
+      "exit": 0,
+      "seconds": 48.259
+    },
+    {
+      "name": "chrome3",
+      "utc": "2026-12-11T08:48:37.554248+00:00",
+      "cwd": "<WORKSPACE>",
+      "cmd": [
+        "node",
+        "Client_Ultra_LLM/test_browser_stream_source.mjs"
+      ],
+      "exit": 0,
+      "seconds": 20.648
+    },
+    {
+      "name": "soak",
+      "utc": "2026-12-11T08:47:09.269375+00:00",
+      "cwd": "<WORKSPACE>",
+      "cmd": [
+        "node",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/qa/real-manager.mjs",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-20261211-001/final-x64/NeuropolisManager-win-x64",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-20261211-001/soak",
+        "<COLIBRI_ROOT>",
+        "<MODELS_ROOT>",
+        "<PY312>",
+        "<MODEL_METADATA>",
+        "<ENGINE_EXE>"
+      ],
+      "exit": 0,
+      "seconds": 159.382
+    },
+    {
+      "name": "uiFinal",
+      "utc": "2026-12-11T08:49:48.705241+00:00",
+      "cwd": "<WORKSPACE>",
+      "cmd": [
+        "<PWSH7>",
+        "-NoProfile",
+        "-File",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/Test-Desktop.ps1",
+        "-BuildDirectory",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-20261211-001/final-x64",
+        "-EvidenceDirectory",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-20261211-001/uiFinal",
+        "-Architecture",
+        "x64"
+      ],
+      "exit": 0,
+      "seconds": 69.798
+    },
+    {
+      "name": "chrome7",
+      "utc": "2026-12-11T08:48:58.267655+00:00",
+      "cwd": "<WORKSPACE>",
+      "cmd": [
+        "node",
+        "Client_Ultra_LLM/test_browser_slots_source.mjs"
+      ],
+      "exit": 0,
+      "seconds": 140.609
+    },
+    {
+      "name": "chrome8",
+      "utc": "2026-12-11T08:51:18.938421+00:00",
+      "cwd": "<WORKSPACE>",
+      "cmd": [
+        "node",
+        "Client_Ultra_LLM/test_browser_independent_chats.mjs"
+      ],
+      "exit": 0,
+      "seconds": 38.424
+    },
+    {
+      "name": "nodeNew",
+      "utc": "2026-12-11T08:52:40.022700+00:00",
+      "cwd": "<WORKSPACE>",
+      "cmd": [
+        "node",
+        "--test",
+        "<WORKSPACE>/Manager_Ultra_LLM/Desktop/qa/observation.test.cjs",
+        "<WORKSPACE>/Manager_Ultra_LLM/Desktop/qa/setup-draft.test.cjs",
+        "<WORKSPACE>/Manager_Ultra_LLM/Desktop/qa/setup-folders.test.cjs"
+      ],
+      "exit": 0,
+      "seconds": 2.511
+    },
+    {
+      "name": "contractRetry",
+      "utc": "2026-12-11T08:52:42.634642+00:00",
+      "cwd": "<WORKSPACE>",
+      "cmd": [
+        "<PY312>",
+        "-B",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/qa/snapshot-contract.py",
+        "--repo",
+        "<WORKSPACE>",
+        "--scratch",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-20261211-001/contract-run2",
+        "--openssl",
+        "C:/Program Files/Git/usr/bin/openssl.exe",
+        "--evidence",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-20261211-001/contract-run2/result.json"
+      ],
+      "exit": 0,
+      "seconds": 2.972
+    },
+    {
+      "name": "chrome9",
+      "utc": "2026-12-11T08:51:57.421164+00:00",
+      "cwd": "<WORKSPACE>",
+      "cmd": [
+        "node",
+        "Client_Ultra_LLM/test_browser_studio_bridge.mjs"
+      ],
+      "exit": 0,
+      "seconds": 56.708
+    },
+    {
+      "name": "managerFinal",
+      "utc": "2026-12-11T08:48:06.270679+00:00",
+      "cwd": "<WORKSPACE>",
+      "cmd": [
+        "<PY312>",
+        "-B",
+        "<WORKSPACE>/Manager_Ultra_LLM/test_gate2_hardening.py",
+        "--suite",
+        "Manager_Ultra_LLM",
+        "--minimum",
+        "330",
+        "--output",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-20261211-001/log/managerFinal.json"
+      ],
+      "exit": 0,
+      "seconds": 362.021
+    },
+    {
+      "name": "clientBuild",
+      "utc": "2026-12-11T08:55:07.040426+00:00",
+      "cwd": "<WORKSPACE>",
+      "cmd": [
+        "<PWSH7>",
+        "-NoProfile",
+        "-File",
+        "Client_Ultra_LLM/Build-Portable.ps1",
+        "-BuilderPython",
+        "<WORKSPACE>\\Test\\CODEX-UL-R5-MULTI-LLM-CONTROL-ENTER-20261119-001\\scratch\\portable-toolchain\\venv\\Scripts\\python.exe",
+        "-OutputRoot",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-20261211-001/client-build",
+        "-ReleaseName",
+        "Neuropolis_Client_MGUI04_x64"
+      ],
+      "exit": 0,
+      "seconds": 18.673
+    },
+    {
+      "name": "clientFinal",
+      "utc": "2026-12-11T08:54:08.353952+00:00",
+      "cwd": "<WORKSPACE>",
+      "cmd": [
+        "<PY312>",
+        "-B",
+        "<WORKSPACE>/Manager_Ultra_LLM/test_gate2_hardening.py",
+        "--suite",
+        "Client_Ultra_LLM",
+        "--minimum",
+        "49",
+        "--output",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-20261211-001/log/clientFinal.json"
+      ],
+      "exit": 0,
+      "seconds": 142.852
+    },
+    {
+      "name": "nodeFinal",
+      "utc": "2026-12-11T08:56:31.262347+00:00",
+      "cwd": "<WORKSPACE>",
+      "cmd": [
+        "node",
+        "--test",
+        "<WORKSPACE>/Manager_Ultra_LLM/Desktop/qa/observation.test.cjs",
+        "<WORKSPACE>/Manager_Ultra_LLM/Desktop/qa/setup-draft.test.cjs",
+        "<WORKSPACE>/Manager_Ultra_LLM/Desktop/qa/setup-folders.test.cjs"
+      ],
+      "exit": 0,
+      "seconds": 0.677
+    },
+    {
+      "name": "gateFinal",
+      "utc": "2026-12-11T08:56:31.994991+00:00",
+      "cwd": "<WORKSPACE>",
+      "cmd": [
+        "<PWSH7>",
+        "-NoProfile",
+        "-File",
+        "<WORKSPACE>/Manager_Ultra_LLM/Desktop/qa/Test-UiResultGate.ps1"
+      ],
+      "exit": 0,
+      "seconds": 0.469
+    },
+    {
+      "name": "contractFinal",
+      "utc": "2026-12-11T08:56:32.514329+00:00",
+      "cwd": "<WORKSPACE>",
+      "cmd": [
+        "<PY312>",
+        "-B",
+        "<WORKSPACE>/Manager_Ultra_LLM/Desktop/qa/snapshot-contract.py",
+        "--repo",
+        "<WORKSPACE>",
+        "--scratch",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-20261211-001/contract2",
+        "--openssl",
+        "C:\\Program Files\\Git\\usr\\bin\\openssl.exe",
+        "--evidence",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-20261211-001/contract2/result.json"
+      ],
+      "exit": 0,
+      "seconds": 2.246
+    },
+    {
+      "name": "pairFinal",
+      "utc": "2026-12-11T08:57:15.364080+00:00",
+      "cwd": "<WORKSPACE>",
+      "cmd": [
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-20261211-001/final-x64/NeuropolisManager-win-x64/resources/python/python.exe",
+        "-I",
+        "-B",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/qa/telemetry-home.py",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-20261211-001/pairFinal",
+        "<COLIBRI_ROOT>",
+        "<MODELS_ROOT>",
+        "<MODEL_METADATA>",
+        "<ENGINE_EXE>",
+        "<PY312>",
+        "--generate",
+        "--client-exe",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-20261211-001/client-build/Neuropolis_Client_MGUI04_x64/UltraLLMClient.exe"
+      ],
+      "exit": 0,
+      "seconds": 52.357
+    },
+    {
+      "name": "pairRepeat",
+      "utc": "2026-12-11T08:58:33.876450+00:00",
+      "cwd": "<WORKSPACE>",
+      "cmd": [
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-20261211-001/final-x64/NeuropolisManager-win-x64/resources/python/python.exe",
+        "-I",
+        "-B",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/qa/telemetry-home.py",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-20261211-001/pairRepeat",
+        "<COLIBRI_ROOT>",
+        "<MODELS_ROOT>",
+        "<MODEL_METADATA>",
+        "<ENGINE_EXE>",
+        "<PY312>",
+        "--generate",
+        "--client-exe",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-20261211-001/client-build/Neuropolis_Client_MGUI04_x64/UltraLLMClient.exe"
+      ],
+      "exit": 0,
+      "seconds": 51.65
+    },
+    {
+      "name": "clientZip",
+      "utc": "2026-12-11T09:02:06.213863+00:00",
+      "cwd": "<WORKSPACE>",
+      "cmd": [
+        "<WORKSPACE>\\Test\\CODEX-UL-R5-MULTI-LLM-CONTROL-ENTER-20261119-001\\scratch\\portable-toolchain\\venv\\Scripts\\python.exe",
+        "-B",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-20261211-001/verify_client.py",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-20261211-001/client-build/Neuropolis_Client_MGUI04_x64"
+      ],
+      "exit": 0,
+      "seconds": 1.123
+    },
+    {
+      "name": "observerFinal",
+      "utc": "2026-12-11T09:01:21.629250+00:00",
+      "cwd": "<WORKSPACE>",
+      "cmd": [
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-20261211-001/final-x64/NeuropolisManager-win-x64/resources/python/python.exe",
+        "-I",
+        "-B",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/qa/telemetry-home.py",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-20261211-001/observerFinal",
+        "<COLIBRI_ROOT>",
+        "<MODELS_ROOT>",
+        "<MODEL_METADATA>",
+        "<ENGINE_EXE>",
+        "<PY312>",
+        "--generate",
+        "--client-exe",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-20261211-001/client-build/Neuropolis_Client_MGUI04_x64/UltraLLMClient.exe"
+      ],
+      "exit": 0,
+      "seconds": 50.786
+    }
+  ]
+}

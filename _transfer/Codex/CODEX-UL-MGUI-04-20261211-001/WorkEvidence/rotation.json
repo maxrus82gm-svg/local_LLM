@@ -1,0 +1,8 @@
+{
+  "prior_block_1_1_lf_sha256": "dd0887414fc4fa857023354e8bc1879e9e750fea541fc2ca3a36d8c06ed5b214",
+  "task_text_lf_sha256": "1dd0eb233cee520e2f313a6c44056a678597717d065912ccd1969bf66353a26d",
+  "amendment_lf_sha256": "8bce80741fd7f5e7c8ff90fd381846721c59617740ebf18de0c773475d6f24f7",
+  "block_4_lf_sha256": "0f20322a3c0de59242fffef88185dbd9a75f5070732c0b857c379a5a1d699e4f",
+  "prior_commit": "9322076ab04edfbcd71d9cb7a6ec28d6dcf982ae",
+  "block_2_items": 5
+}

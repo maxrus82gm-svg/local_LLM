@@ -95,3 +95,26 @@ test("GPU stale, invalid, duplicate, GPU0 fallback; unknown RAM",()=>{
   s.memory={state:"unknown",total_gib:64,free_gib:0};
   assert.equal(projectManager(s,identity,now).ram,null);
 });
+
+test("v1 device and request metrics expire independently and require the observed instance",()=>{
+  const s=sample();
+  const stamp=now/1000;
+  s.telemetry={schema:"neuropolis.telemetry.v1",manager_id:"m",snapshot_utc:s.generated_at_utc,
+    sampled_at:stamp,cpu:{state:"live",sampled_at:stamp-16,value:{model:"Expired"}},
+    gpu:{state:"live",sampled_at:stamp,value:[
+      {device_id:"A",name:"Twin",vram_used_bytes:0,windows_luid:"000000000000000a"},
+      {device_id:"B",name:"Twin",windows_luid:"000000000000000b"}]},
+    engine:{slots:[{slot_id:"s1",instance_id:"other",request:{prompt_tokens:999}},
+      {slot_id:"s1",instance_id:"i1",request:{prompt_tokens:9},gpu_nodes:{
+        "000000000000000b/0":{dedicated_gib:0}}}]}};
+  const v=projectManager(s,identity,now).telemetry;
+  assert.equal(v.cpu,null);
+  assert.deepEqual(v.devices.map(d=>[d.id,d.used]),[["A",0],["B",null]]);
+  assert.equal(v.details.length,1);
+  assert.equal(v.details[0].request.prompt_tokens,9);
+  assert.deepEqual(v.details[0].nodes,[{id:"B",node:"0",used:0,shared:null}]);
+  s.control.slots[0].authorized=false;
+  assert.deepEqual(projectManager(s,identity,now).telemetry.details,[]);
+  s.telemetry.manager_id="different";
+  assert.equal(projectManager(s,identity,now).telemetry,undefined);
+});

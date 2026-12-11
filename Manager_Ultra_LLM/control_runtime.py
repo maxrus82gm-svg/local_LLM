@@ -402,7 +402,7 @@ class ModelControl:
         from resource_policy import read_vram, process_gpu_memory, process_vram
         device=read_vram()
         if private:
-            windows_gpu=process_gpu_memory()
+            windows_gpu=process_gpu_memory(per_device=True)
             gpu=process_vram()
             for identity,records in private.items():
                 engines=[r for r in records if Path(r["exe"]).name.casefold()=="qwen36.exe"]
@@ -414,6 +414,14 @@ class ModelControl:
                 attributed=[windows_gpu[r["pid"]] for r in records if r["pid"] in windows_gpu]
                 if (engines and all(r["pid"] in windows_gpu for r in engines) and
                         all(native.record_state(r)=="alive" for r in records)):
+                    grouped = {}
+                    for process in attributed:
+                        for device,usage in process.get("devices",{}).items():
+                            dest=grouped.setdefault(device,{})
+                            for field,value in usage.items():
+                                dest[field]=dest.get(field,0)+value if number(value) and dest.get(field,0) is not None else None
+                    if grouped:
+                        sampled[identity]["gpu_nodes"]=grouped
                     for key in ("dedicated_gib","shared_gib"):
                         if attributed and all(number(x.get(key)) for x in attributed):
                             sampled[identity]["vram_gib" if key=="dedicated_gib" else "vram_shared_gib"]=round(sum(x[key] for x in attributed),3)

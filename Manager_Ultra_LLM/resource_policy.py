@@ -105,6 +105,11 @@ def process_vram():
 
 
 def _pdh_gpu_samples():
+    return pdh_gauges({field: "\\GPU Process Memory(*)\\" + label for field, label in
+                       (("dedicated_gib", "Dedicated Usage"), ("shared_gib", "Shared Usage"))})
+
+
+def pdh_gauges(paths, rate_interval=0):
     """Read WDDM gauge counters in-process; no shell or caller-supplied path."""
     import ctypes as c
     from ctypes import wintypes as w
@@ -139,13 +144,17 @@ def _pdh_gpu_samples():
     samples = []
     try:
         counters = {}
-        for field, label in (("dedicated_gib", "Dedicated Usage"), ("shared_gib", "Shared Usage")):
+        for field, path in paths.items():
             counter = handle()
-            path = "\\GPU Process Memory(*)\\" + label
             if add(query, path, 0, c.byref(counter)) == 0:
                 counters[field] = counter
         if not counters or collect(query) != 0:
             return []
+        if rate_interval:
+            import time
+            time.sleep(rate_interval)
+            if collect(query) != 0:
+                return []
         for field, counter in counters.items():
             size, count = w.DWORD(), w.DWORD()
             # PDH_FMT_DOUBLE | PDH_FMT_NOCAP100; GPU memory is a byte gauge.
@@ -170,7 +179,7 @@ def _pdh_gpu_samples():
         close(query)
 
 
-def process_gpu_memory():
+def process_gpu_memory(*, per_device=False):
     """WDDM PID dedicated/shared memory via native PDH; unknown is not zero."""
     import re
     try:
@@ -181,7 +190,17 @@ def process_gpu_memory():
             if not match or field not in ("dedicated_gib", "shared_gib"):
                 continue
             pid = int(match[1])
+            adapter = re.search(r'luid_0x([a-f0-9]+)_0x([a-f0-9]+)_phys_(\d+)',instance,re.I)
             key = (pid, field)
+            if per_device and adapter:
+                # The LUID belongs to this Windows session. Keep physical node identity too.
+                luid = (int(adapter[1],16)<<32) | int(adapter[2],16)
+                device = f'{luid:016x}/{int(adapter[3])}'
+                item = values.setdefault(pid,{}).setdefault('devices',{}).setdefault(device,{})
+                if number(amount) and item.get(field,0) is not None:
+                    item[field] = item.get(field,0) + amount / 2**30
+                else:
+                    item[field] = None
             if not number(amount):
                 invalid.add(key)
                 continue

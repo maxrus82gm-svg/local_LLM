@@ -11,6 +11,7 @@ import json
 from pathlib import Path
 import re
 import ssl
+import time
 import socket
 import sys
 from urllib.error import HTTPError, URLError
@@ -74,7 +75,39 @@ def connection_diagnostic(error):
     return "profile_or_response"
 
 
-def fetch_one(profile: dict, timeout: float = 6.0) -> dict:
+def read_telemetry(payload, now):
+    """Optional v1 extension. Keep old Managers readable and expire sources separately."""
+    ext = payload.get("telemetry")
+    if not isinstance(ext, dict) or ext.get("schema") != "neuropolis.telemetry.v1":
+        return None
+    def fresh(stamp, ttl):
+        return type(stamp) in (float, int) and -5 <= now-stamp <= ttl
+    if (ext.get("manager_id") != payload.get("manager_id") or
+            ext.get("snapshot_utc") != payload.get("generated_at_utc") or not fresh(ext.get("sampled_at"), 30)):
+        return None
+    if not isinstance(payload.get("control"),dict) or not isinstance(payload["control"].get("slots"),list):
+        return None
+    result = dict(ext)
+    for name in ("cpu", "gpu"):
+        source = ext.get(name)
+        if isinstance(source, dict) and (source.get("state") != "live" or not fresh(source.get("sampled_at"),15)):
+            result[name] = dict(source, value=None, state="stale" if source.get("state")=="live" else source.get("state"))
+    control = payload.get("control") or {}
+    allowed = {s.get("slot_id") for s in control.get("slots",[]) if isinstance(s,dict) and isinstance(s.get("slot_id"),str) and s.get("authorized") is True}
+    visible = {(s.get("slot_id"),s.get("instance_id")) for s in payload["slots"]
+               if isinstance(s,dict) and isinstance(s.get("slot_id"),str) and s.get("availability") != "denied"
+               and (s.get("instance_id") is None or isinstance(s["instance_id"],str)) and s.get("slot_id") in allowed}
+    engine = ext.get("engine")
+    if isinstance(engine, dict) and isinstance(engine.get("slots"),list):
+        result["engine"] = dict(engine, slots=[s for s in engine.get("slots",[]) if isinstance(s,dict)
+                                and isinstance(s.get("slot_id"),str) and (s.get("instance_id") is None or isinstance(s["instance_id"],str))
+                                and (s.get("slot_id"),s.get("instance_id")) in visible])
+    else:
+        return None
+    return result
+
+
+def fetch_one(profile: dict, timeout: float = 6.0, *, hardware_only=False) -> dict:
     row = {"manager_id": profile["manager_id"],
            "name": profile["display_name"],
            "endpoint": profile["endpoint"],
@@ -85,7 +118,7 @@ def fetch_one(profile: dict, timeout: float = 6.0) -> dict:
             raise ValueError("Token too short")
         context = ssl.create_default_context(cafile=str(profile["ca_cert"]))
         context.minimum_version = ssl.TLSVersion.TLSv1_2
-        req = Request(profile["endpoint"] + "/v1/snapshot",
+        req = Request(profile["endpoint"] + ("/v1/snapshot/hardware" if hardware_only else "/v1/snapshot"),
                       headers={"Authorization": "Bearer " + token,
                                "Accept": "application/json"})
         # Ignore system HTTPS_PROXY: never send private Manager tokens to an unrelated proxy.
@@ -104,15 +137,25 @@ def fetch_one(profile: dict, timeout: float = 6.0) -> dict:
                 not isinstance(payload.get("slots"), list) or
                 not isinstance(payload.get("memory"), dict)):
             raise ValueError("Invalid Manager response")
+        if "telemetry" in payload:
+            extension = read_telemetry(payload,time.time())
+            if extension is None:
+                payload.pop("telemetry")
+            else:
+                payload["telemetry"] = extension
         row["data"] = payload
         row["status"] = "online"
     except HTTPError as error:
+        if error.code == 503 and not hardware_only:
+            return fetch_one(profile,timeout,hardware_only=True)
         row["error"] = ("unauthorized" if error.code == 401 else
                         "http_" + str(error.code))
     except (OSError, URLError, ssl.SSLError, ValueError, KeyError,
             json.JSONDecodeError) as error:
         row["error"] = "connection_or_config_error"
         row["diagnostic"] = connection_diagnostic(error)
+        if row["diagnostic"] == "network_timeout" and not hardware_only:
+            return fetch_one(profile,timeout,hardware_only=True)
     return row
 
 

@@ -1,0 +1,512 @@
+{
+  "costs": [
+    {
+      "utc": 1796978841158,
+      "processes": [
+        {
+          "pid": 34436,
+          "name": "NeuropolisManager",
+          "cpu_s": 0.46875,
+          "working_set": 109072384,
+          "private_bytes": 41750528,
+          "window": false
+        },
+        {
+          "pid": 41988,
+          "name": "python",
+          "cpu_s": 0.765625,
+          "working_set": 66285568,
+          "private_bytes": 47353856,
+          "window": false
+        },
+        {
+          "pid": 17260,
+          "name": "NeuropolisManager",
+          "cpu_s": 0.15625,
+          "working_set": 78352384,
+          "private_bytes": 20459520,
+          "window": false
+        },
+        {
+          "pid": 12808,
+          "name": "NeuropolisManager",
+          "cpu_s": 0.015625,
+          "working_set": 48414720,
+          "private_bytes": 13922304,
+          "window": false
+        },
+        {
+          "pid": 40928,
+          "name": "NeuropolisManager",
+          "cpu_s": 0.25,
+          "working_set": 107024384,
+          "private_bytes": 39059456,
+          "window": false
+        },
+        {
+          "pid": 41124,
+          "name": "python",
+          "cpu_s": 0.4375,
+          "working_set": 43884544,
+          "private_bytes": 30621696,
+          "window": false
+        },
+        {
+          "pid": 27348,
+          "name": "conhost",
+          "cpu_s": 0,
+          "working_set": 7593984,
+          "private_bytes": 1339392,
+          "window": false
+        },
+        {
+          "pid": 38116,
+          "name": "conhost",
+          "cpu_s": 0.015625,
+          "working_set": 7622656,
+          "private_bytes": 1327104,
+          "window": false
+        }
+      ]
+    },
+    {
+      "utc": 1796978861837,
+      "processes": [
+        {
+          "pid": 34436,
+          "name": "NeuropolisManager",
+          "cpu_s": 0.484375,
+          "working_set": 110313472,
+          "private_bytes": 42278912,
+          "window": false
+        },
+        {
+          "pid": 41988,
+          "name": "python",
+          "cpu_s": 1.21875,
+          "working_set": 66895872,
+          "private_bytes": 48521216,
+          "window": false
+        },
+        {
+          "pid": 17260,
+          "name": "NeuropolisManager",
+          "cpu_s": 0.171875,
+          "working_set": 78155776,
+          "private_bytes": 20496384,
+          "window": false
+        },
+        {
+          "pid": 12808,
+          "name": "NeuropolisManager",
+          "cpu_s": 0.015625,
+          "working_set": 48447488,
+          "private_bytes": 13938688,
+          "window": false
+        },
+        {
+          "pid": 40928,
+          "name": "NeuropolisManager",
+          "cpu_s": 0.25,
+          "working_set": 107716608,
+          "private_bytes": 38498304,
+          "window": false
+        },
+        {
+          "pid": 41124,
+          "name": "python",
+          "cpu_s": 0.46875,
+          "working_set": 42962944,
+          "private_bytes": 29634560,
+          "window": false
+        },
+        {
+          "pid": 27348,
+          "name": "conhost",
+          "cpu_s": 0,
+          "working_set": 7593984,
+          "private_bytes": 1339392,
+          "window": false
+        },
+        {
+          "pid": 38116,
+          "name": "conhost",
+          "cpu_s": 0.015625,
+          "working_set": 7602176,
+          "private_bytes": 1286144,
+          "window": false
+        }
+      ]
+    },
+    {
+      "utc": 1796978882421,
+      "processes": [
+        {
+          "pid": 34436,
+          "name": "NeuropolisManager",
+          "cpu_s": 0.5,
+          "working_set": 109486080,
+          "private_bytes": 39927808,
+          "window": false
+        },
+        {
+          "pid": 41988,
+          "name": "python",
+          "cpu_s": 1.6875,
+          "working_set": 66211840,
+          "private_bytes": 47124480,
+          "window": false
+        },
+        {
+          "pid": 17260,
+          "name": "NeuropolisManager",
+          "cpu_s": 0.21875,
+          "working_set": 78163968,
+          "private_bytes": 20500480,
+          "window": false
+        },
+        {
+          "pid": 12808,
+          "name": "NeuropolisManager",
+          "cpu_s": 0.015625,
+          "working_set": 48447488,
+          "private_bytes": 13938688,
+          "window": false
+        },
+        {
+          "pid": 40928,
+          "name": "NeuropolisManager",
+          "cpu_s": 0.3125,
+          "working_set": 107892736,
+          "private_bytes": 39550976,
+          "window": false
+        },
+        {
+          "pid": 41124,
+          "name": "python",
+          "cpu_s": 0.53125,
+          "working_set": 43048960,
+          "private_bytes": 29634560,
+          "window": false
+        },
+        {
+          "pid": 27348,
+          "name": "conhost",
+          "cpu_s": 0,
+          "working_set": 7573504,
+          "private_bytes": 1302528,
+          "window": false
+        },
+        {
+          "pid": 38116,
+          "name": "conhost",
+          "cpu_s": 0.015625,
+          "working_set": 7602176,
+          "private_bytes": 1286144,
+          "window": false
+        }
+      ]
+    },
+    {
+      "utc": 1796978903271,
+      "processes": [
+        {
+          "pid": 34436,
+          "name": "NeuropolisManager",
+          "cpu_s": 0.5,
+          "working_set": 108765184,
+          "private_bytes": 39190528,
+          "window": false
+        },
+        {
+          "pid": 41988,
+          "name": "python",
+          "cpu_s": 2.1875,
+          "working_set": 67379200,
+          "private_bytes": 50429952,
+          "window": false
+        },
+        {
+          "pid": 17260,
+          "name": "NeuropolisManager",
+          "cpu_s": 0.21875,
+          "working_set": 78028800,
+          "private_bytes": 20373504,
+          "window": false
+        },
+        {
+          "pid": 12808,
+          "name": "NeuropolisManager",
+          "cpu_s": 0.015625,
+          "working_set": 48189440,
+          "private_bytes": 13611008,
+          "window": false
+        },
+        {
+          "pid": 40928,
+          "name": "NeuropolisManager",
+          "cpu_s": 0.34375,
+          "working_set": 107192320,
+          "private_bytes": 38621184,
+          "window": false
+        },
+        {
+          "pid": 41124,
+          "name": "python",
+          "cpu_s": 0.546875,
+          "working_set": 43053056,
+          "private_bytes": 29802496,
+          "window": false
+        },
+        {
+          "pid": 27348,
+          "name": "conhost",
+          "cpu_s": 0,
+          "working_set": 7573504,
+          "private_bytes": 1302528,
+          "window": false
+        },
+        {
+          "pid": 38116,
+          "name": "conhost",
+          "cpu_s": 0.015625,
+          "working_set": 7602176,
+          "private_bytes": 1286144,
+          "window": false
+        }
+      ]
+    },
+    {
+      "utc": 1796978924074,
+      "processes": [
+        {
+          "pid": 34436,
+          "name": "NeuropolisManager",
+          "cpu_s": 0.546875,
+          "working_set": 108941312,
+          "private_bytes": 39014400,
+          "window": false
+        },
+        {
+          "pid": 41988,
+          "name": "python",
+          "cpu_s": 2.75,
+          "working_set": 67641344,
+          "private_bytes": 50479104,
+          "window": false
+        },
+        {
+          "pid": 17260,
+          "name": "NeuropolisManager",
+          "cpu_s": 0.234375,
+          "working_set": 78032896,
+          "private_bytes": 20373504,
+          "window": false
+        },
+        {
+          "pid": 12808,
+          "name": "NeuropolisManager",
+          "cpu_s": 0.015625,
+          "working_set": 48189440,
+          "private_bytes": 13611008,
+          "window": false
+        },
+        {
+          "pid": 40928,
+          "name": "NeuropolisManager",
+          "cpu_s": 0.359375,
+          "working_set": 109670400,
+          "private_bytes": 41246720,
+          "window": false
+        },
+        {
+          "pid": 41124,
+          "name": "python",
+          "cpu_s": 0.625,
+          "working_set": 43151360,
+          "private_bytes": 29802496,
+          "window": false
+        },
+        {
+          "pid": 27348,
+          "name": "conhost",
+          "cpu_s": 0,
+          "working_set": 7573504,
+          "private_bytes": 1302528,
+          "window": false
+        },
+        {
+          "pid": 38116,
+          "name": "conhost",
+          "cpu_s": 0.015625,
+          "working_set": 7602176,
+          "private_bytes": 1286144,
+          "window": false
+        }
+      ]
+    },
+    {
+      "utc": 1796978944869,
+      "processes": [
+        {
+          "pid": 34436,
+          "name": "NeuropolisManager",
+          "cpu_s": 0.546875,
+          "working_set": 109060096,
+          "private_bytes": 39321600,
+          "window": false
+        },
+        {
+          "pid": 41988,
+          "name": "python",
+          "cpu_s": 3.203125,
+          "working_set": 66777088,
+          "private_bytes": 48476160,
+          "window": false
+        },
+        {
+          "pid": 17260,
+          "name": "NeuropolisManager",
+          "cpu_s": 0.25,
+          "working_set": 77930496,
+          "private_bytes": 20250624,
+          "window": false
+        },
+        {
+          "pid": 12808,
+          "name": "NeuropolisManager",
+          "cpu_s": 0.015625,
+          "working_set": 48189440,
+          "private_bytes": 13611008,
+          "window": false
+        },
+        {
+          "pid": 40928,
+          "name": "NeuropolisManager",
+          "cpu_s": 0.359375,
+          "working_set": 108236800,
+          "private_bytes": 42131456,
+          "window": false
+        },
+        {
+          "pid": 41124,
+          "name": "python",
+          "cpu_s": 0.65625,
+          "working_set": 43155456,
+          "private_bytes": 29802496,
+          "window": false
+        },
+        {
+          "pid": 27348,
+          "name": "conhost",
+          "cpu_s": 0,
+          "working_set": 7573504,
+          "private_bytes": 1302528,
+          "window": false
+        },
+        {
+          "pid": 38116,
+          "name": "conhost",
+          "cpu_s": 0.015625,
+          "working_set": 7602176,
+          "private_bytes": 1286144,
+          "window": false
+        }
+      ]
+    },
+    {
+      "utc": 1796978963590,
+      "processes": [
+        {
+          "pid": 34436,
+          "name": "NeuropolisManager",
+          "cpu_s": 0.59375,
+          "working_set": 109223936,
+          "private_bytes": 39538688,
+          "window": false
+        },
+        {
+          "pid": 41988,
+          "name": "python",
+          "cpu_s": 3.65625,
+          "working_set": 67022848,
+          "private_bytes": 49516544,
+          "window": false
+        },
+        {
+          "pid": 17260,
+          "name": "NeuropolisManager",
+          "cpu_s": 0.25,
+          "working_set": 78032896,
+          "private_bytes": 20238336,
+          "window": false
+        },
+        {
+          "pid": 12808,
+          "name": "NeuropolisManager",
+          "cpu_s": 0.015625,
+          "working_set": 48168960,
+          "private_bytes": 13557760,
+          "window": false
+        },
+        {
+          "pid": 40928,
+          "name": "NeuropolisManager",
+          "cpu_s": 0.359375,
+          "working_set": 108261376,
+          "private_bytes": 42098688,
+          "window": false
+        },
+        {
+          "pid": 41124,
+          "name": "python",
+          "cpu_s": 0.6875,
+          "working_set": 43171840,
+          "private_bytes": 29802496,
+          "window": false
+        },
+        {
+          "pid": 27348,
+          "name": "conhost",
+          "cpu_s": 0,
+          "working_set": 7573504,
+          "private_bytes": 1302528,
+          "window": false
+        },
+        {
+          "pid": 38116,
+          "name": "conhost",
+          "cpu_s": 0.015625,
+          "working_set": 7602176,
+          "private_bytes": 1286144,
+          "window": false
+        }
+      ]
+    }
+  ],
+  "counts": [
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8
+  ],
+  "summary": {
+    "window": {
+      "cpu_one_core_pct": 0.10209749085206482,
+      "working_set_first": 109072384,
+      "working_set_last": 109223936,
+      "private_first": 41750528,
+      "private_last": 39538688
+    },
+    "core": {
+      "cpu_one_core_pct": 2.3610044759539988,
+      "working_set_first": 66285568,
+      "working_set_last": 67022848,
+      "private_first": 47353856,
+      "private_last": 49516544
+    }
+  }
+}

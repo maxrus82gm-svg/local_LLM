@@ -68,7 +68,7 @@ async function createWindow({localReader=readLocalHardware,managerReader=null,ma
         event.senderFrame.url!==pathToFileURL(entry).href)throw Error("Observation denied");
     if(!pending){
       pending=(async()=>{
-        const local=await Promise.resolve().then(localReader).catch(()=>({cpu:null,ram:null}));
+        const local=worker?null:await Promise.resolve().then(localReader).catch(()=>({cpu:null,ram:null}));
         let manager=null;
         if(managerReader){
           try{

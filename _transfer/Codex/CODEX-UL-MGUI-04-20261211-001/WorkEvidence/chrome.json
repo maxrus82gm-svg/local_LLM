@@ -1,0 +1,89 @@
+{
+  "chrome1": {
+    "status": "PASS",
+    "scenario_ids": [
+      "PASS: two Manager identities, duplicate model IDs, one model list per Manager",
+      "PASS: CPU/disabled CUDA reason, STARTING, correct Manager identity",
+      "PASS: STOPPING and stable owned instance_id",
+      "PASS: pending newer GET cannot discard completed usable status; newer failure wins; late failure cannot invalidate newer success",
+      "PASS: offline, old backend, external replacement, out-of-order snapshots",
+      "PASS: selected instance READY/STOPPING/STARTING/ERROR/STOPPED, stale fail-closed; header outside scroll",
+      "PASS: visible real HTTP fragments before completion, browser_first_fragment_ms=62 (fake model)",
+      "PASS: ordinary chat and explicit thinking off",
+      "PASS: Restart confirmations, ERROR/timeout, stages, exact rebind, 3s success and no duplicate POST",
+      "PASS: automatic top-to-bottom free slot assignment, full capacity draft, manual override",
+      "PASS: distinct runtime IDs share one display name; slot/mode distinguish duplicates; idle Manager visible",
+      "PASS: explicitly empty Manager choice remains a draft after F5; direct submit blocked",
+      "PASS: open-chat refresh cadence 2 GETs in 4.3s, one shared poller",
+      "PASS: dependent Manager/model lists, no silent switch, per-chat F5 persistence"
+    ]
+  },
+  "chrome3": {
+    "status": "PASS",
+    "scenario_ids": [
+      "status",
+      "chain",
+      "first_before_done",
+      "fragmented_utf8_json",
+      "separate_reasoning",
+      "thinking_controls",
+      "persisted_reasoning",
+      "requests",
+      "metrics",
+      "comparison",
+      "keyboard",
+      "console_errors"
+    ]
+  },
+  "chrome7": {
+    "status": "PASS",
+    "scenario_ids": [
+      "status",
+      "scope",
+      "default_slots",
+      "persisted_slots",
+      "simultaneous_same_model_cpu",
+      "simultaneous_same_model_cuda",
+      "unique_instance_ids",
+      "ipv6_listener_skipped",
+      "concurrent_chats_isolated",
+      "stop_one_preserves_other",
+      "controller_and_browser_reload",
+      "history_preserved",
+      "two_ui_chats_bound_and_persisted",
+      "per_message_metrics_visible",
+      "context_override_end_to_end",
+      "risk_cancel_and_confirm",
+      "multi_gpu_ui_roundtrip",
+      "per_gpu_reserve_ui_roundtrip",
+      "status_faults",
+      "status_samples",
+      "status_classes",
+      "phase_trace",
+      "bounded_failure_ms",
+      "status_trace",
+      "console_errors"
+    ]
+  },
+  "chrome8": {
+    "status": "PASS",
+    "scenario_ids": [
+      "scroll",
+      "scheduler_release_ms",
+      "scheduler_checks",
+      "synthetic_usage",
+      "independence_and_history",
+      "terminal_paths",
+      "mouse_resize",
+      "popout_chat_id",
+      "per_message_measurements",
+      "restart_and_time",
+      "offline_and_validation",
+      "closed_ports"
+    ]
+  },
+  "chrome9": {
+    "status": "PASS",
+    "scenario": "Studio Bridge v1.0.0"
+  }
+}

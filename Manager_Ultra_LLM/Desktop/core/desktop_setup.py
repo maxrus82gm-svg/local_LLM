@@ -217,6 +217,8 @@ def prepare(p, old, fields, *, save, running):
     candidate = merge(old, desired)
     port = port_check(candidate, old if running else None)
     proof = inspect(fields, p.root)
+    desired["desktop"]["verified_cli"] = proof["version"]
+    candidate = merge(old, desired)
     if generate and save:
         desired['cert_file'], desired['key_file'] = desktop_tls.issue(p, host)
         candidate = merge(old, desired)

@@ -30,6 +30,7 @@ import urllib.error
 import urllib.request
 
 from pairing_inbox import PairingInbox
+from engine_telemetry import project as telemetry_projection
 from chat_runtime import ChatError, validate_request, select_backend, proxy_chat, proxy_stream
 from control_runtime import ModelControl, ControlError
 from chat_settings import policy as chat_policy, upstream_options
@@ -89,6 +90,7 @@ _POWERSHELL = r"powershell.exe"
 _API_TIMEOUT = 2
 _OS_TIMEOUT = 8
 _MAX_REQUESTS = threading.BoundedSemaphore(4)
+_HARDWARE_READS = threading.BoundedSemaphore(2)
 
 
 def live_request_sample(health):
@@ -757,7 +759,9 @@ def _snapshot_performance(health, binding, port, listener_before):
         return None
     return {"instance_id": binding[2], "source": "engine_health",
             "current_tok_s": sample.get("tok_s_now"),
-            "request_mean_tok_s": sample.get("tok_s")}
+            "request_mean_tok_s": sample.get("tok_s"),
+            **{name:sample[field] for name,field in (("prompt_tokens","prompt_tokens"),
+                ("output_tokens","tokens"),("first_token_s","read_s")) if field in sample}}
 
 
 def live_snapshot(config, client, *, performance_bindings=None, occupancy_witnesses=None):
@@ -841,6 +845,14 @@ def live_snapshot(config, client, *, performance_bindings=None, occupancy_witnes
                 row["models"] = [
                     str(m["id"])[:128] for m in models["data"][:30]
                     if isinstance(m, dict) and isinstance(m.get("id"), str)]
+                entries = models["data"]
+                if len(entries)==1 and isinstance(entries[0],dict) and row["models"]:
+                    limit=entries[0].get("context_length")
+                    if type(limit) is int and limit>0 and "context_tokens" not in row:
+                        row["context_tokens"]=limit
+                    caps=entries[0].get("capabilities")
+                    if isinstance(caps,list):
+                        row["engine_capabilities"]=[k for k in ("chat","vision","image","systemone") if k in caps]
         if not allowed:
             # An unauthorised viewer gets no PID, model details or live scheduler.
             row.update(pid=None, models=[], scheduler=None)
@@ -933,7 +945,7 @@ def make_handler(config_file, config, inbox, *, controller=None):
                 return None
             principal = _authorized_client(current, self.headers.get("Authorization", ""))
             if principal and principal.get("snapshot_only") and (
-                    self.command != "GET" or self.path != "/v1/snapshot"):
+                    self.command != "GET" or self.path not in ("/v1/snapshot","/v1/snapshot/hardware")):
                 self._reply(403, {"error": "snapshot_only"})
                 return None
             return controller.runtime_config(current)
@@ -1041,6 +1053,29 @@ def make_handler(config_file, config, inbox, *, controller=None):
                     return self._reply(200,empty)
                 finally:
                     _MAX_REQUESTS.release()
+            if self.path == "/v1/snapshot/hardware":
+                client = _authorized_client(current, self.headers.get("Authorization", ""))
+                if client is None:
+                    return self._reply(401, {"error":"unauthorized"})
+                if not _HARDWARE_READS.acquire(blocking=False):
+                    return self._reply(503, {"error":"busy"})
+                try:
+                    memory = {"state":"unknown"}
+                    if client["allowed_slots"]:
+                        try:
+                            from windows_process import NativeWindows
+                            memory = {"state":"live", **NativeWindows().memory()}
+                        except (OSError, RuntimeError):
+                            pass
+                    data = dict(schema="ultra.manager.live.v1", source="LIVE_HOST", scope="hardware_only",
+                                manager_id=current["manager_id"], display_name=current["display_name"],
+                                viewer_id=client["client_id"], host=socket.gethostname(), generated_at_utc=_utc_now(),
+                                admission_enabled=False, reservation_granted=False, memory=memory, slots=[], models=[],
+                                control=dict(manager_id=current["manager_id"],slots=[],instances=[]))
+                    data["telemetry"] = telemetry_projection(data, client, current)
+                    return self._reply(200,data)
+                finally:
+                    _HARDWARE_READS.release()
             if self.path == "/v1/snapshot":
                 client = _authorized_client(current, self.headers.get("Authorization", ""))
                 if client is None:
@@ -1075,6 +1110,13 @@ def make_handler(config_file, config, inbox, *, controller=None):
                                 row["instance_id"] = managed or listener[1]
                             except Exception:
                                 row.update(instance_id=None, scheduler=None, availability="unknown")
+                    with streams_guard:
+                        own = {item[0] for key,item in active_streams.items()
+                               if key[0]==client["client_id"] and bindings.get(item[0]) is item}
+                    for row in data["slots"]:
+                        if row["slot_id"] not in own:
+                            for field in ("prompt_tokens","output_tokens","first_token_s"):
+                                row.get("live_performance",{}).pop(field,None)
                     # A stream may finish or restart while catalog is being read.
                     with streams_guard:
                         active = {item[0]: item for item in active_streams.values()
@@ -1099,6 +1141,8 @@ def make_handler(config_file, config, inbox, *, controller=None):
                             row["availability"] = "busy"
                     data["chat"] = {"streaming":True, "reasoning_events":True, "live_telemetry":True,
                                     "transport_policy":chat_policy(current)}
+                    if data.get("schema") == "ultra.manager.live.v1":
+                        data["telemetry"] = telemetry_projection(data, client, current)
                     self._reply(200, data)
                 except Exception as error:
                     _LOG.exception("Snapshot failed: %s", type(error).__name__)

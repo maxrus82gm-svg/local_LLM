@@ -128,6 +128,39 @@ try{
   pass("canonical-save-tls", {port,slots:read("manager.json").slots.length});
   await click("nav-overview");await click("core-start");
   const first=await online();client("Испытательный узел");
+  if(process.env.MGUI_TELEMETRY_SOAK==="1"){
+    const costs=[], stamps=new Set();
+    const script=fileURLToPath(new URL("./observe-cost.ps1",import.meta.url));
+    const ps=path.join(process.env.SystemRoot,"System32/WindowsPowerShell/v1.0/powershell.exe");
+    await until(async()=> (await text("metric-cpu-note")).includes("ядер") &&
+      (await text("observed-gpus")).includes("WDDM"),"native hardware");
+    const start=Date.now();
+    for(let i=0;i<60;i++){
+      if(i%10===0||i===59){
+        const measurement=spawnSync(ps,["-NoProfile","-NonInteractive","-File",script,
+          "-WindowPid",String(app.pid),"-CorePid",String(first.identity.pid)],{encoding:"utf8",windowsHide:true});
+        assert.equal(measurement.status,0);
+        costs.push(JSON.parse(measurement.stdout));
+      }
+      assert.equal(await text("manager-status"),"ONLINE");
+      stamps.add(await text("manager-detail"));
+      await delay(2000);
+    }
+    const before=costs[0],last=costs.at(-1),summary={};
+    for(const [role,id] of [["window",app.pid],["core",first.identity.pid]]){
+      const samples=costs.map(c=>c.processes.find(p=>p.pid===id));
+      assert.ok(samples.every(Boolean));
+      summary[role]={cpu_one_core_pct:100*(samples.at(-1).cpu_s-samples[0].cpu_s)/((last.utc-before.utc)/1000),
+        working_set_first:samples[0].working_set,working_set_last:samples.at(-1).working_set,
+        private_first:samples[0].private_bytes,private_last:samples.at(-1).private_bytes};
+    }
+    const counts=costs.map(c=>c.processes.length);
+    assert.ok(stamps.size>=10);
+    assert.ok(costs.every(c=>c.processes.every(p=>!p.window||!/^(cmd|powershell|pwsh|python|conhost)$/i.test(p.name))));
+    fs.writeFileSync(path.join(out,"soak.json"),JSON.stringify({costs,counts,summary},null,2));
+    pass("hardware-soak",{seconds:(Date.now()-start)/1000,updates:stamps.size,counts,summary});
+    await snap("hardware");
+  }
   const keyFile=path.join(root,"viewer.key"),original=fs.readFileSync(keyFile);
   try{
     fs.writeFileSync(keyFile,crypto.randomBytes(40).toString("hex"));

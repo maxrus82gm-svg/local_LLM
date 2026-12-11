@@ -1,0 +1,1406 @@
+diff --git a/Client_Ultra_LLM/live_client.py b/Client_Ultra_LLM/live_client.py
+index eaeff15..81882f2 100644
+--- a/Client_Ultra_LLM/live_client.py
++++ b/Client_Ultra_LLM/live_client.py
+@@ -11,6 +11,7 @@ import json
+ from pathlib import Path
+ import re
+ import ssl
++import time
+ import socket
+ import sys
+ from urllib.error import HTTPError, URLError
+@@ -74,7 +75,39 @@ def connection_diagnostic(error):
+     return "profile_or_response"
+ 
+ 
+-def fetch_one(profile: dict, timeout: float = 6.0) -> dict:
++def read_telemetry(payload, now):
++    """Optional v1 extension. Keep old Managers readable and expire sources separately."""
++    ext = payload.get("telemetry")
++    if not isinstance(ext, dict) or ext.get("schema") != "neuropolis.telemetry.v1":
++        return None
++    def fresh(stamp, ttl):
++        return type(stamp) in (float, int) and -5 <= now-stamp <= ttl
++    if (ext.get("manager_id") != payload.get("manager_id") or
++            ext.get("snapshot_utc") != payload.get("generated_at_utc") or not fresh(ext.get("sampled_at"), 30)):
++        return None
++    if not isinstance(payload.get("control"),dict) or not isinstance(payload["control"].get("slots"),list):
++        return None
++    result = dict(ext)
++    for name in ("cpu", "gpu"):
++        source = ext.get(name)
++        if isinstance(source, dict) and (source.get("state") != "live" or not fresh(source.get("sampled_at"),15)):
++            result[name] = dict(source, value=None, state="stale" if source.get("state")=="live" else source.get("state"))
++    control = payload.get("control") or {}
++    allowed = {s.get("slot_id") for s in control.get("slots",[]) if isinstance(s,dict) and isinstance(s.get("slot_id"),str) and s.get("authorized") is True}
++    visible = {(s.get("slot_id"),s.get("instance_id")) for s in payload["slots"]
++               if isinstance(s,dict) and isinstance(s.get("slot_id"),str) and s.get("availability") != "denied"
++               and (s.get("instance_id") is None or isinstance(s["instance_id"],str)) and s.get("slot_id") in allowed}
++    engine = ext.get("engine")
++    if isinstance(engine, dict) and isinstance(engine.get("slots"),list):
++        result["engine"] = dict(engine, slots=[s for s in engine.get("slots",[]) if isinstance(s,dict)
++                                and isinstance(s.get("slot_id"),str) and (s.get("instance_id") is None or isinstance(s["instance_id"],str))
++                                and (s.get("slot_id"),s.get("instance_id")) in visible])
++    else:
++        return None
++    return result
++
++
++def fetch_one(profile: dict, timeout: float = 6.0, *, hardware_only=False) -> dict:
+     row = {"manager_id": profile["manager_id"],
+            "name": profile["display_name"],
+            "endpoint": profile["endpoint"],
+@@ -85,7 +118,7 @@ def fetch_one(profile: dict, timeout: float = 6.0) -> dict:
+             raise ValueError("Token too short")
+         context = ssl.create_default_context(cafile=str(profile["ca_cert"]))
+         context.minimum_version = ssl.TLSVersion.TLSv1_2
+-        req = Request(profile["endpoint"] + "/v1/snapshot",
++        req = Request(profile["endpoint"] + ("/v1/snapshot/hardware" if hardware_only else "/v1/snapshot"),
+                       headers={"Authorization": "Bearer " + token,
+                                "Accept": "application/json"})
+         # Ignore system HTTPS_PROXY: never send private Manager tokens to an unrelated proxy.
+@@ -104,15 +137,25 @@ def fetch_one(profile: dict, timeout: float = 6.0) -> dict:
+                 not isinstance(payload.get("slots"), list) or
+                 not isinstance(payload.get("memory"), dict)):
+             raise ValueError("Invalid Manager response")
++        if "telemetry" in payload:
++            extension = read_telemetry(payload,time.time())
++            if extension is None:
++                payload.pop("telemetry")
++            else:
++                payload["telemetry"] = extension
+         row["data"] = payload
+         row["status"] = "online"
+     except HTTPError as error:
++        if error.code == 503 and not hardware_only:
++            return fetch_one(profile,timeout,hardware_only=True)
+         row["error"] = ("unauthorized" if error.code == 401 else
+                         "http_" + str(error.code))
+     except (OSError, URLError, ssl.SSLError, ValueError, KeyError,
+             json.JSONDecodeError) as error:
+         row["error"] = "connection_or_config_error"
+         row["diagnostic"] = connection_diagnostic(error)
++        if row["diagnostic"] == "network_timeout" and not hardware_only:
++            return fetch_one(profile,timeout,hardware_only=True)
+     return row
+ 
+ 
+diff --git a/Client_Ultra_LLM/web_assets/client.js b/Client_Ultra_LLM/web_assets/client.js
+index 09df8fd..95e436f 100644
+--- a/Client_Ultra_LLM/web_assets/client.js
++++ b/Client_Ultra_LLM/web_assets/client.js
+@@ -428,6 +428,21 @@ function makeManager(row) {
+     "Свободно " + formatNumber(memory.free_gib) + " GiB"
+   ].join(" · ") : "Память: нет подтверждённых данных";
+   top.append(node("span", "manager-memory-summary", memoryText));
++  if(online&&row.data?.scope==="hardware_only")top.append(node("span","manager-memory-summary","Доступны только показатели оборудования"));
++  const telemetry=online?row.data?.telemetry:null;
++  if(telemetry?.schema==="neuropolis.telemetry.v1"&&telemetry.manager_id===row.manager_id){
++    for(const source of [telemetry.cpu,telemetry.gpu]){
++      if(source?.state!=="live"||Date.now()/1000-source.sampled_at>15)continue;
++      const label=source===telemetry.cpu ? source.value?.model+" · CPU "+(source.value?.utilization_pct??"—")+"%" :
++        Array.isArray(source.value)?source.value.map(g=>g.name+" · GPU "+(g.utilization_pct??"—")+"% · VRAM "+
++          (Number.isFinite(g.dedicated_used_bytes)?formatNumber(g.dedicated_used_bytes/2**30):"—")+" GiB").join(" / "):"";
++      if(label){
++        const line=node("span","manager-memory-summary",label);
++        line.dataset.telemetryExpiry=String((source.sampled_at+15)*1000);
++        top.append(line);
++      }
++    }
++  }
+   top.append(node("span", "status-pill" + (online ? "" : " offline"), online ? "● ONLINE" : "● OFFLINE"));
+   card.append(top);
+   const body = node("div", "manager-body");
+@@ -792,6 +807,9 @@ setInterval(() => {
+     } else renderLiveStatus();
+     renderModelPerformance();
+   }
++  for(const item of document.querySelectorAll("[data-telemetry-expiry]")){
++    if(Date.now()>Number(item.dataset.telemetryExpiry))item.remove();
++  }
+   if (!statusSampleTime || performance.now()-statusSampleTime>7000) {
+     for(const label of document.querySelectorAll(".slot-performance.model-performance-live")) {
+       label.textContent="AVG —"; label.classList.remove("model-performance-live");
+diff --git a/Manager_Ultra_LLM/Desktop/core-worker.cjs b/Manager_Ultra_LLM/Desktop/core-worker.cjs
+index 67a7d34..0664f3a 100644
+--- a/Manager_Ultra_LLM/Desktop/core-worker.cjs
++++ b/Manager_Ultra_LLM/Desktop/core-worker.cjs
+@@ -70,7 +70,11 @@ function createWorker(resources,profile){
+       try{
+         const host=new URL(before.endpoint).hostname.replace(/^\[|\]$/g,"");
+         const read=createSnapshotReader(before._transport,{ownedHost:host});
+-        const data=await read();
++        let data;
++        try{data=await read();}catch(err){
++          if(!["timeout","unavailable"].includes(err.code))throw err;
++          data=await createSnapshotReader(before._transport,{ownedHost:host,hardwareOnly:true})();
++        }
+         const after=await request({op:"status"});
+         if(after.state!=="running"||after.instance!==before.instance||after.revision!==before.revision)
+           return {core:visible(after),manager:null};
+diff --git a/Manager_Ultra_LLM/Desktop/core/desktop_setup.py b/Manager_Ultra_LLM/Desktop/core/desktop_setup.py
+index d964209..001c3ae 100644
+--- a/Manager_Ultra_LLM/Desktop/core/desktop_setup.py
++++ b/Manager_Ultra_LLM/Desktop/core/desktop_setup.py
+@@ -217,6 +217,8 @@ def prepare(p, old, fields, *, save, running):
+     candidate = merge(old, desired)
+     port = port_check(candidate, old if running else None)
+     proof = inspect(fields, p.root)
++    desired["desktop"]["verified_cli"] = proof["version"]
++    candidate = merge(old, desired)
+     if generate and save:
+         desired['cert_file'], desired['key_file'] = desktop_tls.issue(p, host)
+         candidate = merge(old, desired)
+diff --git a/Manager_Ultra_LLM/Desktop/observation.cjs b/Manager_Ultra_LLM/Desktop/observation.cjs
+index c6d06fc..24a257f 100644
+--- a/Manager_Ultra_LLM/Desktop/observation.cjs
++++ b/Manager_Ultra_LLM/Desktop/observation.cjs
+@@ -111,6 +111,38 @@ function projectManager(snapshot,identity,now=Date.now()) {
+       checked:typeof item.runtime_checked==="boolean"?item.runtime_checked:null,
+       running:Number.isSafeInteger(item.running_instances)&&item.running_instances>=0?item.running_instances:null}];
+   }):null;
+-  return {id:identity.manager_id,name:boundedText(snapshot.display_name)||identity.manager_id,stamp,ram,gpu,models,catalog,slots:validControl?rows:null};
++  const extension=snapshot.telemetry;
++  const fresh=(seconds,ttl)=>finite(seconds)&&now/1000-seconds>=-5&&now/1000-seconds<=ttl;
++  let telemetry=null;
++  if(extension?.schema==="neuropolis.telemetry.v1"&&extension.manager_id===identity.manager_id&&
++      extension.snapshot_utc===snapshot.generated_at_utc&&fresh(extension.sampled_at,30)){
++    const source=s=>s?.state==="live"&&fresh(s.sampled_at,15)?s.value:null;
++    const c=source(extension.cpu), devices=source(extension.gpu);
++    const metric=v=>finite(v)?v:null;
++    const scoped=new Map(rows.map(r=>[r.slot,r]));
++    const engine=extension.engine;
++    const details=[];
++    for(const entry of Array.isArray(engine?.slots)?engine.slots:[]){
++      const row=scoped.get(entry?.slot_id);
++      if(!row||entry.instance_id!==(snapshot.slots.find(s=>s.slot_id===row.slot)?.instance_id??null))continue;
++      const fields=(o,keys)=>Object.fromEntries(keys.map(k=>[k,metric(o?.[k])]));
++      details.push({slot:row.slot,instance:boundedText(entry.instance_id),state:boundedText(entry.state),
++        selection:entry.selection==="empty"?"empty":"selected",
++        caps:Array.isArray(entry.capabilities)?entry.capabilities.filter(c=>["chat","vision","image","systemone"].includes(c)):[],
++        error:boundedText(entry.error),mode:boundedText(entry.mode),model:boundedText(entry.model_id),
++        nodes:Object.entries(entry.gpu_nodes||{}).filter(([id])=>/^[a-f0-9]{16}\/\d+$/.test(id)).map(([id,usage])=>{
++          const device=Array.isArray(devices)?devices.find(g=>g.windows_luid===id.split("/")[0]):null;
++          return {id:boundedText(device?.device_id)||id,node:id.split("/")[1],used:metric(usage?.dedicated_gib),shared:metric(usage?.shared_gib)};
++        }),memory:fields(entry.memory_gib,["working_set","private_commit","dedicated_gpu","shared_gpu"]),
++        request:fields(entry.request,["first_token_s","prompt_tokens","output_tokens","current_tok_s","request_mean_tok_s"])});
++    }
++    telemetry={partial:snapshot.scope==="hardware_only",cpu:c?{model:boundedText(c.model),logical:metric(c.logical_threads),physical:metric(c.physical_cores),utilization:metric(c.utilization_pct)}:null,
++      gpuState:boundedText(extension.gpu?.state),devices:Array.isArray(devices)?devices.map(g=>({
++        id:boundedText(g.device_id),name:boundedText(g.name),total:metric(g.vram_total_bytes)??metric(g.dedicated_total_bytes),
++        used:metric(g.vram_used_bytes)??metric(g.dedicated_used_bytes),free:metric(g.vram_free_bytes)??metric(g.dedicated_free_bytes),dedicated:metric(g.dedicated_used_bytes),shared:metric(g.shared_used_bytes),
++        load:metric(g.utilization_pct),temp:metric(g.temperature_c)})).filter(g=>g.id&&g.name):null,
++      cli:boundedText(engine?.verified_cli),details};
++  }
++  return {...(telemetry?{telemetry}:{}),id:identity.manager_id,name:boundedText(snapshot.display_name)||identity.manager_id,stamp,ram,gpu,models,catalog,slots:validControl?rows:null};
+ }
+ module.exports={cpuLoad,readLocalHardware,projectManager};
+diff --git a/Manager_Ultra_LLM/Desktop/qa/observation.test.cjs b/Manager_Ultra_LLM/Desktop/qa/observation.test.cjs
+index adbdfd9..42e5a3a 100644
+--- a/Manager_Ultra_LLM/Desktop/qa/observation.test.cjs
++++ b/Manager_Ultra_LLM/Desktop/qa/observation.test.cjs
+@@ -95,3 +95,26 @@ test("GPU stale, invalid, duplicate, GPU0 fallback; unknown RAM",()=>{
+   s.memory={state:"unknown",total_gib:64,free_gib:0};
+   assert.equal(projectManager(s,identity,now).ram,null);
+ });
++
++test("v1 device and request metrics expire independently and require the observed instance",()=>{
++  const s=sample();
++  const stamp=now/1000;
++  s.telemetry={schema:"neuropolis.telemetry.v1",manager_id:"m",snapshot_utc:s.generated_at_utc,
++    sampled_at:stamp,cpu:{state:"live",sampled_at:stamp-16,value:{model:"Expired"}},
++    gpu:{state:"live",sampled_at:stamp,value:[
++      {device_id:"A",name:"Twin",vram_used_bytes:0,windows_luid:"000000000000000a"},
++      {device_id:"B",name:"Twin",windows_luid:"000000000000000b"}]},
++    engine:{slots:[{slot_id:"s1",instance_id:"other",request:{prompt_tokens:999}},
++      {slot_id:"s1",instance_id:"i1",request:{prompt_tokens:9},gpu_nodes:{
++        "000000000000000b/0":{dedicated_gib:0}}}]}};
++  const v=projectManager(s,identity,now).telemetry;
++  assert.equal(v.cpu,null);
++  assert.deepEqual(v.devices.map(d=>[d.id,d.used]),[["A",0],["B",null]]);
++  assert.equal(v.details.length,1);
++  assert.equal(v.details[0].request.prompt_tokens,9);
++  assert.deepEqual(v.details[0].nodes,[{id:"B",node:"0",used:0,shared:null}]);
++  s.control.slots[0].authorized=false;
++  assert.deepEqual(projectManager(s,identity,now).telemetry.details,[]);
++  s.telemetry.manager_id="different";
++  assert.equal(projectManager(s,identity,now).telemetry,undefined);
++});
+diff --git a/Manager_Ultra_LLM/Desktop/qa/real-manager.mjs b/Manager_Ultra_LLM/Desktop/qa/real-manager.mjs
+index 3ddbfb3..02bc959 100644
+--- a/Manager_Ultra_LLM/Desktop/qa/real-manager.mjs
++++ b/Manager_Ultra_LLM/Desktop/qa/real-manager.mjs
+@@ -128,6 +128,39 @@ try{
+   pass("canonical-save-tls", {port,slots:read("manager.json").slots.length});
+   await click("nav-overview");await click("core-start");
+   const first=await online();client("Испытательный узел");
++  if(process.env.MGUI_TELEMETRY_SOAK==="1"){
++    const costs=[], stamps=new Set();
++    const script=fileURLToPath(new URL("./observe-cost.ps1",import.meta.url));
++    const ps=path.join(process.env.SystemRoot,"System32/WindowsPowerShell/v1.0/powershell.exe");
++    await until(async()=> (await text("metric-cpu-note")).includes("ядер") &&
++      (await text("observed-gpus")).includes("WDDM"),"native hardware");
++    const start=Date.now();
++    for(let i=0;i<60;i++){
++      if(i%10===0||i===59){
++        const measurement=spawnSync(ps,["-NoProfile","-NonInteractive","-File",script,
++          "-WindowPid",String(app.pid),"-CorePid",String(first.identity.pid)],{encoding:"utf8",windowsHide:true});
++        assert.equal(measurement.status,0);
++        costs.push(JSON.parse(measurement.stdout));
++      }
++      assert.equal(await text("manager-status"),"ONLINE");
++      stamps.add(await text("manager-detail"));
++      await delay(2000);
++    }
++    const before=costs[0],last=costs.at(-1),summary={};
++    for(const [role,id] of [["window",app.pid],["core",first.identity.pid]]){
++      const samples=costs.map(c=>c.processes.find(p=>p.pid===id));
++      assert.ok(samples.every(Boolean));
++      summary[role]={cpu_one_core_pct:100*(samples.at(-1).cpu_s-samples[0].cpu_s)/((last.utc-before.utc)/1000),
++        working_set_first:samples[0].working_set,working_set_last:samples.at(-1).working_set,
++        private_first:samples[0].private_bytes,private_last:samples.at(-1).private_bytes};
++    }
++    const counts=costs.map(c=>c.processes.length);
++    assert.ok(stamps.size>=10);
++    assert.ok(costs.every(c=>c.processes.every(p=>!p.window||!/^(cmd|powershell|pwsh|python|conhost)$/i.test(p.name))));
++    fs.writeFileSync(path.join(out,"soak.json"),JSON.stringify({costs,counts,summary},null,2));
++    pass("hardware-soak",{seconds:(Date.now()-start)/1000,updates:stamps.size,counts,summary});
++    await snap("hardware");
++  }
+   const keyFile=path.join(root,"viewer.key"),original=fs.readFileSync(keyFile);
+   try{
+     fs.writeFileSync(keyFile,crypto.randomBytes(40).toString("hex"));
+diff --git a/Manager_Ultra_LLM/Desktop/qa/runner.cjs b/Manager_Ultra_LLM/Desktop/qa/runner.cjs
+index d287f15..9bc4ff5 100644
+--- a/Manager_Ultra_LLM/Desktop/qa/runner.cjs
++++ b/Manager_Ultra_LLM/Desktop/qa/runner.cjs
+@@ -171,8 +171,13 @@ async function run(){
+       assert.deepEqual(m.over,[],JSON.stringify(m));
+       measurements.push({requested:[width,height],zoom,...m});
+     }
++    if(win.isMinimized())win.restore();
+     win.webContents.setZoomFactor(1);
+-    win.setContentSize(720,520);await wait(150);
++    win.setContentSize(720,520);
++    for(let i=0;i<20;i++){
++      if(await js("matchMedia('(max-width:760px)').matches && document.getElementById('toggle-nav').getAttribute('aria-expanded')==='false'"))break;
++      await wait(50);
++    }
+     assert.equal(await js("document.getElementById('toggle-nav').getAttribute('aria-expanded')"),"false");
+     await click("#toggle-nav");
+     assert.equal(await js("document.getElementById('toggle-nav').getAttribute('aria-expanded')"),"true");
+diff --git a/Manager_Ultra_LLM/Desktop/snapshot-transport.cjs b/Manager_Ultra_LLM/Desktop/snapshot-transport.cjs
+index 7add496..3235992 100644
+--- a/Manager_Ultra_LLM/Desktop/snapshot-transport.cjs
++++ b/Manager_Ultra_LLM/Desktop/snapshot-transport.cjs
+@@ -11,7 +11,7 @@ const LIMIT=256*1024;
+ class SnapshotError extends Error {
+   constructor(code){super(code);this.name="SnapshotError";this.code=code;}
+ }
+-function createSnapshotReader(profile,{timeoutMs=6000,ownedHost=null}={}){
++function createSnapshotReader(profile,{timeoutMs=6000,ownedHost=null,hardwareOnly=false}={}){
+   const bad=()=>{throw new SnapshotError("invalid_profile");};
+   if(!profile||typeof profile!=="object"||Array.isArray(profile)||
+       Object.keys(profile).sort().join(",")!=="ca,client_id,endpoint,manager_id,token"||
+@@ -38,7 +38,7 @@ function createSnapshotReader(profile,{timeoutMs=6000,ownedHost=null}={}){
+     };
+     timer=setTimeout(()=>finish("timeout"),timeoutMs);
+     try{
+-      request=https.request({hostname:host,port,path:"/v1/snapshot",method:"GET",
++      request=https.request({hostname:host,port,path:hardwareOnly?"/v1/snapshot/hardware":"/v1/snapshot",method:"GET",
+         agent:false,ca,rejectUnauthorized:true,minVersion:"TLSv1.2",allowPartialTrustChain:ownedHost!==null,
+         checkServerIdentity:(name,cert)=>{
+           const error=require("node:tls").checkServerIdentity(host,cert);
+diff --git a/Manager_Ultra_LLM/Desktop/ui/index.html b/Manager_Ultra_LLM/Desktop/ui/index.html
+index 435da40..decaffa 100644
+--- a/Manager_Ultra_LLM/Desktop/ui/index.html
++++ b/Manager_Ultra_LLM/Desktop/ui/index.html
+@@ -66,6 +66,7 @@
+           <p class="muted" id="manager-ram">RAM Manager: —</p>
+           <h3>Видеокарты</h3><ul class="observed-items" id="observed-gpus"></ul>
+           <h3>Разрешённые слоты</h3><ul class="observed-items" id="observed-slots"></ul>
++          <p id="engine-summary"></p><ul class="observed-items" id="observed-performance"></ul>
+           <h3>Каталог ядра</h3><ul class="observed-items" id="observed-catalog"></ul>
+         </article>
+         <div class="section-head"><div><p class="eyebrow">УПРАВЛЕНИЕ УЗЛОМ</p><h2>Состояние Manager</h2></div></div>
+diff --git a/Manager_Ultra_LLM/Desktop/ui/manager.js b/Manager_Ultra_LLM/Desktop/ui/manager.js
+index 1c22a70..dc31b6d 100644
+--- a/Manager_Ultra_LLM/Desktop/ui/manager.js
++++ b/Manager_Ultra_LLM/Desktop/ui/manager.js
+@@ -290,7 +290,12 @@
+     if(observation?.core)core=observation.core;
+     drawCore();drawModels();
+     const local=observation?.local, manager=observation?.manager;
+-    const cpu=local?.cpu, ram=local?.ram, gpu=manager?.gpu, slots=manager?.slots;
++    const unified=manager?.telemetry;
++    const cpu=unified?unified.cpu:local?.cpu, ram=manager?.ram||local?.ram;
++    const cards=unified?.devices;
++    const complete=cards?.length&&cards.every(d=>num(d.total)&&num(d.used));
++    const gpu=unified?(complete?{scope:"devices",devices:cards,total:cards.reduce((s,d)=>s+d.total,0)/2**30,
++      used:cards.reduce((s,d)=>s+d.used,0)/2**30}:null):manager?.gpu, slots=manager?.slots;
+     const metric=(id,label,note,percentage)=>{
+       $("metric-"+id).textContent=label;
+       $("metric-"+id+"-note").textContent=note;
+@@ -300,9 +305,9 @@
+       if(num(percentage))bar.dataset.fill=String(Math.round(Math.min(100,Math.max(0,percentage))/5)*5);
+     };
+     metric("cpu",num(cpu?.utilization)?fmt(cpu.utilization)+"%":"—",
+-      cpu?cpu.logical+" логич. CPU · локальная ОС"+(cpu.model?" · "+cpu.model:""):"Не измерено",cpu?.utilization);
++      cpu?(cpu.physical?cpu.physical+" ядер · ":"")+cpu.logical+" потоков · "+(unified?"Manager":"локальная ОС")+(cpu.model?" · "+cpu.model:""):"Не измерено",cpu?.utilization);
+     metric("ram",ram?fmt(ram.total-ram.free)+" / "+fmt(ram.total)+" GiB":"—",
+-      ram?"Локальная ОС · доступно "+fmt(ram.free)+" GiB":"Не измерено",ram?100*(ram.total-ram.free)/ram.total:null);
++      ram?(manager?.ram?"Manager":"Локальная ОС")+" · доступно "+fmt(ram.free)+" GiB":"Не измерено",ram?100*(ram.total-ram.free)/ram.total:null);
+     metric("vram",gpu?fmt(gpu.used)+" / "+fmt(gpu.total)+" GiB":"—",
+       gpu?(gpu.scope==="gpu0"?"Только GPU 0":"GPU: "+gpu.devices.length+" · сумма физических объёмов"):"Нет подтверждённых данных Manager",
+       gpu?100*gpu.used/gpu.total:null);
+@@ -315,7 +320,20 @@
+     };
+     $("observation-details").hidden=!manager;
+     $("manager-ram").textContent=manager?.ram?"RAM Manager: "+fmt(manager.ram.total-manager.ram.free)+" / "+fmt(manager.ram.total)+" GiB":"RAM Manager: —";
+-    renderRows("observed-gpus",gpu?.devices?gpu.devices.map(d=>d.name+" · "+fmt(d.used)+" / "+fmt(d.total)+" GiB"):[gpu?"GPU 0 · "+fmt(gpu.used)+" / "+fmt(gpu.total)+" GiB":"Нет подтверждённых данных"]);
++    const measure=(v,unit,scale=1)=>num(v)?fmt(v/scale)+" "+unit:"—";
++    const gib=v=>measure(v,"GiB",2**30);
++    renderRows("observed-gpus",cards?cards.map(d=>[d.name,d.id,"VRAM "+gib(d.used)+" / "+gib(d.total),
++      "свободно "+gib(d.free),"WDDM dedicated "+gib(d.dedicated),"shared "+gib(d.shared),measure(d.load,"%"),measure(d.temp,"°C")].join(" · ")):gpu?.devices?gpu.devices.map(d=>d.name+" · "+fmt(d.used)+" / "+fmt(d.total)+" GiB"):[gpu?"GPU 0 · "+fmt(gpu.used)+" / "+fmt(gpu.total)+" GiB":"Нет подтверждённых данных"]);
++    $("engine-summary").textContent=unified?"GPU: "+(unified.gpuState||"unavailable")+" · Адаптер Colibri · CLI при настройке: "+(unified.cli||"—"):"";
++    renderRows("observed-performance",(unified?.details||[]).map(d=>[
++      d.slot,d.instance,({stopped:"Остановлен",starting:"Загрузка",ready:"Готов",generating:"Генерация",busy:"Занят",stopping:"Остановка",error:"Ошибка",unknown:"Неизвестно"})[d.state],
++      d.model||(d.selection==="empty"?"Модель не выбрана":"—"),d.mode||"Режим —",d.caps.join(", "),d.error,
++      ...d.nodes.map(n=>"GPU "+n.id+" / "+n.node+" · dedicated "+measure(n.used,"GiB")+" · shared "+measure(n.shared,"GiB")),
++      "working set "+measure(d.memory.working_set,"GiB"),"private commit "+measure(d.memory.private_commit,"GiB"),
++      "VRAM "+measure(d.memory.dedicated_gpu,"GiB"),"shared "+measure(d.memory.shared_gpu,"GiB"),
++      "текущая "+measure(d.request.current_tok_s,"т/с"),"средняя за запрос "+measure(d.request.request_mean_tok_s,"т/с"),
++      "первый токен "+measure(d.request.first_token_s,"с"),"вход / выход "+(d.request.prompt_tokens??"—")+" / "+(d.request.output_tokens??"—")
++    ].filter(x=>x!=null).join(" · ")));
+     renderRows("observed-slots",Array.isArray(slots)?(slots.length?slots.map(s=>[
+       s.slot,s.port?"порт "+s.port:null,s.protected?"защищён":null,s.state,s.model,s.mode,
+       s.context?s.context+" ток.":null,s.reported?.length?"API сообщает "+s.reported.join(", "):null,
+@@ -328,10 +346,10 @@
+     const stopped=core?.state==="stopped";
+     status($("manager-status"),manager?"ONLINE":stopped?"ОСТАНОВЛЕНО":"НЕИЗВЕСТНО",manager?"ready":"");
+     $("manager-name").textContent=manager?.name||"Локальный Manager";
+-    $("manager-detail").textContent=manager?"Получен авторизованный снимок · "+new Date(manager.stamp).toLocaleTimeString():
++    $("manager-detail").textContent=manager?(unified?.partial?"Только оборудование · ":"Получен авторизованный снимок · ")+new Date(manager.stamp).toLocaleTimeString():
+       stopped?"В этом профиле ядро остановлено.":"Нет свежего авторизованного снимка.";
+     status($("shell-status"),observation?"НАБЛЮДЕНИЕ":"НЕ ПРОВЕРЕНО");
+-    $("observation-source").textContent=observing?(observation?"Локальные ресурсы ОС · "+(manager?"snapshot Manager получен.":"Manager не подключён."):"Ожидаем измерение…"):"Измерения отключены. Источник Manager не подключён.";
++    $("observation-source").textContent=observing?(observation?(manager?"Данные Manager получены.":"Manager не подключён."):"Ожидаем измерение…"):"Измерения отключены. Источник Manager не подключён.";
+   }
+   async function poll(epoch){
+     if(!observing||preview||epoch!==observationEpoch)return;
+diff --git a/Manager_Ultra_LLM/Desktop/window.cjs b/Manager_Ultra_LLM/Desktop/window.cjs
+index b698189..df66b9a 100644
+--- a/Manager_Ultra_LLM/Desktop/window.cjs
++++ b/Manager_Ultra_LLM/Desktop/window.cjs
+@@ -68,7 +68,7 @@ async function createWindow({localReader=readLocalHardware,managerReader=null,ma
+         event.senderFrame.url!==pathToFileURL(entry).href)throw Error("Observation denied");
+     if(!pending){
+       pending=(async()=>{
+-        const local=await Promise.resolve().then(localReader).catch(()=>({cpu:null,ram:null}));
++        const local=worker?null:await Promise.resolve().then(localReader).catch(()=>({cpu:null,ram:null}));
+         let manager=null;
+         if(managerReader){
+           try{
+diff --git a/Manager_Ultra_LLM/control_runtime.py b/Manager_Ultra_LLM/control_runtime.py
+index 0c18f7a..7a9a2fe 100644
+--- a/Manager_Ultra_LLM/control_runtime.py
++++ b/Manager_Ultra_LLM/control_runtime.py
+@@ -402,7 +402,7 @@ class ModelControl:
+         from resource_policy import read_vram, process_gpu_memory, process_vram
+         device=read_vram()
+         if private:
+-            windows_gpu=process_gpu_memory()
++            windows_gpu=process_gpu_memory(per_device=True)
+             gpu=process_vram()
+             for identity,records in private.items():
+                 engines=[r for r in records if Path(r["exe"]).name.casefold()=="qwen36.exe"]
+@@ -414,6 +414,14 @@ class ModelControl:
+                 attributed=[windows_gpu[r["pid"]] for r in records if r["pid"] in windows_gpu]
+                 if (engines and all(r["pid"] in windows_gpu for r in engines) and
+                         all(native.record_state(r)=="alive" for r in records)):
++                    grouped = {}
++                    for process in attributed:
++                        for device,usage in process.get("devices",{}).items():
++                            dest=grouped.setdefault(device,{})
++                            for field,value in usage.items():
++                                dest[field]=dest.get(field,0)+value if number(value) and dest.get(field,0) is not None else None
++                    if grouped:
++                        sampled[identity]["gpu_nodes"]=grouped
+                     for key in ("dedicated_gib","shared_gib"):
+                         if attributed and all(number(x.get(key)) for x in attributed):
+                             sampled[identity]["vram_gib" if key=="dedicated_gib" else "vram_shared_gib"]=round(sum(x[key] for x in attributed),3)
+diff --git a/Manager_Ultra_LLM/live_manager.py b/Manager_Ultra_LLM/live_manager.py
+index 3bc7397..6eeb8c8 100644
+--- a/Manager_Ultra_LLM/live_manager.py
++++ b/Manager_Ultra_LLM/live_manager.py
+@@ -30,6 +30,7 @@ import urllib.error
+ import urllib.request
+ 
+ from pairing_inbox import PairingInbox
++from engine_telemetry import project as telemetry_projection
+ from chat_runtime import ChatError, validate_request, select_backend, proxy_chat, proxy_stream
+ from control_runtime import ModelControl, ControlError
+ from chat_settings import policy as chat_policy, upstream_options
+@@ -89,6 +90,7 @@ _POWERSHELL = r"powershell.exe"
+ _API_TIMEOUT = 2
+ _OS_TIMEOUT = 8
+ _MAX_REQUESTS = threading.BoundedSemaphore(4)
++_HARDWARE_READS = threading.BoundedSemaphore(2)
+ 
+ 
+ def live_request_sample(health):
+@@ -757,7 +759,9 @@ def _snapshot_performance(health, binding, port, listener_before):
+         return None
+     return {"instance_id": binding[2], "source": "engine_health",
+             "current_tok_s": sample.get("tok_s_now"),
+-            "request_mean_tok_s": sample.get("tok_s")}
++            "request_mean_tok_s": sample.get("tok_s"),
++            **{name:sample[field] for name,field in (("prompt_tokens","prompt_tokens"),
++                ("output_tokens","tokens"),("first_token_s","read_s")) if field in sample}}
+ 
+ 
+ def live_snapshot(config, client, *, performance_bindings=None, occupancy_witnesses=None):
+@@ -841,6 +845,14 @@ def live_snapshot(config, client, *, performance_bindings=None, occupancy_witnes
+                 row["models"] = [
+                     str(m["id"])[:128] for m in models["data"][:30]
+                     if isinstance(m, dict) and isinstance(m.get("id"), str)]
++                entries = models["data"]
++                if len(entries)==1 and isinstance(entries[0],dict) and row["models"]:
++                    limit=entries[0].get("context_length")
++                    if type(limit) is int and limit>0 and "context_tokens" not in row:
++                        row["context_tokens"]=limit
++                    caps=entries[0].get("capabilities")
++                    if isinstance(caps,list):
++                        row["engine_capabilities"]=[k for k in ("chat","vision","image","systemone") if k in caps]
+         if not allowed:
+             # An unauthorised viewer gets no PID, model details or live scheduler.
+             row.update(pid=None, models=[], scheduler=None)
+@@ -933,7 +945,7 @@ def make_handler(config_file, config, inbox, *, controller=None):
+                 return None
+             principal = _authorized_client(current, self.headers.get("Authorization", ""))
+             if principal and principal.get("snapshot_only") and (
+-                    self.command != "GET" or self.path != "/v1/snapshot"):
++                    self.command != "GET" or self.path not in ("/v1/snapshot","/v1/snapshot/hardware")):
+                 self._reply(403, {"error": "snapshot_only"})
+                 return None
+             return controller.runtime_config(current)
+@@ -1041,6 +1053,29 @@ def make_handler(config_file, config, inbox, *, controller=None):
+                     return self._reply(200,empty)
+                 finally:
+                     _MAX_REQUESTS.release()
++            if self.path == "/v1/snapshot/hardware":
++                client = _authorized_client(current, self.headers.get("Authorization", ""))
++                if client is None:
++                    return self._reply(401, {"error":"unauthorized"})
++                if not _HARDWARE_READS.acquire(blocking=False):
++                    return self._reply(503, {"error":"busy"})
++                try:
++                    memory = {"state":"unknown"}
++                    if client["allowed_slots"]:
++                        try:
++                            from windows_process import NativeWindows
++                            memory = {"state":"live", **NativeWindows().memory()}
++                        except (OSError, RuntimeError):
++                            pass
++                    data = dict(schema="ultra.manager.live.v1", source="LIVE_HOST", scope="hardware_only",
++                                manager_id=current["manager_id"], display_name=current["display_name"],
++                                viewer_id=client["client_id"], host=socket.gethostname(), generated_at_utc=_utc_now(),
++                                admission_enabled=False, reservation_granted=False, memory=memory, slots=[], models=[],
++                                control=dict(manager_id=current["manager_id"],slots=[],instances=[]))
++                    data["telemetry"] = telemetry_projection(data, client, current)
++                    return self._reply(200,data)
++                finally:
++                    _HARDWARE_READS.release()
+             if self.path == "/v1/snapshot":
+                 client = _authorized_client(current, self.headers.get("Authorization", ""))
+                 if client is None:
+@@ -1075,6 +1110,13 @@ def make_handler(config_file, config, inbox, *, controller=None):
+                                 row["instance_id"] = managed or listener[1]
+                             except Exception:
+                                 row.update(instance_id=None, scheduler=None, availability="unknown")
++                    with streams_guard:
++                        own = {item[0] for key,item in active_streams.items()
++                               if key[0]==client["client_id"] and bindings.get(item[0]) is item}
++                    for row in data["slots"]:
++                        if row["slot_id"] not in own:
++                            for field in ("prompt_tokens","output_tokens","first_token_s"):
++                                row.get("live_performance",{}).pop(field,None)
+                     # A stream may finish or restart while catalog is being read.
+                     with streams_guard:
+                         active = {item[0]: item for item in active_streams.values()
+@@ -1099,6 +1141,8 @@ def make_handler(config_file, config, inbox, *, controller=None):
+                             row["availability"] = "busy"
+                     data["chat"] = {"streaming":True, "reasoning_events":True, "live_telemetry":True,
+                                     "transport_policy":chat_policy(current)}
++                    if data.get("schema") == "ultra.manager.live.v1":
++                        data["telemetry"] = telemetry_projection(data, client, current)
+                     self._reply(200, data)
+                 except Exception as error:
+                     _LOG.exception("Snapshot failed: %s", type(error).__name__)
+diff --git a/Manager_Ultra_LLM/manager_release.py b/Manager_Ultra_LLM/manager_release.py
+index 2ddf763..2784721 100644
+--- a/Manager_Ultra_LLM/manager_release.py
++++ b/Manager_Ultra_LLM/manager_release.py
+@@ -17,7 +17,7 @@ VERSION = "R5-compat-20261113.1"
+ TASK = "CODEX-UL-MANAGER-R5-COMPAT-RELEASE-20261113-001"
+ RUNTIME = tuple(sorted((
+     "live_manager.py", "chat_runtime.py", "chat_settings.py", "control_runtime.py",
+-    "restart_runtime.py", "slot_registry.py", "resource_policy.py", "cuda_profile.py", "colibri2_runner.py", "windows_process.py",
++    "restart_runtime.py", "slot_registry.py", "resource_policy.py", "hardware_telemetry.py", "engine_telemetry.py", "cuda_profile.py", "colibri2_runner.py", "windows_process.py",
+     "manager_core.py", "launch_contract.py", "resource_catalog.py", "server_preflight.py",
+     "server_runner.py", "pairing_server.py", "pairing_inbox.py", "pairing_workflow.py",
+     "service_core.py", "index.html", "manager_release.py")))
+diff --git a/Manager_Ultra_LLM/resource_policy.py b/Manager_Ultra_LLM/resource_policy.py
+index 62fb96c..da2c860 100644
+--- a/Manager_Ultra_LLM/resource_policy.py
++++ b/Manager_Ultra_LLM/resource_policy.py
+@@ -105,6 +105,11 @@ def process_vram():
+ 
+ 
+ def _pdh_gpu_samples():
++    return pdh_gauges({field: "\\GPU Process Memory(*)\\" + label for field, label in
++                       (("dedicated_gib", "Dedicated Usage"), ("shared_gib", "Shared Usage"))})
++
++
++def pdh_gauges(paths, rate_interval=0):
+     """Read WDDM gauge counters in-process; no shell or caller-supplied path."""
+     import ctypes as c
+     from ctypes import wintypes as w
+@@ -139,13 +144,17 @@ def _pdh_gpu_samples():
+     samples = []
+     try:
+         counters = {}
+-        for field, label in (("dedicated_gib", "Dedicated Usage"), ("shared_gib", "Shared Usage")):
++        for field, path in paths.items():
+             counter = handle()
+-            path = "\\GPU Process Memory(*)\\" + label
+             if add(query, path, 0, c.byref(counter)) == 0:
+                 counters[field] = counter
+         if not counters or collect(query) != 0:
+             return []
++        if rate_interval:
++            import time
++            time.sleep(rate_interval)
++            if collect(query) != 0:
++                return []
+         for field, counter in counters.items():
+             size, count = w.DWORD(), w.DWORD()
+             # PDH_FMT_DOUBLE | PDH_FMT_NOCAP100; GPU memory is a byte gauge.
+@@ -170,7 +179,7 @@ def _pdh_gpu_samples():
+         close(query)
+ 
+ 
+-def process_gpu_memory():
++def process_gpu_memory(*, per_device=False):
+     """WDDM PID dedicated/shared memory via native PDH; unknown is not zero."""
+     import re
+     try:
+@@ -181,7 +190,17 @@ def process_gpu_memory():
+             if not match or field not in ("dedicated_gib", "shared_gib"):
+                 continue
+             pid = int(match[1])
++            adapter = re.search(r'luid_0x([a-f0-9]+)_0x([a-f0-9]+)_phys_(\d+)',instance,re.I)
+             key = (pid, field)
++            if per_device and adapter:
++                # The LUID belongs to this Windows session. Keep physical node identity too.
++                luid = (int(adapter[1],16)<<32) | int(adapter[2],16)
++                device = f'{luid:016x}/{int(adapter[3])}'
++                item = values.setdefault(pid,{}).setdefault('devices',{}).setdefault(device,{})
++                if number(amount) and item.get(field,0) is not None:
++                    item[field] = item.get(field,0) + amount / 2**30
++                else:
++                    item[field] = None
+             if not number(amount):
+                 invalid.add(key)
+                 continue
+diff --git a/Client_Ultra_LLM/test_browser_manager_telemetry.mjs b/Client_Ultra_LLM/test_browser_manager_telemetry.mjs
+new file mode 100644
+index 0000000..4267015
+--- /dev/null
++++ b/Client_Ultra_LLM/test_browser_manager_telemetry.mjs
+@@ -0,0 +1,21 @@
++// HOME acceptance of the packaged Client. The parent owns both disposable Managers.
++import assert from "node:assert/strict";
++import {chromeSession} from "./browser_qa_helpers.mjs";
++
++const [url, profile] = process.argv.slice(2);
++const browser = await chromeSession(url, profile);
++try {
++  await browser.until(`[...document.querySelectorAll("article.manager")].filter(card =>
++    card.querySelectorAll("[data-telemetry-expiry]").length >= 2).length === 2`);
++  const cards = await browser.evaluate(`[...document.querySelectorAll("article.manager")].map(card => ({
++    name: card.querySelector(".manager-name").textContent,
++    labels: [...card.querySelectorAll("[data-telemetry-expiry]")].map(item => item.textContent)
++  }))`);
++  assert.deepEqual(cards.map(card=>card.name).sort(), ["Telemetry test 0","Telemetry test 1"]);
++  assert.ok(cards.every(card=>card.labels.some(label=>label.includes("CPU")) &&
++    card.labels.some(label=>label.includes("GiB"))));
++  assert.deepEqual(browser.errors, []);
++  console.log("Two distinct packaged Manager cards with measured CPU and GPU: PASS");
++} finally {
++  await browser.close();
++}
+diff --git a/Client_Ultra_LLM/test_manager_telemetry.py b/Client_Ultra_LLM/test_manager_telemetry.py
+new file mode 100644
+index 0000000..a116cbe
+--- /dev/null
++++ b/Client_Ultra_LLM/test_manager_telemetry.py
+@@ -0,0 +1,33 @@
++import unittest
++
++from live_client import read_telemetry
++
++
++class ManagerTelemetryCompatibility(unittest.TestCase):
++    def test_old_manager_future_schema_and_expiry(self):
++        self.assertIsNone(read_telemetry({},100))
++        p=self.payload()
++        for k,v in [('manager_id','other'),('schema','v9'),('sampled_at',60),('sampled_at',130),('snapshot_utc','other')]:
++            q=dict(p,telemetry={**p['telemetry'],k:v})
++            self.assertIsNone(read_telemetry(q,100))
++        self.assertIsNone(read_telemetry(p,120)['gpu']['value'])
++
++    def payload(self):
++        rows=[dict(slot_id='s',instance_id='i'),dict(slot_id='x',instance_id='j')]
++        return dict(manager_id='m',generated_at_utc='stamp',slots=rows,control=dict(slots=[dict(slot_id='s',authorized=True)]),
++            telemetry=dict(manager_id='m',schema='neuropolis.telemetry.v1',snapshot_utc='stamp',sampled_at=100,
++                gpu=dict(state='live',sampled_at=99,value=[{'device_id':'d'}]),engine=dict(slots=rows)))
++
++    def test_scoped_device_and_instance_identity(self):
++        a,b=self.payload(),self.payload()
++        b['manager_id']=b['telemetry']['manager_id']='b'
++        for p in (a,b):
++            v=read_telemetry(p,100)
++            self.assertEqual(v['manager_id'],p['manager_id'])
++            self.assertEqual(v['gpu']['value'][0]['device_id'],'d')
++            self.assertEqual(v['engine']['slots'],[dict(slot_id='s',instance_id='i')])
++        b['slots']=[dict(slot_id='s',instance_id='replacement')]
++        self.assertEqual(read_telemetry(b,100)['engine']['slots'],[])
++
++
++if __name__=='__main__':unittest.main()
+diff --git a/Manager_Ultra_LLM/Desktop/qa/observe-cost.ps1 b/Manager_Ultra_LLM/Desktop/qa/observe-cost.ps1
+new file mode 100644
+index 0000000..72ccc01
+--- /dev/null
++++ b/Manager_Ultra_LLM/Desktop/qa/observe-cost.ps1
+@@ -0,0 +1,13 @@
++param([int]$WindowPid,[int]$CorePid)
++$ErrorActionPreference='Stop'
++$processes=Get-CimInstance Win32_Process
++$ids=@($WindowPid,$CorePid)
++do {
++    $children=@($processes|Where-Object { $_.ParentProcessId -in $ids -and $_.ProcessId -notin $ids })
++    $ids+=@($children|ForEach-Object ProcessId)
++} while ($children.Count)
++$measurements=@(foreach($pidValue in $ids) {
++    $process=Get-Process -Id $pidValue -ErrorAction SilentlyContinue
++    if($process){[pscustomobject]@{pid=$pidValue;name=$process.ProcessName;cpu_s=$process.CPU;working_set=$process.WorkingSet64;private_bytes=$process.PrivateMemorySize64;window=($process.MainWindowHandle -ne 0)}}
++})
++[pscustomobject]@{utc=[DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds();processes=$measurements}|ConvertTo-Json -Compress -Depth 4
+diff --git a/Manager_Ultra_LLM/Desktop/qa/telemetry-home.py b/Manager_Ultra_LLM/Desktop/qa/telemetry-home.py
+new file mode 100644
+index 0000000..7a1d5cf
+--- /dev/null
++++ b/Manager_Ultra_LLM/Desktop/qa/telemetry-home.py
+@@ -0,0 +1,263 @@
++"""HOME integration. Run with the packaged Python, a fresh directory and trusted engine inputs."""
++import concurrent.futures
++import hashlib
++import json
++import os
++from pathlib import Path
++import secrets
++import shutil
++import socket
++import ssl
++import subprocess
++import sys
++import time
++import urllib.request
++
++from desktop_host import dispatch
++from desktop_tls import issue
++from private_profile import Profile
++from windows_process import NativeWindows
++sys.path.insert(0,str(Path(__file__).resolve().parents[3]/'Client_Ultra_LLM'))
++from live_client import fetch_all, fetch_one
++
++
++def port():
++    with socket.socket() as sock:
++        sock.bind(('127.0.0.1',0))
++        return sock.getsockname()[1]
++
++
++def act(profile, op):
++    state=dispatch(profile,dict(v=1,op='read'))
++    return dispatch(profile,dict(v=1,op=op,revision=state['revision'],instance=state['instance']))
++
++
++def packaged_client(out, executable, clients):
++    from web_client import ensure_private_dir
++    from live_client import load_profiles
++    folder = ensure_private_dir(out/'client-private')
++    config = [dict(p, ca_cert=str(p['ca_cert']), token_file=str(p['token_file'])) for p in clients]
++    settings = folder/'managers.json'
++    settings.write_text(json.dumps({'managers':config}),encoding='utf-8')
++    assert len(load_profiles(settings)) == 2
++    process = subprocess.Popen([executable,'--config-dir',str(folder),'--no-browser'],cwd=out)
++    address = None
++    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
++    try:
++        until = time.monotonic()+35
++        port_file = folder/'.web-client.port'
++        while not port_file.exists():
++            if process.poll() is not None or time.monotonic()>until:
++                raise RuntimeError('packaged Client did not publish its test port')
++            time.sleep(.1)
++        address = 'http://127.0.0.1:'+port_file.read_text(encoding='ascii').strip()
++        with opener.open(address+'/api/status',timeout=15) as response:
++            rows = json.load(response)['managers']
++        assert len(rows)==2 and all(r['data']['telemetry']['manager_id']==r['manager_id'] for r in rows)
++        script = Path(__file__).resolve().parents[3]/'Client_Ultra_LLM/test_browser_manager_telemetry.mjs'
++        subprocess.run(['node',str(script),address,str(out/'chrome')],check=True,timeout=85)
++    finally:
++        try:
++            if address and process.poll() is None:
++                with opener.open(address+'/api/session',timeout=5) as response:
++                    csrf = json.load(response)['csrf']
++                request = urllib.request.Request(address+'/api/shutdown',data=b'{}',headers={
++                    'Content-Type':'application/json','Origin':address,'X-Ultra-CSRF':csrf})
++                with opener.open(request,timeout=5) as response:
++                    assert response.status == 200
++                assert process.wait(12)==0
++        finally:
++            if process.poll() is None:
++                process.terminate()
++                process.wait(8)
++
++
++def main():
++    out, engine, models, model, binary, python = map(lambda v:Path(v).resolve(),sys.argv[1:7])
++    out.mkdir()
++    apiport=port()
++    native=NativeWindows()
++    job = handle = None
++    profiles, clients = [], []
++    def log(event,**values):
++        with (out/'measurements.jsonl').open('a',encoding='utf8') as stream:
++            print(json.dumps(dict(event=event,**values)),file=stream)
++        print(event,flush=True)
++    try:
++        for i in range(2):
++            parent=out/str(i)
++            parent.mkdir()
++            p=Profile(parent)
++            cert,key=issue(p,'127.0.0.1')
++            token=secrets.token_urlsafe(40)
++            token_file=p.write('test-reader.key',token.encode())
++            listen=port()
++            conf=dict(manager_id='instrument-'+str(i),display_name='Telemetry test '+str(i),
++                bind_host='127.0.0.1',listen_port=listen,allowed_client_ips=['127.0.0.1'],
++                colibri_root=str(engine),models_root=str(models),cert_file=cert,key_file=key,
++                desktop=dict(version=1,tls_mode='auto'),control=dict(owner_go=False),
++                slots=[dict(slot_id='s1',api_port=apiport if i==0 else port(),protected=False)],
++                clients=[dict(client_id='instrument',sha256=hashlib.sha256(token.encode()).hexdigest(),
++                              allowed_slots=['s1'],snapshot_only=False)])
++            if i==0:
++                observer_key=secrets.token_urlsafe(40)
++                observer_file=p.write('test-observer.key',observer_key.encode())
++                conf['clients'].append(dict(client_id='instrument-observer',
++                    sha256=hashlib.sha256(observer_key.encode()).hexdigest(),
++                    allowed_slots=['s1'],snapshot_only=True))
++            p.write('manager.json',conf)
++            profiles.append(p)
++            assert act(p,'start')['state']=='running'
++            clients.append(dict(manager_id=conf['manager_id'],display_name=conf['display_name'],
++                endpoint=f'https://127.0.0.1:{listen}',ca_cert=cert,token_file=token_file,client_id='instrument'))
++        samples=[]
++        for _ in range(4):
++            rows=fetch_all(clients)
++            assert all(r['status']=='online' for r in rows),[r['error'] for r in rows]
++            ts=[r['data']['telemetry'] for r in rows]
++            assert [v['manager_id'] for v in ts]==['instrument-0','instrument-1']
++            assert all(v['engine']['slots'][0]['slot_id']=='s1' for v in ts)
++            samples.append(ts)
++            time.sleep(3)
++        latest=samples[-1][0]
++        assert latest['cpu']['value']['physical_cores']>0 and latest['cpu']['value']['utilization_pct'] is not None
++        log('multi-manager',manager_count=2,cpu=latest['cpu']['value'],ram=latest['ram'],
++            gpu=[{k:v for k,v in g.items() if k!='device_id'} for g in latest['gpu']['value']],
++            sample_times=[pair[0]['cpu']['sampled_at'] for pair in samples])
++        winps=Path(os.environ['SystemRoot'])/'System32/WindowsPowerShell/v1.0/powershell.exe'
++        reference=json.loads(subprocess.check_output([winps,'-NoProfile','-NonInteractive','-Command',
++            "$p=Get-CimInstance Win32_Processor;$o=Get-CimInstance Win32_OperatingSystem;"
++            "@{cores=($p|Measure-Object NumberOfCores -Sum).Sum;threads=($p|Measure-Object NumberOfLogicalProcessors -Sum).Sum;"
++            "ram_gib=$o.TotalVisibleMemorySize/1MB;available_gib=$o.FreePhysicalMemory/1MB;load_pct=$p.LoadPercentage}|ConvertTo-Json -Compress"],
++            creationflags=subprocess.CREATE_NO_WINDOW))
++        assert reference['cores']==latest['cpu']['value']['physical_cores']
++        assert reference['threads']==latest['cpu']['value']['logical_threads']
++        assert abs(reference['ram_gib']-latest['ram']['total_gib'])<.02
++        smi=Path(os.environ['SystemRoot'])/'System32/nvidia-smi.exe'
++        if smi.is_file():
++            lines=subprocess.check_output([smi,'--query-gpu=uuid,memory.total,memory.used,utilization.gpu,temperature.gpu',
++                '--format=csv,noheader,nounits'],text=True,creationflags=subprocess.CREATE_NO_WINDOW).splitlines()
++            cards={g['device_id']:g for g in latest['gpu']['value']}
++            observed=[]
++            for line in lines:
++                uid,total,used,load,temp=map(str.strip,line.split(','))
++                card=cards[uid]
++                assert abs(float(total)-card['vram_total_bytes']/2**20)<2
++                observed.append(dict(total_mib=float(total),used_mib=float(used),load_pct=float(load),temp_c=float(temp)))
++            reference['nvidia_smi']=observed
++        log('system-reference',**reference)
++        fast=fetch_one(clients[0],hardware_only=True)
++        assert fast['status']=='online' and fast['data']['scope']=='hardware_only' and fast['data']['slots']==[]
++        assert fast['data']['telemetry']['gpu']['state']=='live'
++        p=profiles[1]
++        cfg=p.json('manager.json')
++        saved=cfg['clients'][0]['allowed_slots']
++        cfg['clients'][0]['allowed_slots']=[]
++        p.write('manager.json',cfg)
++        for only in (False,True):
++            restricted=fetch_one(clients[1],hardware_only=only)
++            assert restricted['status']=='online' and restricted['data']['telemetry']['gpu'] is None
++            assert restricted['data']['telemetry']['engine']['slots']==[]
++        cfg['clients'][0]['allowed_slots']=saved
++        p.write('manager.json',cfg)
++        log('fast-read-and-revocation')
++        if '--client-exe' in sys.argv:
++            packaged_client(out,sys.argv[sys.argv.index('--client-exe')+1],clients)
++            log('packaged-client-chrome',managers=2)
++        act(profiles[1],'stop')
++        offline=fetch_all(clients)
++        assert [r['status'] for r in offline]==['online','unreachable'] and offline[1]['data'] is None
++        act(profiles[1],'start')
++        assert fetch_one(clients[1])['status']=='online'
++        log('disconnect-recovery')
++        if '--generate' not in sys.argv:return
++        # The engine writes only in the trial home. Its prepared metadata is a private copy.
++        # The linked GGUF weights are opened by the existing engine in read-only mode.
++        trial=out/'engine'
++        trial.mkdir()
++        metadata=trial/'model.colibri'
++        shutil.copytree(model,metadata)
++        env=dict(os.environ)
++        for k in ('TEMP','TMP','TMPDIR','APPDATA','LOCALAPPDATA','USERPROFILE','HOME','HF_HOME','COLI_SETUP_HOME','XDG_CACHE_HOME'):
++            target=trial/k
++            target.mkdir()
++            env[k]=str(target)
++        env.update(COLI_ENGINE=str(binary),COLI_MODEL=str(metadata),SNAP=str(metadata),COLI_CUDA='0',
++                   COLI_VULKAN='0',COLI_THINK='0',Q36_MTP='0',HEAT_FILE=str(trial/'heat'),
++                   COLI_USAGE=str(trial/'usage'),PYTHONDONTWRITEBYTECODE='1',HF_HUB_OFFLINE='1',
++                   TRANSFORMERS_OFFLINE='1',OMP_NUM_THREADS='2',OMP_THREAD_LIMIT='2',
++                   PATH=os.pathsep.join([str(binary.parent),str(python.parent),str(Path(os.environ['SystemRoot'])/'System32')]))
++        cmd=[str(python),'-B',str(engine/'c/coli'),'serve','--model',str(metadata),'--model-id','telemetry-trial',
++             '--host','127.0.0.1','--port',str(apiport),'--gpu','none','--ram','3','--ctx','512',
++             '--ngen','48','--cap','8','--kv-slots','1','--max-queue','1','--no-tune-profile','--no-think']
++        job=native.job('Local\\TelemetryTrial-'+secrets.token_hex(16),9)
++        with (trial/'private.log').open('wb') as stream, (trial/'private.err').open('wb') as errors:
++            handle,_=native.spawn_contained(cmd,env,str(trial),stream,errors,job)
++            deadline=time.monotonic()+240
++            while time.monotonic()<deadline and native.alive(handle):
++                owned=native.job_pids(job)
++                listeners=[r for r in native.listeners() if r['port']==apiport]
++                if listeners:
++                    assert all(r['pid'] in owned for r in listeners)
++                    row=fetch_one(clients[0])['data']['slots'][0]
++                    if row['engine_state']=='ready':break
++                time.sleep(1)
++            else:raise RuntimeError('isolated engine failed to become ready')
++            assert row['models']==['telemetry-trial'] and row['instance_id']
++            client=clients[0]
++            ready = fetch_one(client)['data']['telemetry']['engine']['slots'][0]
++            log('ready-model', state=ready['state'], context=ready['context_tokens'],
++                authorized_model=ready['model_id']=='telemetry-trial', mode=ready['mode'],
++                job_memory_known=ready['memory_gib']['working_set'] is not None)
++            assert ready['state']=='ready' and ready['context_tokens']==512
++            assert ready['model_id']=='telemetry-trial' and ready['instance_id']==row['instance_id']
++            request=urllib.request.Request(client['endpoint']+'/v1/chat/stream',
++                data=json.dumps(dict(slot_id='s1',model_id='telemetry-trial',instance_id=row['instance_id'],
++                    request_id=secrets.token_hex(16),messages=[dict(role='user',content='List the integers from one to thirty.')])).encode(),
++                headers={'Authorization':'Bearer '+client['token_file'].read_text(),'Content-Type':'application/json'})
++            def consume():
++                opener=urllib.request.build_opener(urllib.request.ProxyHandler({}),urllib.request.HTTPSHandler(
++                    context=ssl.create_default_context(cafile=client['ca_cert'])))
++                with opener.open(request,timeout=140) as response:
++                    kinds=[json.loads(line)['type'] for line in response]
++                    return 'done' in kinds and 'delta' in kinds and 'error' not in kinds
++            with concurrent.futures.ThreadPoolExecutor(1) as pool:
++                generation=pool.submit(consume)
++                observed=[]
++                observer=dict(client,client_id='instrument-observer',token_file=observer_file)
++                observer_seen=False
++                while not generation.done():
++                    item=fetch_one(client)['data']['telemetry']['engine']['slots'][0]
++                    if item['state']=='generating':
++                        assert item['instance_id']==row['instance_id']
++                        observed.append(item['request'])
++                        if not observer_seen and item['request'].get('current_tok_s') is not None:
++                            public=fetch_one(observer)['data']['telemetry']['engine']['slots'][0]
++                            if public['state']=='generating':
++                                assert public['instance_id']==row['instance_id']
++                                assert public['request']['current_tok_s'] is not None
++                                assert all(public['request'][k] is None for k in
++                                           ('prompt_tokens','output_tokens','first_token_s'))
++                                observer_seen=True
++                    time.sleep(.25)
++                assert generation.result(), 'incomplete stream'
++            log('generation',samples=len(observed),metrics=observed[-1] if observed else None)
++            assert observer_seen
++            log('snapshot-observer',state='generating',shared_rate=True,request_counts_private=True)
++            counts=[s['output_tokens'] for s in observed if s['output_tokens'] is not None]
++            assert len(set(counts))>1 and counts==sorted(counts)
++            assert any(all(s[k] is not None and s[k]>0 for k in
++                           ('prompt_tokens','first_token_s','current_tok_s','request_mean_tok_s')) for s in observed)
++            finished=fetch_one(client)['data']['telemetry']['engine']['slots'][0]
++            assert finished['state']=='ready' and all(v is None for v in finished['request'].values())
++            log('completed-request-cleared')
++    finally:
++        if job:native.close(job)
++        if handle:native.close(handle)
++        for p in reversed(profiles):
++            if dispatch(p,dict(v=1,op='read'))['state']=='running':
++                assert act(p,'stop')['state']=='stopped'
++
++
++if __name__=='__main__':
++    main()
+diff --git a/Manager_Ultra_LLM/engine_telemetry.py b/Manager_Ultra_LLM/engine_telemetry.py
+new file mode 100644
+index 0000000..7a63f67
+--- /dev/null
++++ b/Manager_Ultra_LLM/engine_telemetry.py
+@@ -0,0 +1,79 @@
++"""Versioned read-only projection of an authorized Manager snapshot."""
++import math
++import time
++from typing import Protocol
++
++from hardware_telemetry import cpu_source, gpu_source
++
++SCHEMA = 'neuropolis.telemetry.v1'
++
++
++def number(value):
++    return value if type(value) in (float,int) and math.isfinite(value) and value >= 0 else None
++
++
++class EngineAdapter(Protocol):
++    def observe(self, snapshot: dict, grants: set, verified_cli: str | None) -> dict: ...
++
++
++class ColibriAdapter:
++    def observe(self, snapshot: dict, grants: set, verified_cli: str | None) -> dict:
++        control = snapshot['control']
++        authorized = grants.intersection(s['slot_id'] for s in control.get('slots', [])
++                                         if s.get('authorized') is True)
++        slots = []
++        for row in snapshot['slots']:
++            slot = row['slot_id']
++            if slot not in authorized or row.get('availability') == 'denied':
++                continue
++            identity = row.get('instance_id')
++            matches = [i for i in control.get('instances',[]) if i.get('slot_id') == slot
++                       and i.get('released') is False]
++            managed = matches[0] if len(matches)==1 and identity and matches[0].get('instance_id')==identity else {}
++            ready = row.get('engine_state') == 'ready' and bool(identity)
++            perf = row.get('live_performance') or {}
++            perf = perf if ready and perf.get('instance_id')==identity else {}
++            queue = row.get('scheduler') if ready else None
++            memory = managed.get('memory') or {}
++            age = number(memory.get('age_seconds'))
++            if age is None or age>20:
++                memory = {}
++            state = 'unknown'
++            if managed.get('state') in ('STARTING','STOPPING','ERROR'):
++                state = managed['state'].lower()
++            elif ready:
++                state = 'generating' if perf else 'busy' if row.get('availability')=='busy' else 'ready'
++            elif row.get('engine_state')=='not_running' and not matches:
++                state = 'stopped'
++            definition = next((s for s in control.get('slots',[]) if s.get('slot_id')==slot),{})
++            slots.append(dict(slot_id=slot,selection='selected' if definition.get('model_key') else 'empty',
++                capabilities=row.get('engine_capabilities',[]) if ready else [], instance_id=identity, state=state,
++                model_id=managed.get('model_id') or (row['models'][0] if ready and len(row.get('models',[]))==1 else None), reported_models=row.get('models',[]) if ready else [],
++                mode=managed.get('mode') if ready else None, context_tokens=row.get('context_tokens') if ready else None,
++                scheduler=queue, memory_age_s=age if memory else None,
++                gpu_nodes=memory.get('gpu_nodes',{}),
++                memory_gib={key:number(memory.get(field)) for key,field in (
++                    ('working_set','ram_gib'),('private_commit','private_commit_gib'),
++                    ('dedicated_gpu','vram_gib'),('shared_gpu','vram_shared_gib'))},
++                request={k:number(perf.get(k)) for k in ('current_tok_s','request_mean_tok_s',
++                         'first_token_s','prompt_tokens','output_tokens')},
++                error=managed.get('reason') if managed.get('state')=='ERROR' else None))
++        return dict(adapter='colibri', verified_cli=verified_cli,
++                    capabilities=['health','models','scheduler','bound_stream_metrics'],slots=slots)
++
++
++def project(snapshot, client, config, adapter: EngineAdapter | None = None):
++    grants=set(client['allowed_slots'])
++    memory=snapshot.get("memory") or {}
++    ram=None
++    if memory.get('state')=='live':
++        total,free=number(memory.get('total_gib')),number(memory.get('free_gib'))
++        if total is not None and free is not None and free<=total:
++            ram=dict(total_gib=total,available_gib=free,used_gib=round(total-free,2))
++    cli=(config.get('desktop') or {}).get('verified_cli')
++    cli=cli if isinstance(cli,str) and cli.startswith('colibri ') and len(cli)<=64 else None
++    return dict(schema=SCHEMA,manager_id=snapshot['manager_id'],host=snapshot.get('host'),
++                sampled_at=time.time(),snapshot_utc=snapshot['generated_at_utc'],ttl_s=30,
++                cpu=cpu_source.snapshot() if grants else None,gpu=gpu_source.snapshot() if grants else None,
++                ram=ram if grants else None,
++                engine=(adapter or ColibriAdapter()).observe(snapshot,grants,cli if grants else None))
+diff --git a/Manager_Ultra_LLM/hardware_telemetry.py b/Manager_Ultra_LLM/hardware_telemetry.py
+new file mode 100644
+index 0000000..73b7e32
+--- /dev/null
++++ b/Manager_Ultra_LLM/hardware_telemetry.py
+@@ -0,0 +1,251 @@
++"""Read-only Windows hardware sources. All values use explicit SI or byte units."""
++import ctypes as c
++from ctypes import wintypes as w
++from functools import lru_cache
++import math
++import os
++import re
++import threading
++import time
++import uuid
++
++from resource_policy import pdh_gauges
++
++
++@lru_cache(maxsize=1)
++def cpu_description():
++    import winreg
++    with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r'HARDWARE\DESCRIPTION\System\CentralProcessor\0') as key:
++        name = winreg.QueryValueEx(key, 'ProcessorNameString')[0].strip()
++    k = c.WinDLL('kernel32', use_last_error=True)
++    size = w.DWORD()
++    k.GetLogicalProcessorInformationEx(0, None, c.byref(size))
++    cores = None
++    if 0 < size.value < 2**24:
++        buf = c.create_string_buffer(size.value)
++        if k.GetLogicalProcessorInformationEx(0, buf, c.byref(size)):
++            pos = count = 0
++            while pos + 8 <= size.value:
++                length = w.DWORD.from_buffer(buf, pos + 4).value
++                if length < 8 or pos + length > size.value:
++                    break
++                count += 1
++                pos += length
++            if pos == size.value:
++                cores = count
++    return dict(model=name, physical_cores=cores, logical_threads=k.GetActiveProcessorCount(0xffff))
++
++
++class CPU:
++    def __init__(self):
++        self.previous = None
++
++    def __call__(self):
++        idle, kernel, user = (c.c_uint64() for _ in range(3))
++        if not c.windll.kernel32.GetSystemTimes(c.byref(idle), c.byref(kernel), c.byref(user)):
++            raise OSError('system_times')
++        point = idle.value, kernel.value + user.value
++        percent = None
++        if self.previous:
++            elapsed = point[1] - self.previous[1]
++            rest = point[0] - self.previous[0]
++            if elapsed > 0 and 0 <= rest <= elapsed:
++                percent = round(100 * (elapsed - rest) / elapsed, 2)
++        self.previous = point
++        return dict(**cpu_description(), utilization_pct=percent)
++
++
++class AdapterDesc(c.Structure):
++    _fields_ = [('name', c.c_wchar * 128), ('vendor', w.UINT), ('device', w.UINT),
++                ('subsystem', w.UINT), ('revision', w.UINT), ('dedicated', c.c_size_t),
++                ('system', c.c_size_t), ('shared', c.c_size_t), ('luid', c.c_uint64),
++                ('flags', w.UINT)]
++
++
++def com(obj, index, result, *args):
++    method = c.cast(obj, c.POINTER(c.POINTER(c.c_void_p))).contents[index]
++    return c.WINFUNCTYPE(result, c.c_void_p, *args)(method)
++
++
++def properties(luid):
++    """WDDM adapter PCI address, independent of display order."""
++    class Open(c.Structure):
++        _fields_ = [('luid', c.c_uint64), ('handle', w.UINT)]
++    class Query(c.Structure):
++        _fields_ = [('handle', w.UINT), ('kind', w.UINT), ('data', c.c_void_p), ('size', w.UINT)]
++    arg = Open(luid)
++    driver = c.windll.gdi32
++    if driver.D3DKMTOpenAdapterFromLuid(c.byref(arg)):
++        return None, None
++    try:
++        flags = w.UINT()
++        tq = Query(arg.handle,15,c.addressof(flags),c.sizeof(flags))
++        kind = flags.value if driver.D3DKMTQueryAdapterInfo(c.byref(tq)) == 0 else None
++        pci = (w.UINT*3)()
++        q = Query(arg.handle,6,c.addressof(pci),c.sizeof(pci))
++        if driver.D3DKMTQueryAdapterInfo(c.byref(q)) == 0 and pci[0]<=255 and pci[1]<=31 and pci[2]<=7:
++            return tuple(pci), kind
++        return None, kind
++    finally:
++        driver.D3DKMTCloseAdapter(c.byref(w.UINT(arg.handle)))
++    return None
++
++
++def adapters():
++    iid = uuid.UUID('770aae78-f26f-4dba-a829-253c83d1b387').bytes_le
++    factory = c.c_void_p()
++    if c.windll.dxgi.CreateDXGIFactory1(iid, c.byref(factory)) != 0:
++        raise OSError('dxgi_factory')
++    result = []
++    try:
++        index = 0
++        while True:
++            adapter = c.c_void_p()
++            hr = com(factory, 12, w.LONG, w.UINT, c.POINTER(c.c_void_p))(factory,index,c.byref(adapter))
++            if hr & 0xffffffff == 0x887a0002:
++                break
++            if hr:
++                raise OSError('dxgi_enum')
++            index += 1
++            try:
++                desc = AdapterDesc()
++                if com(adapter,10,w.LONG,c.POINTER(AdapterDesc))(adapter,c.byref(desc)):
++                    raise OSError('dxgi_description')
++                if not desc.flags & 3:  # exclude remote and software adapters
++                    result.append((desc.luid, desc.name, desc.dedicated, desc.shared))
++            finally:
++                com(adapter,2,w.ULONG)(adapter)
++    finally:
++        com(factory,2,w.ULONG)(factory)
++    return result
++
++
++def nvidia():
++    """Join vendor readings only by PCI address, never by enumeration order."""
++    result = {}
++    try:
++        lib = c.WinDLL('nvml.dll', winmode=0x800)  # System32
++        if lib.nvmlInit_v2():
++            return result
++        try:
++            count = w.UINT()
++            if lib.nvmlDeviceGetCount_v2(c.byref(count)):
++                return result
++            for index in range(count.value):
++                handle = c.c_void_p()
++                pci = c.create_string_buffer(128)
++                if (lib.nvmlDeviceGetHandleByIndex_v2(index,c.byref(handle)) or
++                    lib.nvmlDeviceGetPciInfo_v3(handle,pci)):
++                    continue
++                uid = c.create_string_buffer(96)
++                temp = w.UINT()
++                utilization = (w.UINT*2)()
++                busid = pci.value.decode('ascii')
++                match = re.fullmatch(r'0+:([0-9a-f]+):([0-9a-f]+)\.([0-7])',busid,re.I)
++                if not match:
++                    continue
++                key = tuple(int(v,16) for v in match.groups())
++                memory = (c.c_uint64*3)()
++                allocated = lib.nvmlDeviceGetMemoryInfo(handle,c.byref(memory)) == 0
++                result[key] = dict(vram_total_bytes=memory[0] if allocated else None,
++                    vram_free_bytes=memory[1] if allocated else None,vram_used_bytes=memory[2] if allocated else None,
++                    uuid=None if lib.nvmlDeviceGetUUID(handle,uid,len(uid)) else uid.value.decode('ascii'),
++                    temperature_c=None if lib.nvmlDeviceGetTemperature(handle,0,c.byref(temp)) else temp.value,
++                    utilization_pct=None if lib.nvmlDeviceGetUtilizationRates(handle,utilization) else utilization[0])
++        finally:
++            lib.nvmlShutdown()
++    except (OSError, AttributeError, UnicodeError):
++        pass
++    return result
++
++
++def graphics():
++    devices = adapters()
++    vendor = nvidia()
++    paths = {k:r'\GPU Adapter Memory(*)'+'\\'+v for k,v in (
++        ('dedicated_used_bytes','Dedicated Usage'),('shared_used_bytes','Shared Usage'))}
++    try:
++        samples = pdh_gauges(paths)
++    except OSError:
++        samples = []
++    gauges = {}
++    for key, instance, value in samples:
++        match = re.fullmatch(r'luid_0x([0-9a-f]+)_0x([0-9a-f]+)_phys_(\d+)',instance,re.I)
++        if match and value is not None and math.isfinite(value) and value >= 0:
++            luid = int(match[1],16)<<32 | int(match[2],16)
++            gauges.setdefault((luid,key),[]).append(int(value))
++    engines = {}
++    if any(properties(luid)[0] not in vendor for luid,*_ in devices):
++        try:
++            rates = pdh_gauges({'load':r'\GPU Engine(*)\Utilization Percentage'}, .25)
++        except OSError:
++            rates = []
++        for _, name, value in rates:
++            match = re.search(r'luid_0x([0-9a-f]+)_0x([0-9a-f]+)_phys_(\d+)_eng_(\d+)_',name,re.I)
++            if match and value is not None and math.isfinite(value) and value>=0:
++                lid = int(match[1],16)<<32 | int(match[2],16)
++                engine = match[3], match[4]
++                counter = engines.setdefault(lid,{})
++                counter[engine] = counter.get(engine,0.)+value
++    rows = []
++    for luid,name,total,shared_limit in devices:
++        pci, kind = properties(luid)
++        if kind is not None and (kind & 0x44 or not kind & (1|0x800)):
++            continue  # WDDM software, indirect display or non-rendering adapter
++        nv = vendor.get(pci,{})
++        row = dict(windows_luid=f'{luid:016x}',device_id=nv.get('uuid') or ('pci-%02x:%02x.%x' % pci if pci else f'luid-{luid:016x}'), id_scope='hardware' if nv.get('uuid') else ('bus_location' if pci else 'windows_session'),
++                   name=name, dedicated_total_bytes=total, shared_limit_bytes=shared_limit,
++                   utilization_pct=nv.get('utilization_pct'), temperature_c=nv.get('temperature_c'))
++        for key in paths:
++            values = gauges.get((luid,key),[])
++            row[key] = values[0] if len(values)==1 else None
++        row['utilization_source'] = 'NVML' if row['utilization_pct'] is not None else None
++        if row['utilization_pct'] is None and engines.get(luid):
++            row['utilization_pct'] = min(100, round(max(engines[luid].values()),2))
++            row['utilization_source'] = 'WDDM.busiest_engine'
++        used = row['dedicated_used_bytes']
++        row['dedicated_free_bytes'] = total-used if used is not None and used<=total else None
++        row.update(vram_total_bytes=nv.get('vram_total_bytes'),vram_used_bytes=nv.get('vram_used_bytes'),
++                   vram_free_bytes=nv.get('vram_free_bytes'))
++        rows.append(row)
++    return rows
++
++
++class Source:
++    """Lazy single flight per source. Readers never wait for OS or driver I/O."""
++    interval = 3
++    ttl = 15
++    def __init__(self, reader, name):
++        self.reader, self.name = reader, name
++        self.lock = threading.Lock()
++        self.pending = False
++        self.started = -math.inf
++        self.data = self.sample = self.utc = None
++        self.state = 'unknown'
++
++    def collect(self, start, stamp):
++        try:
++            data = self.reader()
++            state = 'live'
++        except Exception:
++            data, state = None, 'unavailable'
++        with self.lock:
++            self.data, self.state, self.sample, self.utc = data,state,start,stamp
++            self.pending = False
++
++    def snapshot(self):
++        with self.lock:
++            now = time.monotonic()
++            if not self.pending and now-self.started >= self.interval:
++                self.pending = True
++                self.started = now
++                threading.Thread(target=self.collect,args=(now,time.time()),daemon=True,
++                                 name='Manager '+self.name).start()
++            age = None if self.sample is None else now-self.sample
++            state = 'stale' if age is not None and age>self.ttl else self.state
++            return dict(source=self.name,state=state,sampled_at=self.utc,ttl_s=self.ttl,
++                        value=self.data if state=='live' else None)
++
++
++cpu_source = Source(CPU(),'Windows.GetSystemTimes')
++gpu_source = Source(graphics,'DXGI/WDDM/NVML')
+diff --git a/Manager_Ultra_LLM/test_engine_telemetry.py b/Manager_Ultra_LLM/test_engine_telemetry.py
+new file mode 100644
+index 0000000..4c2138b
+--- /dev/null
++++ b/Manager_Ultra_LLM/test_engine_telemetry.py
+@@ -0,0 +1,88 @@
++import threading
++import time
++import unittest
++from unittest.mock import patch
++
++from engine_telemetry import ColibriAdapter
++from hardware_telemetry import Source, graphics
++
++
++class TelemetryContract(unittest.TestCase):
++    def test_slow_driver_does_not_block_cpu_or_duplicate_readers(self):
++        started, release = threading.Event(),threading.Event()
++        calls=[]
++        def wait_driver():
++            calls.append(1)
++            started.set()
++            release.wait(5)
++            return [42]
++        gpu, cpu = Source(wait_driver,'slow'),Source(lambda:0,'cpu')
++        self.addCleanup(release.set)
++        self.assertIsNone(gpu.snapshot()['value'])
++        self.assertTrue(started.wait(1))
++        for _ in range(20):self.assertIsNone(gpu.snapshot()['value'])
++        self.assertEqual(len(calls),1)
++        cpu.snapshot()
++        for _ in range(50):
++            s=cpu.snapshot()
++            if s['state']=='live':break
++            time.sleep(.005)
++        self.assertEqual(s['value'],0)
++        release.set()
++
++    def test_stale_and_driver_failure_have_no_live_values(self):
++        s=Source(lambda:1/0,'driver')
++        s.snapshot()
++        for _ in range(100):
++            if s.snapshot()['state']=='unavailable':break
++            time.sleep(.005)
++        self.assertEqual(s.snapshot()['state'],'unavailable')
++        with s.lock:
++            s.data=99
++            s.sample=time.monotonic()-60
++            s.state='live'
++        self.assertIsNone(s.snapshot()['value'])
++        self.assertEqual(s.snapshot()['state'],'stale')
++
++    def test_two_cards_same_name_keep_ids_and_unknowns(self):
++        values=[('dedicated_used_bytes','luid_0x0_0x2_phys_0',0),
++                ('shared_used_bytes','luid_0x0_0x1_phys_0',15)]
++        with patch('hardware_telemetry.adapters',return_value=[(1,'GPU',100,20),(2,'GPU',200,30)]), \
++             patch('hardware_telemetry.properties',side_effect=lambda n:((n,0,0),3)), \
++             patch('hardware_telemetry.nvidia',return_value={(1,0,0):{'uuid':'GPU-A'},(2,0,0):{'uuid':'GPU-B'}}), \
++             patch('hardware_telemetry.pdh_gauges',return_value=values):
++            a,b=graphics()
++        self.assertEqual([a['device_id'],b['device_id']],['GPU-A','GPU-B'])
++        self.assertIsNone(a['dedicated_free_bytes'])
++        self.assertEqual(a['shared_used_bytes'],15)
++        self.assertEqual(b['dedicated_free_bytes'],200)
++
++    def test_zero_devices_and_indirect_display(self):
++        with patch('hardware_telemetry.adapters',return_value=[(4,'remote',10,10)]), \
++             patch('hardware_telemetry.properties',return_value=(None,834)), \
++             patch('hardware_telemetry.nvidia',return_value={}),patch('hardware_telemetry.pdh_gauges',return_value=[]):
++            self.assertEqual(graphics(),[])
++
++    def test_instance_binding_grants_and_units(self):
++        adapter=ColibriAdapter()
++        row=dict(slot_id='mine',instance_id='new',engine_state='ready',availability='busy',
++                 models=['m'],live_performance=dict(instance_id='old',prompt_tokens=24),scheduler=dict(active=1,queued=0))
++        instance=dict(slot_id='mine',instance_id='old',released=False,state='READY',mode='cuda',model_id='m',
++                      memory=dict(age_seconds=0,ram_gib=1,private_commit_gib=2))
++        snapshot=dict(slots=[row,dict(slot_id='other',availability='denied')],
++            control=dict(instances=[instance],slots=[dict(slot_id='mine',authorized=True),dict(slot_id='other',authorized=False)]))
++        def get():return adapter.observe(snapshot,{'mine','other'},None)['slots']
++        a,=get()
++        self.assertEqual(a['state'],'busy')
++        self.assertIsNone(a['request']['prompt_tokens'])
++        self.assertIsNone(a['memory_gib']['working_set'])
++        instance['instance_id']=row['live_performance']['instance_id']='new'
++        b,=get()
++        self.assertEqual((b['state'],b['request']['prompt_tokens']),('generating',24))
++        self.assertEqual((b['memory_gib']['working_set'],b['memory_gib']['private_commit']),(1,2))
++        instance['memory']['age_seconds']=21
++        self.assertIsNone(get()[0]['memory_gib']['working_set'])
++        self.assertEqual(adapter.observe(snapshot,set(),None)['slots'],[])
++
++
++if __name__=='__main__':unittest.main()

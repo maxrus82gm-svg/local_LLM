@@ -290,7 +290,12 @@
     if(observation?.core)core=observation.core;
     drawCore();drawModels();
     const local=observation?.local, manager=observation?.manager;
-    const cpu=local?.cpu, ram=local?.ram, gpu=manager?.gpu, slots=manager?.slots;
+    const unified=manager?.telemetry;
+    const cpu=unified?unified.cpu:local?.cpu, ram=manager?.ram||local?.ram;
+    const cards=unified?.devices;
+    const complete=cards?.length&&cards.every(d=>num(d.total)&&num(d.used));
+    const gpu=unified?(complete?{scope:"devices",devices:cards,total:cards.reduce((s,d)=>s+d.total,0)/2**30,
+      used:cards.reduce((s,d)=>s+d.used,0)/2**30}:null):manager?.gpu, slots=manager?.slots;
     const metric=(id,label,note,percentage)=>{
       $("metric-"+id).textContent=label;
       $("metric-"+id+"-note").textContent=note;
@@ -300,9 +305,9 @@
       if(num(percentage))bar.dataset.fill=String(Math.round(Math.min(100,Math.max(0,percentage))/5)*5);
     };
     metric("cpu",num(cpu?.utilization)?fmt(cpu.utilization)+"%":"—",
-      cpu?cpu.logical+" логич. CPU · локальная ОС"+(cpu.model?" · "+cpu.model:""):"Не измерено",cpu?.utilization);
+      cpu?(cpu.physical?cpu.physical+" ядер · ":"")+cpu.logical+" потоков · "+(unified?"Manager":"локальная ОС")+(cpu.model?" · "+cpu.model:""):"Не измерено",cpu?.utilization);
     metric("ram",ram?fmt(ram.total-ram.free)+" / "+fmt(ram.total)+" GiB":"—",
-      ram?"Локальная ОС · доступно "+fmt(ram.free)+" GiB":"Не измерено",ram?100*(ram.total-ram.free)/ram.total:null);
+      ram?(manager?.ram?"Manager":"Локальная ОС")+" · доступно "+fmt(ram.free)+" GiB":"Не измерено",ram?100*(ram.total-ram.free)/ram.total:null);
     metric("vram",gpu?fmt(gpu.used)+" / "+fmt(gpu.total)+" GiB":"—",
       gpu?(gpu.scope==="gpu0"?"Только GPU 0":"GPU: "+gpu.devices.length+" · сумма физических объёмов"):"Нет подтверждённых данных Manager",
       gpu?100*gpu.used/gpu.total:null);
@@ -315,7 +320,20 @@
     };
     $("observation-details").hidden=!manager;
     $("manager-ram").textContent=manager?.ram?"RAM Manager: "+fmt(manager.ram.total-manager.ram.free)+" / "+fmt(manager.ram.total)+" GiB":"RAM Manager: —";
-    renderRows("observed-gpus",gpu?.devices?gpu.devices.map(d=>d.name+" · "+fmt(d.used)+" / "+fmt(d.total)+" GiB"):[gpu?"GPU 0 · "+fmt(gpu.used)+" / "+fmt(gpu.total)+" GiB":"Нет подтверждённых данных"]);
+    const measure=(v,unit,scale=1)=>num(v)?fmt(v/scale)+" "+unit:"—";
+    const gib=v=>measure(v,"GiB",2**30);
+    renderRows("observed-gpus",cards?cards.map(d=>[d.name,d.id,"VRAM "+gib(d.used)+" / "+gib(d.total),
+      "свободно "+gib(d.free),"WDDM dedicated "+gib(d.dedicated),"shared "+gib(d.shared),measure(d.load,"%"),measure(d.temp,"°C")].join(" · ")):gpu?.devices?gpu.devices.map(d=>d.name+" · "+fmt(d.used)+" / "+fmt(d.total)+" GiB"):[gpu?"GPU 0 · "+fmt(gpu.used)+" / "+fmt(gpu.total)+" GiB":"Нет подтверждённых данных"]);
+    $("engine-summary").textContent=unified?"GPU: "+(unified.gpuState||"unavailable")+" · Адаптер Colibri · CLI при настройке: "+(unified.cli||"—"):"";
+    renderRows("observed-performance",(unified?.details||[]).map(d=>[
+      d.slot,d.instance,({stopped:"Остановлен",starting:"Загрузка",ready:"Готов",generating:"Генерация",busy:"Занят",stopping:"Остановка",error:"Ошибка",unknown:"Неизвестно"})[d.state],
+      d.model||(d.selection==="empty"?"Модель не выбрана":"—"),d.mode||"Режим —",d.caps.join(", "),d.error,
+      ...d.nodes.map(n=>"GPU "+n.id+" / "+n.node+" · dedicated "+measure(n.used,"GiB")+" · shared "+measure(n.shared,"GiB")),
+      "working set "+measure(d.memory.working_set,"GiB"),"private commit "+measure(d.memory.private_commit,"GiB"),
+      "VRAM "+measure(d.memory.dedicated_gpu,"GiB"),"shared "+measure(d.memory.shared_gpu,"GiB"),
+      "текущая "+measure(d.request.current_tok_s,"т/с"),"средняя за запрос "+measure(d.request.request_mean_tok_s,"т/с"),
+      "первый токен "+measure(d.request.first_token_s,"с"),"вход / выход "+(d.request.prompt_tokens??"—")+" / "+(d.request.output_tokens??"—")
+    ].filter(x=>x!=null).join(" · ")));
     renderRows("observed-slots",Array.isArray(slots)?(slots.length?slots.map(s=>[
       s.slot,s.port?"порт "+s.port:null,s.protected?"защищён":null,s.state,s.model,s.mode,
       s.context?s.context+" ток.":null,s.reported?.length?"API сообщает "+s.reported.join(", "):null,
@@ -328,10 +346,10 @@
     const stopped=core?.state==="stopped";
     status($("manager-status"),manager?"ONLINE":stopped?"ОСТАНОВЛЕНО":"НЕИЗВЕСТНО",manager?"ready":"");
     $("manager-name").textContent=manager?.name||"Локальный Manager";
-    $("manager-detail").textContent=manager?"Получен авторизованный снимок · "+new Date(manager.stamp).toLocaleTimeString():
+    $("manager-detail").textContent=manager?(unified?.partial?"Только оборудование · ":"Получен авторизованный снимок · ")+new Date(manager.stamp).toLocaleTimeString():
       stopped?"В этом профиле ядро остановлено.":"Нет свежего авторизованного снимка.";
     status($("shell-status"),observation?"НАБЛЮДЕНИЕ":"НЕ ПРОВЕРЕНО");
-    $("observation-source").textContent=observing?(observation?"Локальные ресурсы ОС · "+(manager?"snapshot Manager получен.":"Manager не подключён."):"Ожидаем измерение…"):"Измерения отключены. Источник Manager не подключён.";
+    $("observation-source").textContent=observing?(observation?(manager?"Данные Manager получены.":"Manager не подключён."):"Ожидаем измерение…"):"Измерения отключены. Источник Manager не подключён.";
   }
   async function poll(epoch){
     if(!observing||preview||epoch!==observationEpoch)return;

@@ -171,8 +171,13 @@ async function run(){
       assert.deepEqual(m.over,[],JSON.stringify(m));
       measurements.push({requested:[width,height],zoom,...m});
     }
+    if(win.isMinimized())win.restore();
     win.webContents.setZoomFactor(1);
-    win.setContentSize(720,520);await wait(150);
+    win.setContentSize(720,520);
+    for(let i=0;i<20;i++){
+      if(await js("matchMedia('(max-width:760px)').matches && document.getElementById('toggle-nav').getAttribute('aria-expanded')==='false'"))break;
+      await wait(50);
+    }
     assert.equal(await js("document.getElementById('toggle-nav').getAttribute('aria-expanded')"),"false");
     await click("#toggle-nav");
     assert.equal(await js("document.getElementById('toggle-nav').getAttribute('aria-expanded')"),"true");

@@ -1,0 +1,202 @@
+[
+  {
+    "task_id": "CODEX-UL-MGUI-04-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-20261211-001/WorkEvidence/arm-static.json",
+    "created_utc": "2026-12-11T09:09:21.111332+00:00",
+    "sha256": "f31a828c8867cd57a5059931c89cce0f9445b92b4cb77b097597978ddd9cb007",
+    "kind": "QA evidence",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-20261211-001/WorkEvidence/chrome.json",
+    "created_utc": "2026-12-11T09:09:21.111332+00:00",
+    "sha256": "98a1c6c5439fbda80e88551cb2ba55603067c6be5521e4a0cfe4bf35d5ea5a7a",
+    "kind": "QA evidence",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-20261211-001/WorkEvidence/client-build.json",
+    "created_utc": "2026-12-11T09:09:21.111332+00:00",
+    "sha256": "d0f00f2369fba3465d5da7f4e25759326c31d161f5125ddf44f4a290594e0860",
+    "kind": "QA evidence",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-20261211-001/WorkEvidence/clientFinal.json",
+    "created_utc": "2026-12-11T09:09:21.111332+00:00",
+    "sha256": "203585d1c7c12c66682dd1478695180a65b863686f2e66b70f2ae87ade5312f7",
+    "kind": "QA evidence",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-20261211-001/WorkEvidence/electron-ui.json",
+    "created_utc": "2026-12-11T09:09:21.111332+00:00",
+    "sha256": "4fe31168943a44b879dcec7f011373d2b79bdd89782b1745c16f819a81cf791b",
+    "kind": "QA evidence",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-20261211-001/WorkEvidence/generationFinal.json",
+    "created_utc": "2026-12-11T09:09:21.111332+00:00",
+    "sha256": "f63551ab83eac7fccbc3091c43ebac159c34d64fd41ed8824baa15296cb4027e",
+    "kind": "QA evidence",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-20261211-001/WorkEvidence/https-contract.json",
+    "created_utc": "2026-12-11T09:09:21.111332+00:00",
+    "sha256": "75c17b1bdac271b4e797da83c187c29b9b8486d6515c1b05a1dfcfeaa62b0396",
+    "kind": "QA evidence",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-20261211-001/WorkEvidence/logs.json",
+    "created_utc": "2026-12-11T09:09:21.111332+00:00",
+    "sha256": "d129af7614c23b7766206b8614adef3e7fc350dc5adb2f6c353e4292bb3ceabb",
+    "kind": "QA evidence",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-20261211-001/WorkEvidence/manager-builds.json",
+    "created_utc": "2026-12-11T09:09:21.111332+00:00",
+    "sha256": "2b38d64140e1506cc70af6f7b4e6d20d68b223f0da869f09e5f8e06bfb5b9442",
+    "kind": "QA evidence",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-20261211-001/WorkEvidence/managerFinal.json",
+    "created_utc": "2026-12-11T09:09:21.111332+00:00",
+    "sha256": "42ebc7af91e28ceff6177765758780e6c900e268ea29e45e1f347a1800e9deb5",
+    "kind": "QA evidence",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-20261211-001/WorkEvidence/observerFinal.json",
+    "created_utc": "2026-12-11T09:09:21.111332+00:00",
+    "sha256": "923a9ae9eaa356ca230b97518244b0e741d0373a587a954299b9f486668f02d4",
+    "kind": "QA evidence",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-20261211-001/WorkEvidence/overview-crop.png",
+    "created_utc": "2026-12-11T09:09:21.111332+00:00",
+    "sha256": "634e598bbe6203b93d22929760029d7e60827a9c03d4923ce1947aa2732ef7ac",
+    "kind": "cropped real screenshot",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-20261211-001/WorkEvidence/pairFinal.json",
+    "created_utc": "2026-12-11T09:09:21.111332+00:00",
+    "sha256": "b331ba88a51442a7d0966340a848776c8e2a80bd438d448b7c970625f66e9a47",
+    "kind": "QA evidence",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-20261211-001/WorkEvidence/pairRepeat.json",
+    "created_utc": "2026-12-11T09:09:21.111332+00:00",
+    "sha256": "893f8b395097328bff6a1db60cb30b5de0d85217c3d7730793afcf05dcae6932",
+    "kind": "QA evidence",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-20261211-001/WorkEvidence/real-desktop.json",
+    "created_utc": "2026-12-11T09:09:21.111332+00:00",
+    "sha256": "02afce95ad467e13175814a7e5ccec7ac7c70020757d83d7b88b9dbabe2ae5aa",
+    "kind": "QA evidence",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-20261211-001/WorkEvidence/retention-receipt.json",
+    "created_utc": "2026-12-11T09:09:21.111332+00:00",
+    "sha256": "403249d99ec95f9537c9a10eb2293f3d50ee02f9aba409540980848399098b6b",
+    "kind": "QA evidence",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-20261211-001/WorkEvidence/rotation.json",
+    "created_utc": "2026-12-11T09:09:21.111332+00:00",
+    "sha256": "ef10f60e5417412ea72f07f2128af5788e5ba12a655fe5c46f2f0c35efb2695a",
+    "kind": "QA evidence",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-20261211-001/WorkEvidence/soak.json",
+    "created_utc": "2026-12-11T09:09:21.111332+00:00",
+    "sha256": "7e01d4beb8233348fbac330ff03804697a137e12b9cb1d056e595703d5713e51",
+    "kind": "QA evidence",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-20261211-001/WorkEvidence/teardown.json",
+    "created_utc": "2026-12-11T09:09:21.111332+00:00",
+    "sha256": "f824c5025bea28952bc038251446c68b106b635046b46494370eb9c7d78475b8",
+    "kind": "QA evidence",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-20261211-001/WorkEvidence/x64-package.json",
+    "created_utc": "2026-12-11T09:09:21.111332+00:00",
+    "sha256": "f2d533e8adf23a288de8eecb9bfd079ed79379e0751ad1346ea1281d75a87c9f",
+    "kind": "QA evidence",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  }
+]

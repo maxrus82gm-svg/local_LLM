@@ -70,7 +70,11 @@ function createWorker(resources,profile){
       try{
         const host=new URL(before.endpoint).hostname.replace(/^\[|\]$/g,"");
         const read=createSnapshotReader(before._transport,{ownedHost:host});
-        const data=await read();
+        let data;
+        try{data=await read();}catch(err){
+          if(!["timeout","unavailable"].includes(err.code))throw err;
+          data=await createSnapshotReader(before._transport,{ownedHost:host,hardwareOnly:true})();
+        }
         const after=await request({op:"status"});
         if(after.state!=="running"||after.instance!==before.instance||after.revision!==before.revision)
           return {core:visible(after),manager:null};

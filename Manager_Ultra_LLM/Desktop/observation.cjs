@@ -111,6 +111,38 @@ function projectManager(snapshot,identity,now=Date.now()) {
       checked:typeof item.runtime_checked==="boolean"?item.runtime_checked:null,
       running:Number.isSafeInteger(item.running_instances)&&item.running_instances>=0?item.running_instances:null}];
   }):null;
-  return {id:identity.manager_id,name:boundedText(snapshot.display_name)||identity.manager_id,stamp,ram,gpu,models,catalog,slots:validControl?rows:null};
+  const extension=snapshot.telemetry;
+  const fresh=(seconds,ttl)=>finite(seconds)&&now/1000-seconds>=-5&&now/1000-seconds<=ttl;
+  let telemetry=null;
+  if(extension?.schema==="neuropolis.telemetry.v1"&&extension.manager_id===identity.manager_id&&
+      extension.snapshot_utc===snapshot.generated_at_utc&&fresh(extension.sampled_at,30)){
+    const source=s=>s?.state==="live"&&fresh(s.sampled_at,15)?s.value:null;
+    const c=source(extension.cpu), devices=source(extension.gpu);
+    const metric=v=>finite(v)?v:null;
+    const scoped=new Map(rows.map(r=>[r.slot,r]));
+    const engine=extension.engine;
+    const details=[];
+    for(const entry of Array.isArray(engine?.slots)?engine.slots:[]){
+      const row=scoped.get(entry?.slot_id);
+      if(!row||entry.instance_id!==(snapshot.slots.find(s=>s.slot_id===row.slot)?.instance_id??null))continue;
+      const fields=(o,keys)=>Object.fromEntries(keys.map(k=>[k,metric(o?.[k])]));
+      details.push({slot:row.slot,instance:boundedText(entry.instance_id),state:boundedText(entry.state),
+        selection:entry.selection==="empty"?"empty":"selected",
+        caps:Array.isArray(entry.capabilities)?entry.capabilities.filter(c=>["chat","vision","image","systemone"].includes(c)):[],
+        error:boundedText(entry.error),mode:boundedText(entry.mode),model:boundedText(entry.model_id),
+        nodes:Object.entries(entry.gpu_nodes||{}).filter(([id])=>/^[a-f0-9]{16}\/\d+$/.test(id)).map(([id,usage])=>{
+          const device=Array.isArray(devices)?devices.find(g=>g.windows_luid===id.split("/")[0]):null;
+          return {id:boundedText(device?.device_id)||id,node:id.split("/")[1],used:metric(usage?.dedicated_gib),shared:metric(usage?.shared_gib)};
+        }),memory:fields(entry.memory_gib,["working_set","private_commit","dedicated_gpu","shared_gpu"]),
+        request:fields(entry.request,["first_token_s","prompt_tokens","output_tokens","current_tok_s","request_mean_tok_s"])});
+    }
+    telemetry={partial:snapshot.scope==="hardware_only",cpu:c?{model:boundedText(c.model),logical:metric(c.logical_threads),physical:metric(c.physical_cores),utilization:metric(c.utilization_pct)}:null,
+      gpuState:boundedText(extension.gpu?.state),devices:Array.isArray(devices)?devices.map(g=>({
+        id:boundedText(g.device_id),name:boundedText(g.name),total:metric(g.vram_total_bytes)??metric(g.dedicated_total_bytes),
+        used:metric(g.vram_used_bytes)??metric(g.dedicated_used_bytes),free:metric(g.vram_free_bytes)??metric(g.dedicated_free_bytes),dedicated:metric(g.dedicated_used_bytes),shared:metric(g.shared_used_bytes),
+        load:metric(g.utilization_pct),temp:metric(g.temperature_c)})).filter(g=>g.id&&g.name):null,
+      cli:boundedText(engine?.verified_cli),details};
+  }
+  return {...(telemetry?{telemetry}:{}),id:identity.manager_id,name:boundedText(snapshot.display_name)||identity.manager_id,stamp,ram,gpu,models,catalog,slots:validControl?rows:null};
 }
 module.exports={cpuLoad,readLocalHardware,projectManager};
