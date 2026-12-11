@@ -68,7 +68,62 @@ Codex работает **на компьютере владельца**, поэ�
 
 ### БЛОК 1 — ТЕКУЩАЯ ЗАДАЧА
 
-Свободен. Последняя постановка передана в БЛОК 1.1.
+**OWNER ASSIGNED / READY FOR CODEX HANDOFF; CODEX NOT STARTED.** Владелец назначил корректирующую задачу Astra/Codex. Исполнение начинается только после передачи БЛОКОВ 1 и 2 владельцем.
+
+# CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001
+
+**Название:** Адресное исправление и повторная приёмка GPU-телеметрии Manager/Client.
+**Исполнитель:** Astra / Codex после передачи владельцем. **Дата:** 11.12.2026.
+**Репозиторий:** maxrus82gm-svg/local_LLM.
+**Base merge SHA:** 44c064f4e735319ae3d402a83711a43869728ce8.
+**Код MGUI-04:** 326a9ad651572f3be7ee49b04d52a7739045b543.
+**Документный родитель:** 9322076ab04edfbcd71d9cb7a6ec28d6dcf982ae.
+
+## 1. Исходное состояние и BLOCK-READ
+
+MGUI-04 / AMENDMENT 01 — независимый PARTIAL / REVISE. Основная реализация и путь Manager → Client → Chrome подтверждены авторским evidence. Четыре дополнительных дефекта воспроизведены координатором.
+
+Merge core CI 48818839405 SUCCESS; кодовый родитель: Desktop CI 48756363228 SUCCESS, core CI 48756362982 SUCCESS. Независимые HOME baseline: Manager Desktop observation 10/10, Manager engine 5/5, Client telemetry 2/2 PASS.
+
+**BLOCK-READ:** актуальный HEAD перед стартом / №27 blob 4c0524ef78029ac439837665d91bc3fe6aca3b2c / LEGACY-LIVE-01 и LEGACY-CAPACITY-01 = REMOVE PENDING / новых согласованных временных блокировок нет. Перед началом перечитать №27 и №000 §5.1.4 на актуальном HEAD. Ранее прочитанное не заменяет свежую сверку. LOCAL-PLAN-01 перед стартом сверить по №000; не изменять общий план без OWNER GO.
+
+## 2. Обязательные исправления
+
+**RF-01 — malformed GPU rows.** Границы: Manager_Ultra_LLM/Desktop/observation.cjs; Client_Ultra_LLM/live_client.py read_telemetry; Client_Ultra_LLM/web_assets/client.js. Координатор воспроизвёл TypeError на null GPU row в Manager; Client пропускает null дальше; browser renderer обращается к g.name. Валидировать элементы до чтения полей; безопасно обрабатывать null, примитивы, массив вместо объекта, отсутствующие/пустые identity-поля и некорректные метрики. Не допускать исключений на Manager/Client/browser boundaries. Документировать fail-closed: изолировать bad row и сохранить валидные соседние устройства либо признать источник unknown при нарушенной целостности. Unknown не превращать в 0; сохранить live/stale/unavailable/unknown. Тесты: null, string/number, array, object без ID/name, invalid metrics, valid + malformed rows; Manager и Client отдельно.
+
+**RF-02 — unique device_id.** Обеспечить уникальность device_id в одном Manager snapshot. Same name/different ID — разные устройства. Дубликат не должен отображаться/учитываться дважды; конфликтующие строки — fail-closed, не выбирать случайную. Namespace разных Manager независим: одинаковый ID у разных Manager допустим. Сохранить legacy control.gpu.devices checks и добавить тесты telemetry v1: same name/different ID, duplicate ID, conflicting duplicate, same ID across managers.
+
+**RF-03 — coherent NVML/WDDM VRAM tuple.** Воспроизведено смешение NVML total=8 GiB с WDDM used=6/free=4 при partial NVML. Total/used/free должны происходить из одного источника: полный валидный NVML tuple приоритетен; иначе полный WDDM; иначе unknown. Запретить per-field fallback, смешивающий источники. Сохранить provenance NVML/WDDM/unknown; dedicated/shared оставить раздельными. Ноль валиден; отрицательные, NaN/Infinity и used>total отклонять. Тесты: полный NVML, полный WDDM, partial NVML + full WDDM, оба partial, ноль, invalid bounds.
+
+**RF-04 — deterministic Chrome test в обязательном CI.** Существующий Client_Ultra_LLM/test_browser_manager_telemetry.mjs — HOME packaged integration, не запускать его в hosted CI. Добавить отдельный fixture-based Chrome/source test с reuse browser_qa_helpers.mjs и существующего harness. Проверить два Manager, identity, одинаковые GPU names с разными IDs, malformed/duplicate rows, coherent tuple, unknown/stale/unavailable, expiry cleanup, отсутствие JS exceptions и подмены unknown на 0. Подключить фактический запуск в .github/workflows/ultra-offline-ci.yml как обязательный Chrome step; node --check недостаточно. Oracle должен давать RED на исходном коде и GREEN после исправления.
+
+## 3. Тесты и сдача
+
+- RED/GREEN для каждого RF-01…RF-04.
+- Сохранить и расширить observation.test.cjs, test_engine_telemetry.py, test_manager_telemetry.py; не удалять проверки и не ослаблять assertions.
+- Manager projection и Client normalization покрывают одинаковые malformed/duplicate cases.
+- Новый deterministic Chrome test реально выполняется в mandatory ultra-offline-ci.yml.
+- Полные регрессии Manager, Client, Node, HTTPS, Electron/Desktop, packaged-core и Chrome без снижения gates и необъяснённых SKIP. Сравнить с baseline: Manager 496, Client 120, Node 34, UI gate 28, HTTPS 21, packaged-core 13, Electron UI 10, Chrome 5; указать новые counts.
+- Hosted core и Desktop CI на финальном SHA; exact SHA, run IDs, все job conclusions.
+- HOME packaged x64 repeat: два disposable Manager → собранный Client EXE → Chrome; isolated test profiles/ports, реальные CPU/RAM/GPU, без browser errors. Не использовать рабочие Manager/модели.
+- Physical multi-GPU, native ARM64, WORK/Server77 — NOT RUN с причиной, если недоступны.
+- Передача: _transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/ с README, manifest.json, source.json, application.patch, точными SHA, командами, safe logs, RED/GREEN, CI links, HOME evidence, NOT RUN, OPEN/NEXT.
+
+## 4. Read matrix
+
+№000 (TEST-REGISTRY-01, TEST-EVIDENCE-EXCHANGE-01, NATIVE-TELEMETRY-01, TEST-FULL-CYCLE-01, Git rules); №07 эта TASK и оригинал MGUI-04 в БЛОКЕ 1.1; №25 MGUI04-CORE/CLIENT/GUI/HOME; №26/26.1; №27; MGUI-04 README/manifest/source/application.patch; затронутые исходники/тесты, browser harness и ultra-offline-ci.yml.
+
+## 5. Write scope и запреты
+
+Разрешено менять только: Manager_Ultra_LLM/Desktop/observation.cjs; Manager_Ultra_LLM/Desktop/qa/observation.test.cjs; Manager_Ultra_LLM/hardware_telemetry.py и test_engine_telemetry.py при обосновании; Client_Ultra_LLM/live_client.py; Client_Ultra_LLM/test_manager_telemetry.py; Client_Ultra_LLM/web_assets/client.js; новый deterministic browser telemetry test и минимальные fixture/helper файлы; .github/workflows/ultra-offline-ci.yml; append-only №25; task-local Test/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/ и указанный _transfer. Расширение scope заранее согласовать.
+
+Исходный код Manager/Client меняется только в перечисленном scope для RF-01…RF-04; запрет касается уже установленных/работающих production экземпляров и runtime. Запрещены любые Git write; изменения Bridge v1.0.0, Studio, WEB-контракта/Studio projection, TLS/auth/grants/ACL/admission и snapshot protocol вне совместимой telemetry validation; изменения действующих установок, моделей/весов, Colibri runtime, Server77/WORK, портов и сети; скрытые установки/загрузки/замены runtime/моделей; реализация MGUI-05A/05B. Не создавать искусственных ограничений штатной генерации.
+
+Bridge v1.0.0 не менять. Передача разрешённой телеметрии в Studio — отдельная согласованная WEB-задача.
+
+## 6. Граница завершения
+
+DONE только после закрытия четырёх findings постоянными тестами, mandatory Chrome CI, полных регрессий без ослабления, успешной HOME packaged Client integration и целостного evidence-пакета. MGUI-04 остаётся PARTIAL / REVISE до независимой приёмки координатора. MGUI-05A / CLEAN-ENGINE-01 не начинать до INDEPENDENT ACCEPTED.
 
 ### БЛОК 1.1 — ПОСЛЕДНЯЯ СДАННАЯ ЗАДАЧА (ДОСЛОВНЫЙ ОРИГИНАЛ)
 
@@ -364,6 +419,8 @@ Manager является единым авторитетным источник�
 
 ### БЛОК 2 — ПОСЛЕДНИЕ ПЯТЬ ЗАДАЧ (КОРОТКИЙ ИНДЕКС)
 
+- **CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001 / 11.12.** OWNER ASSIGNED / HANDOFF READY; CODEX NOT STARTED. RF-01…RF-04; HOME baseline 10/10 + 5/5 + 2/2 PASS; требуется mandatory deterministic Chrome CI и HOME packaged repeat.
+
 - **CODEX-UL-MGUI-04-20261211-001 / 11.12.** Передан кандидат единой телеметрии. HOME PASS, независимая приёмка OPEN. №09/25.
 
 - **CODEX-UL-MGUI-PACKAGED-CORE-CI-20261210-001 / 10.12.** PARTIAL, SUBMITTED. Проверить hosted Windows по №09/25.
@@ -372,7 +429,7 @@ Manager является единым авторитетным источник�
 
 - **FIX-UL-HOME-RELEASE-DRIFT-20261124-001 / 24.11:** HOME Manager №127 installed 23/23, restart schema/API/history/registrations/native telemetry PASS; Manager442, Client84, Chrome4 PASS. OWNER CPU/UX PASS reported 25.11; independent full lifecycle and CUDA NOT RUN. Оригинал в БЛОКЕ 1.1, report/evidence `Documents/Reports/FIX-UL-HOME-RELEASE-DRIFT-20261124-001/`.
 
-- **CODEX-UL-CHAT-LIVE-STATUS-20261124-001 / 24.11:** AUTHOR TESTED; independent review PARTIAL / CI #119 FAIL (P1), coordinator resumed 24.11; subsequent fix #122 source CI PASS; OWNER GUI reported PASS; Client Python 84 (1 SKIP), Chrome control/stream/independent/slots PASS. Exact identity/stale/offline/Restart success 3 s; LIVE badge/CI/OWNER UX NOT RUN. Оригинал в БЛОКЕ 1.1, отчёт в `Documents/Reports/CODEX-UL-CHAT-LIVE-STATUS-20261124-001/Final/report.md`.
+
 
 
 
@@ -382,6 +439,8 @@ Manager является единым авторитетным источник�
 **Дополнительные OPEN вне завершённой пятёрки:** `CODEX-UL-MANAGER-R5-SAFE-CUTOVER-20261113-001` — A/B SUBMITTED, Stage B Gate2, C/D NOT RUN/OWNER GO absent; полная задача и AMENDMENT immutable №54. F3 backup provenance pin; F4 Chrome first-run; versioned R5 release/re-stage после source fixes. Все ранние задачи остаются в №09/immutable Git.
 
 ### БЛОК 3 — OPEN / NEXT
+
+- CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001 — OWNER ASSIGNED / HANDOFF READY; CODEX NOT STARTED. После передачи исправить RF-01…RF-04, выполнить deterministic browser CI и HOME packaged repeat. До independent ACCEPTED MGUI-04 не запускать MGUI-05A / CLEAN-ENGINE-01.
 
 CODEX-UL-MGUI-04-20261211-001 — проверить передачу, hosted CI и OWNER UX. После независимой приёмки назначить MGUI-05A / CLEAN-ENGINE-01 отдельной карточкой.
 
