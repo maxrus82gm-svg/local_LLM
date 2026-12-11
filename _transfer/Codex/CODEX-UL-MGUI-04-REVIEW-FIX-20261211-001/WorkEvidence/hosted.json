@@ -1,0 +1,119 @@
+{
+  "checked_utc": "2026-12-11T16:43:25.579Z",
+  "read_only": true,
+  "branches_at_check": [
+    {
+      "ref": "main",
+      "sha": "44c064f4e735319ae3d402a83711a43869728ce8",
+      "url": "https://github.com/maxrus82gm-svg/local_LLM/commit/44c064f4e735319ae3d402a83711a43869728ce8"
+    },
+    {
+      "ref": "GPT_2_local",
+      "sha": "44c064f4e735319ae3d402a83711a43869728ce8",
+      "url": "https://github.com/maxrus82gm-svg/local_LLM/commit/44c064f4e735319ae3d402a83711a43869728ce8"
+    }
+  ],
+  "prior_commits": [
+    {
+      "sha": "44c064f4e735319ae3d402a83711a43869728ce8",
+      "runs": [
+        {
+          "name": "Neuropolis Manager desktop offline QA",
+          "id": 48824774856,
+          "conclusion": "success",
+          "url": "https://github.com/maxrus82gm-svg/local_LLM/actions/runs/48824774856",
+          "jobs": [
+            {
+              "id": 150122897985,
+              "name": "Electron Windows arm64 portable",
+              "conclusion": "success",
+              "failed_steps": []
+            },
+            {
+              "id": 150122898717,
+              "name": "Electron Windows x64 portable",
+              "conclusion": "success",
+              "failed_steps": []
+            }
+          ]
+        },
+        {
+          "name": "Ultra LLM offline source QA",
+          "id": 48824775161,
+          "conclusion": "failure",
+          "url": "https://github.com/maxrus82gm-svg/local_LLM/actions/runs/48824775161",
+          "jobs": [
+            {
+              "id": 150122896100,
+              "name": "Windows Manager + Client + TLS Chrome mock P0/P1",
+              "conclusion": "failure",
+              "failed_steps": [
+                "Chrome multi-instance P1 SOURCE and fake engines"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Ultra LLM offline source QA",
+          "id": 48818839405,
+          "conclusion": "success",
+          "url": "https://github.com/maxrus82gm-svg/local_LLM/actions/runs/48818839405",
+          "jobs": [
+            {
+              "id": 150101816403,
+              "name": "Windows Manager + Client + TLS Chrome mock P0/P1",
+              "conclusion": "success",
+              "failed_steps": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sha": "326a9ad651572f3be7ee49b04d52a7739045b543",
+      "runs": [
+        {
+          "name": "Neuropolis Manager desktop offline QA",
+          "id": 48756363228,
+          "conclusion": "success",
+          "url": "https://github.com/maxrus82gm-svg/local_LLM/actions/runs/48756363228",
+          "jobs": [
+            {
+              "id": 149884719745,
+              "name": "Electron Windows x64 portable",
+              "conclusion": "success",
+              "failed_steps": []
+            },
+            {
+              "id": 149884720278,
+              "name": "Electron Windows arm64 portable",
+              "conclusion": "success",
+              "failed_steps": []
+            }
+          ]
+        },
+        {
+          "name": "Ultra LLM offline source QA",
+          "id": 48756362982,
+          "conclusion": "success",
+          "url": "https://github.com/maxrus82gm-svg/local_LLM/actions/runs/48756362982",
+          "jobs": [
+            {
+              "id": 149884719477,
+              "name": "Windows Manager + Client + TLS Chrome mock P0/P1",
+              "conclusion": "success",
+              "failed_steps": []
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "corrective_candidate": {
+    "sha": null,
+    "core": "NOT RUN",
+    "desktop_x64": "NOT RUN",
+    "desktop_arm64": "NOT RUN",
+    "reason": "unpublished local delta; owner controls publication and hosted triggers"
+  }
+}

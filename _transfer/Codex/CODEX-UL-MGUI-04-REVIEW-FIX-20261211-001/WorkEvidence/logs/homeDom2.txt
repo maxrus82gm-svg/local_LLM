@@ -1,0 +1,57 @@
+Traceback (most recent call last):
+  File "urllib\request.py", line 1331, in do_open
+  File "http\client.py", line 1386, in request
+  File "http\client.py", line 1432, in _send_request
+  File "http\client.py", line 1381, in endheaders
+  File "http\client.py", line 1141, in _send_output
+  File "http\client.py", line 1085, in send
+  File "http\client.py", line 1051, in connect
+  File "socket.py", line 868, in create_connection
+  File "socket.py", line 853, in create_connection
+ConnectionRefusedError: [WinError 10061] ╧юфъы■ўхэшх эх єёЄрэютыхэю, Є.ъ. ъюэхўэ√щ ъюья№■ЄхЁ юЄтхЁу чряЁюё эр яюфъы■ўхэшх
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<WORKSPACE>\Test\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/home-restart-check.py", line 45, in <module>
+    rows=fetch('/api/status')['managers']
+         ~~~~~^^^^^^^^^^^^^^^
+  File "<WORKSPACE>\Test\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/home-restart-check.py", line 32, in fetch
+    with opener.open(url+route,timeout=12) as res:return json.load(res)
+         ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "urllib\request.py", line 489, in open
+  File "urllib\request.py", line 506, in _open
+  File "urllib\request.py", line 466, in _call_chain
+  File "urllib\request.py", line 1360, in http_open
+  File "urllib\request.py", line 1334, in do_open
+urllib.error.URLError: <urlopen error [WinError 10061] ╧юфъы■ўхэшх эх єёЄрэютыхэю, Є.ъ. ъюэхўэ√щ ъюья№■ЄхЁ юЄтхЁу чряЁюё эр яюфъы■ўхэшх>
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "urllib\request.py", line 1331, in do_open
+  File "http\client.py", line 1386, in request
+  File "http\client.py", line 1432, in _send_request
+  File "http\client.py", line 1381, in endheaders
+  File "http\client.py", line 1141, in _send_output
+  File "http\client.py", line 1085, in send
+  File "http\client.py", line 1051, in connect
+  File "socket.py", line 868, in create_connection
+  File "socket.py", line 853, in create_connection
+ConnectionRefusedError: [WinError 10061] ╧юфъы■ўхэшх эх єёЄрэютыхэю, Є.ъ. ъюэхўэ√щ ъюья№■ЄхЁ юЄтхЁу чряЁюё эр яюфъы■ўхэшх
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<WORKSPACE>\Test\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/home-restart-check.py", line 54, in <module>
+    csrf=fetch('/api/session')['csrf']
+         ~~~~~^^^^^^^^^^^^^^^^
+  File "<WORKSPACE>\Test\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/home-restart-check.py", line 32, in fetch
+    with opener.open(url+route,timeout=12) as res:return json.load(res)
+         ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "urllib\request.py", line 489, in open
+  File "urllib\request.py", line 506, in _open
+  File "urllib\request.py", line 466, in _call_chain
+  File "urllib\request.py", line 1360, in http_open
+  File "urllib\request.py", line 1334, in do_open
+urllib.error.URLError: <urlopen error [WinError 10061] ╧юфъы■ўхэшх эх єёЄрэютыхэю, Є.ъ. ъюэхўэ√щ ъюья№■ЄхЁ юЄтхЁу чряЁюё эр яюфъы■ўхэшх>

@@ -1,0 +1,21 @@
+{
+  "status": "PASS",
+  "scope": "transfer verifier; paired positive and negative controls",
+  "tests": [
+    {
+      "scenario": "Published registry missing author appendix rejected",
+      "expected_exit": 1,
+      "observed_exit": 1
+    },
+    {
+      "scenario": "Published registry with a changed appendix byte rejected",
+      "expected_exit": 1,
+      "observed_exit": 1
+    },
+    {
+      "scenario": "Exact #217 registry and append-only author change verified",
+      "expected_exit": 0,
+      "observed_exit": 0
+    }
+  ]
+}

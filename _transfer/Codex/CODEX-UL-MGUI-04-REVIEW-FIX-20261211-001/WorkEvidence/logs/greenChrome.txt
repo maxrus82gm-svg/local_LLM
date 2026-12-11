@@ -1,0 +1,20 @@
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ undefined
+- 'unknown'
+
+    at file:///<WORKSPACE>/Client_Ultra_LLM/test_browser_telemetry_source.mjs:71:10 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: undefined,
+  expected: 'unknown',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v22.20.0

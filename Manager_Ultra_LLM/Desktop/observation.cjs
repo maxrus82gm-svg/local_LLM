@@ -36,6 +36,41 @@ async function readLocalHardware(api=os,wait=delay) {
   }catch(_){}
   return {cpu,ram};
 }
+const byteCount = n => Number.isSafeInteger(n) && n >= 0;
+function gpuMemory(row, prefix) {
+  const total=row[prefix+"_total_bytes"], used=row[prefix+"_used_bytes"], free=row[prefix+"_free_bytes"];
+  if (![total,used,free].every(byteCount) || used > total - free) return null;
+  return {total,used,free};
+}
+function gpuUsage(value, limit) {
+  return byteCount(value) && (!byteCount(limit) || value<=limit) ? value : null;
+}
+function projectGpu(source, now) {
+  const absent = state => ({state, devices:null});
+  if (source?.state!=="live") {
+    return absent(["stale","unavailable"].includes(source?.state) ? source.state : "unknown");
+  }
+  if (!finite(source.sampled_at) || source.sampled_at>now/1000+5) return absent("unknown");
+  if (now/1000-source.sampled_at>15) return absent("stale");
+  if (!Array.isArray(source.value)) return absent("unknown");
+  const devices=[], ids=new Set();
+  for (const row of source.value) {
+    if (!row || typeof row!=="object" || Array.isArray(row)) return absent("unknown");
+    const id=boundedText(row.device_id)?.trim(), name=boundedText(row.name)?.trim();
+    if (!id || !name || ids.has(id)) return absent("unknown");
+    ids.add(id);
+    const nvml=gpuMemory(row,"vram");
+    const memory=nvml || gpuMemory(row,"dedicated");
+    devices.push({id,name,luid:boundedText(row.windows_luid,16),
+      memory_source:nvml?"NVML":memory?"WDDM":"unknown",
+      total:memory?.total??null,used:memory?.used??null,free:memory?.free??null,
+      dedicated:gpuUsage(row.dedicated_used_bytes,row.dedicated_total_bytes),
+      shared:gpuUsage(row.shared_used_bytes,row.shared_limit_bytes),
+      load:finite(row.utilization_pct)&&row.utilization_pct<=100?row.utilization_pct:null,
+      temp:finite(row.temperature_c)?row.temperature_c:null});
+  }
+  return {state:"live",devices};
+}
 function projectManager(snapshot,identity,now=Date.now()) {
   // Accept only a previously authenticated transport result, never a renderer payload.
   // This is a shared-format projection, not authentication or a substitute for the API.
@@ -117,7 +152,8 @@ function projectManager(snapshot,identity,now=Date.now()) {
   if(extension?.schema==="neuropolis.telemetry.v1"&&extension.manager_id===identity.manager_id&&
       extension.snapshot_utc===snapshot.generated_at_utc&&fresh(extension.sampled_at,30)){
     const source=s=>s?.state==="live"&&fresh(s.sampled_at,15)?s.value:null;
-    const c=source(extension.cpu), devices=source(extension.gpu);
+    const c=source(extension.cpu);
+    const {state:gpuState, devices}=projectGpu(extension.gpu,now);
     const metric=v=>finite(v)?v:null;
     const scoped=new Map(rows.map(r=>[r.slot,r]));
     const engine=extension.engine;
@@ -131,16 +167,14 @@ function projectManager(snapshot,identity,now=Date.now()) {
         caps:Array.isArray(entry.capabilities)?entry.capabilities.filter(c=>["chat","vision","image","systemone"].includes(c)):[],
         error:boundedText(entry.error),mode:boundedText(entry.mode),model:boundedText(entry.model_id),
         nodes:Object.entries(entry.gpu_nodes||{}).filter(([id])=>/^[a-f0-9]{16}\/\d+$/.test(id)).map(([id,usage])=>{
-          const device=Array.isArray(devices)?devices.find(g=>g.windows_luid===id.split("/")[0]):null;
-          return {id:boundedText(device?.device_id)||id,node:id.split("/")[1],used:metric(usage?.dedicated_gib),shared:metric(usage?.shared_gib)};
+          const [luid,node]=id.split("/");
+          const matches=devices?.filter(device=>device.luid===luid);
+          return {id:matches?.length===1?matches[0].id:id,node,used:metric(usage?.dedicated_gib),shared:metric(usage?.shared_gib)};
         }),memory:fields(entry.memory_gib,["working_set","private_commit","dedicated_gpu","shared_gpu"]),
         request:fields(entry.request,["first_token_s","prompt_tokens","output_tokens","current_tok_s","request_mean_tok_s"])});
     }
     telemetry={partial:snapshot.scope==="hardware_only",cpu:c?{model:boundedText(c.model),logical:metric(c.logical_threads),physical:metric(c.physical_cores),utilization:metric(c.utilization_pct)}:null,
-      gpuState:boundedText(extension.gpu?.state),devices:Array.isArray(devices)?devices.map(g=>({
-        id:boundedText(g.device_id),name:boundedText(g.name),total:metric(g.vram_total_bytes)??metric(g.dedicated_total_bytes),
-        used:metric(g.vram_used_bytes)??metric(g.dedicated_used_bytes),free:metric(g.vram_free_bytes)??metric(g.dedicated_free_bytes),dedicated:metric(g.dedicated_used_bytes),shared:metric(g.shared_used_bytes),
-        load:metric(g.utilization_pct),temp:metric(g.temperature_c)})).filter(g=>g.id&&g.name):null,
+      gpuState,devices,
       cli:boundedText(engine?.verified_cli),details};
   }
   return {...(telemetry?{telemetry}:{}),id:identity.manager_id,name:boundedText(snapshot.display_name)||identity.manager_id,stamp,ram,gpu,models,catalog,slots:validControl?rows:null};

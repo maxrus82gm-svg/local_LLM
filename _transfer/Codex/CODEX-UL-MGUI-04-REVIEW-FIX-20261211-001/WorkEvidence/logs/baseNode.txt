@@ -1,0 +1,70 @@
+TAP version 13
+# Subtest: catalog distinguishes missing, empty and observed markers without declaring readiness
+ok 1 - catalog distinguishes missing, empty and observed markers without declaring readiness
+  ---
+  duration_ms: 12.3457
+  type: 'test'
+  ...
+# Subtest: authorized slot details and catalogue expose only projected fields
+ok 2 - authorized slot details and catalogue expose only projected fields
+  ---
+  duration_ms: 0.3842
+  type: 'test'
+  ...
+# Subtest: CPU deltas, genuine zero, reset and unknown
+ok 3 - CPU deltas, genuine zero, reset and unknown
+  ---
+  duration_ms: 0.3382
+  type: 'test'
+  ...
+# Subtest: local hardware uses injected OS source; failure not zero
+ok 4 - local hardware uses injected OS source; failure not zero
+  ---
+  duration_ms: 0.845
+  type: 'test'
+  ...
+# Subtest: shared snapshot projects exact instance and per-device VRAM
+ok 5 - shared snapshot projects exact instance and per-device VRAM
+  ---
+  duration_ms: 0.606
+  type: 'test'
+  ...
+# Subtest: foreign identity, contract mismatch and stale snapshot fail closed
+ok 6 - foreign identity, contract mismatch and stale snapshot fail closed
+  ---
+  duration_ms: 0.2435
+  type: 'test'
+  ...
+# Subtest: denied slots and missing legacy authorization do not expose identity
+ok 7 - denied slots and missing legacy authorization do not expose identity
+  ---
+  duration_ms: 0.3436
+  type: 'test'
+  ...
+# Subtest: stale instance never READY; stopped, busy and transitional states
+ok 8 - stale instance never READY; stopped, busy and transitional states
+  ---
+  duration_ms: 0.196
+  type: 'test'
+  ...
+# Subtest: GPU stale, invalid, duplicate, GPU0 fallback; unknown RAM
+ok 9 - GPU stale, invalid, duplicate, GPU0 fallback; unknown RAM
+  ---
+  duration_ms: 0.3404
+  type: 'test'
+  ...
+# Subtest: v1 device and request metrics expire independently and require the observed instance
+ok 10 - v1 device and request metrics expire independently and require the observed instance
+  ---
+  duration_ms: 1.1607
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 159.657

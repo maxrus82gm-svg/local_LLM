@@ -1,0 +1,6 @@
+multi-manager
+system-reference
+fast-read-and-revocation
+Two distinct packaged Manager cards with measured CPU and GPU: PASS
+packaged-client-chrome
+disconnect-recovery

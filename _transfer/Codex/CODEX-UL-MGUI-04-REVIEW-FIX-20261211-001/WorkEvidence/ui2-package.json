@@ -1,0 +1,33 @@
+{
+  "status": "FAIL",
+  "checks": [
+    {
+      "id": "MGUI-EXACT-ZIP",
+      "status": "PASS"
+    },
+    {
+      "id": "MGUI-PE-ARCH",
+      "status": "PASS"
+    },
+    {
+      "id": "MGUI-PYTHON-PE",
+      "status": "PASS"
+    },
+    {
+      "id": "MGUI-PYTHON-CORE",
+      "status": "PASS"
+    },
+    {
+      "id": "MGUI-PACKAGED-EXE",
+      "status": "PASS"
+    },
+    {
+      "id": "MGUI-SHORTCUT-WINDOWS-POWERSHELL",
+      "status": "PASS"
+    },
+    {
+      "id": "MGUI-SHORTCUT-NEGATIVE",
+      "status": "PASS"
+    }
+  ]
+}

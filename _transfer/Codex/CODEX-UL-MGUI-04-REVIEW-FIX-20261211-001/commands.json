@@ -1,0 +1,1900 @@
+{
+  "base": "44c064f4e735319ae3d402a83711a43869728ce8",
+  "substitutions": {
+    "<WORKSPACE>": "repository root",
+    "<PYTHON312>": "Python 3.12.10 x64",
+    "<PWSH>": "pwsh 7 host",
+    "<READONLY_COLIBRI_SOURCE>": "optional local source path for the existing regression suite"
+  },
+  "commands": [
+    {
+      "name": "baseNode",
+      "utc": "2026-12-11T16:27:45.871966+00:00",
+      "cmd": [
+        "node",
+        "--test",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/qa/observation.test.cjs"
+      ],
+      "cwd": "<WORKSPACE>",
+      "seconds": 0.419,
+      "exit": 0,
+      "log_bytes": 2106,
+      "log_sha256": "938c4bfcd1928a708ffe38a813843b3f1aa67981ec9a9d9a7ed9173906c232f3",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "UL_QA_ROOT": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/work",
+        "UL_QA_PYTHON": "<PYTHON312>",
+        "OPENSSL_CONF": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/empty.cnf",
+        "PYINSTALLER_CONFIG_DIR": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/pyinstaller",
+        "PYTHONPATH": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001/schema-deps",
+        "UL_COLIBRI_SOURCE": "<READONLY_COLIBRI_SOURCE>"
+      }
+    },
+    {
+      "name": "baseCore",
+      "utc": "2026-12-11T16:27:46.349735+00:00",
+      "cmd": [
+        "<PYTHON312>",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "Manager_Ultra_LLM",
+        "-p",
+        "test_engine_telemetry.py",
+        "-v"
+      ],
+      "cwd": "<WORKSPACE>",
+      "seconds": 0.3,
+      "exit": 0,
+      "log_bytes": 817,
+      "log_sha256": "5e75880d0e14b3260974bcb38a881b93622630dd1da87283814867dfb1f10aea",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "UL_QA_ROOT": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/work",
+        "UL_QA_PYTHON": "<PYTHON312>",
+        "OPENSSL_CONF": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/empty.cnf",
+        "PYINSTALLER_CONFIG_DIR": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/pyinstaller",
+        "PYTHONPATH": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001/schema-deps",
+        "UL_COLIBRI_SOURCE": "<READONLY_COLIBRI_SOURCE>"
+      }
+    },
+    {
+      "name": "baseClient",
+      "utc": "2026-12-11T16:27:46.708852+00:00",
+      "cmd": [
+        "<PYTHON312>",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "Client_Ultra_LLM",
+        "-p",
+        "test_manager_telemetry.py",
+        "-v"
+      ],
+      "cwd": "<WORKSPACE>",
+      "seconds": 0.251,
+      "exit": 0,
+      "log_bytes": 395,
+      "log_sha256": "0f54202a217e4fccfae035fb08c2d745ccf7b7d65d956fc5f4d85e34aded19e7",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "UL_QA_ROOT": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/work",
+        "UL_QA_PYTHON": "<PYTHON312>",
+        "OPENSSL_CONF": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/empty.cnf",
+        "PYINSTALLER_CONFIG_DIR": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/pyinstaller",
+        "PYTHONPATH": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001/schema-deps",
+        "UL_COLIBRI_SOURCE": "<READONLY_COLIBRI_SOURCE>"
+      }
+    },
+    {
+      "name": "redClient",
+      "utc": "2026-12-11T16:29:21.829777+00:00",
+      "cmd": [
+        "<PYTHON312>",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "Client_Ultra_LLM",
+        "-p",
+        "test_manager_telemetry.py",
+        "-v"
+      ],
+      "cwd": "<WORKSPACE>",
+      "seconds": 0.234,
+      "exit": 1,
+      "log_bytes": 31069,
+      "log_sha256": "da90a2e1970adbad1dddf260d7432fddfbd3074c4db47d5fd0deed51f1bcbb2e",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "UL_QA_ROOT": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/work",
+        "UL_QA_PYTHON": "<PYTHON312>",
+        "OPENSSL_CONF": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/empty.cnf",
+        "PYINSTALLER_CONFIG_DIR": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/pyinstaller",
+        "PYTHONPATH": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001/schema-deps",
+        "UL_COLIBRI_SOURCE": "<READONLY_COLIBRI_SOURCE>"
+      }
+    },
+    {
+      "name": "redNode",
+      "utc": "2026-12-11T16:29:21.830721+00:00",
+      "cmd": [
+        "node",
+        "--test",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/qa/observation.test.cjs"
+      ],
+      "cwd": "<WORKSPACE>",
+      "seconds": 0.177,
+      "exit": 1,
+      "log_bytes": 6443,
+      "log_sha256": "1769a43591314978fc7504f1b426b798a2b52f6a14e4030174714bb103629f91",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "UL_QA_ROOT": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/work",
+        "UL_QA_PYTHON": "<PYTHON312>",
+        "OPENSSL_CONF": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/empty.cnf",
+        "PYINSTALLER_CONFIG_DIR": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/pyinstaller",
+        "PYTHONPATH": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001/schema-deps",
+        "UL_COLIBRI_SOURCE": "<READONLY_COLIBRI_SOURCE>"
+      }
+    },
+    {
+      "name": "redCore",
+      "utc": "2026-12-11T16:29:21.849429+00:00",
+      "cmd": [
+        "<PYTHON312>",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "Manager_Ultra_LLM",
+        "-p",
+        "test_engine_telemetry.py",
+        "-v"
+      ],
+      "cwd": "<WORKSPACE>",
+      "seconds": 0.242,
+      "exit": 1,
+      "log_bytes": 2508,
+      "log_sha256": "4734961d14e70da7ffa7daa030e731bcffe56bf2fe5fbb871c74e9dddac176bd",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "UL_QA_ROOT": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/work",
+        "UL_QA_PYTHON": "<PYTHON312>",
+        "OPENSSL_CONF": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/empty.cnf",
+        "PYINSTALLER_CONFIG_DIR": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/pyinstaller",
+        "PYTHONPATH": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001/schema-deps",
+        "UL_COLIBRI_SOURCE": "<READONLY_COLIBRI_SOURCE>"
+      }
+    },
+    {
+      "name": "redChrome",
+      "utc": "2026-12-11T16:30:35.707150+00:00",
+      "cmd": [
+        "node",
+        "Client_Ultra_LLM/test_browser_telemetry_source.mjs"
+      ],
+      "cwd": "<WORKSPACE>",
+      "seconds": 10.323,
+      "exit": 1,
+      "log_bytes": 1648,
+      "log_sha256": "0d51f00f7de77f403ddb3d1beddd6643dc2f2c54bc73f4b09ec9be1405a7eefa",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "UL_QA_ROOT": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/work",
+        "UL_QA_PYTHON": "<PYTHON312>",
+        "OPENSSL_CONF": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/empty.cnf",
+        "PYINSTALLER_CONFIG_DIR": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/pyinstaller",
+        "PYTHONPATH": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001/schema-deps",
+        "UL_COLIBRI_SOURCE": "<READONLY_COLIBRI_SOURCE>"
+      }
+    },
+    {
+      "name": "greenNode",
+      "utc": "2026-12-11T16:32:28.152189+00:00",
+      "cmd": [
+        "node",
+        "--test",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/qa/observation.test.cjs"
+      ],
+      "cwd": "<WORKSPACE>",
+      "seconds": 0.175,
+      "exit": 0,
+      "log_bytes": 2918,
+      "log_sha256": "3fbb016617db181d1ebb12f86ef8c16fa58a77cb2d36d90566854fa1d0a40787",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "UL_QA_ROOT": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/work",
+        "UL_QA_PYTHON": "<PYTHON312>",
+        "OPENSSL_CONF": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/empty.cnf",
+        "PYINSTALLER_CONFIG_DIR": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/pyinstaller",
+        "PYTHONPATH": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001/schema-deps",
+        "UL_COLIBRI_SOURCE": "<READONLY_COLIBRI_SOURCE>"
+      }
+    },
+    {
+      "name": "greenChrome",
+      "utc": "2026-12-11T16:32:28.152867+00:00",
+      "cmd": [
+        "node",
+        "Client_Ultra_LLM/test_browser_telemetry_source.mjs"
+      ],
+      "cwd": "<WORKSPACE>",
+      "seconds": 8.257,
+      "exit": 1,
+      "log_bytes": 461,
+      "log_sha256": "bcb594bdd9f9d91e42d077de5492eb19ac51025cd59d417906f8f3ef676a9017",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "UL_QA_ROOT": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/work",
+        "UL_QA_PYTHON": "<PYTHON312>",
+        "OPENSSL_CONF": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/empty.cnf",
+        "PYINSTALLER_CONFIG_DIR": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/pyinstaller",
+        "PYTHONPATH": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001/schema-deps",
+        "UL_COLIBRI_SOURCE": "<READONLY_COLIBRI_SOURCE>"
+      }
+    },
+    {
+      "name": "greenClient",
+      "utc": "2026-12-11T16:32:28.165191+00:00",
+      "cmd": [
+        "<PYTHON312>",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "Client_Ultra_LLM",
+        "-p",
+        "test_manager_telemetry.py",
+        "-v"
+      ],
+      "cwd": "<WORKSPACE>",
+      "seconds": 0.232,
+      "exit": 0,
+      "log_bytes": 1003,
+      "log_sha256": "477bb3aae91ac18f548d9e91ca2061aae08660d553d403281eb4c215a6388e02",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "UL_QA_ROOT": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/work",
+        "UL_QA_PYTHON": "<PYTHON312>",
+        "OPENSSL_CONF": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/empty.cnf",
+        "PYINSTALLER_CONFIG_DIR": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/pyinstaller",
+        "PYTHONPATH": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001/schema-deps",
+        "UL_COLIBRI_SOURCE": "<READONLY_COLIBRI_SOURCE>"
+      }
+    },
+    {
+      "name": "greenCore",
+      "utc": "2026-12-11T16:32:28.188648+00:00",
+      "cmd": [
+        "<PYTHON312>",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "Manager_Ultra_LLM",
+        "-p",
+        "test_engine_telemetry.py",
+        "-v"
+      ],
+      "cwd": "<WORKSPACE>",
+      "seconds": 0.252,
+      "exit": 0,
+      "log_bytes": 1145,
+      "log_sha256": "d6c2e2472e2a3e1337d9abf2871109edd80eae18d29fccb132b825ede0f48a46",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "UL_QA_ROOT": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/work",
+        "UL_QA_PYTHON": "<PYTHON312>",
+        "OPENSSL_CONF": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/empty.cnf",
+        "PYINSTALLER_CONFIG_DIR": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/pyinstaller",
+        "PYTHONPATH": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001/schema-deps",
+        "UL_COLIBRI_SOURCE": "<READONLY_COLIBRI_SOURCE>"
+      }
+    },
+    {
+      "name": "greenChrome2",
+      "utc": "2026-12-11T16:33:03.665417+00:00",
+      "cmd": [
+        "node",
+        "Client_Ultra_LLM/test_browser_telemetry_source.mjs"
+      ],
+      "cwd": "<WORKSPACE>",
+      "seconds": 10.866,
+      "exit": 0,
+      "log_bytes": 503,
+      "log_sha256": "af23df7c37b5d9774dc82d91dc710320f2ceb09516060c24532f2d091cb48106",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "UL_QA_ROOT": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/work",
+        "UL_QA_PYTHON": "<PYTHON312>",
+        "OPENSSL_CONF": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/empty.cnf",
+        "PYINSTALLER_CONFIG_DIR": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/pyinstaller",
+        "PYTHONPATH": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001/schema-deps",
+        "UL_COLIBRI_SOURCE": "<READONLY_COLIBRI_SOURCE>"
+      }
+    },
+    {
+      "name": "fullManager",
+      "utc": "2026-12-11T16:34:15.147797+00:00",
+      "cmd": [
+        "<PYTHON312>",
+        "-B",
+        "<WORKSPACE>/Manager_Ultra_LLM/test_gate2_hardening.py",
+        "--suite",
+        "Manager_Ultra_LLM",
+        "--minimum",
+        "330",
+        "--output",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/log/managerFinal.json"
+      ],
+      "cwd": "<WORKSPACE>",
+      "seconds": 320.241,
+      "exit": 0,
+      "log_bytes": 73686,
+      "log_sha256": "1d4740fef073774cf52d44000d3e48d48e66289a611bdc9374578649bb9e8edc",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "UL_QA_ROOT": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/work",
+        "UL_QA_PYTHON": "<PYTHON312>",
+        "OPENSSL_CONF": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/empty.cnf",
+        "PYINSTALLER_CONFIG_DIR": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/pyinstaller",
+        "PYTHONPATH": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001/schema-deps",
+        "UL_COLIBRI_SOURCE": "<READONLY_COLIBRI_SOURCE>"
+      }
+    },
+    {
+      "name": "buildClient",
+      "utc": "2026-12-11T16:34:15.154354+00:00",
+      "cmd": [
+        "<PWSH>",
+        "-NoProfile",
+        "-File",
+        "Client_Ultra_LLM/Build-Portable.ps1",
+        "-BuilderPython",
+        "<WORKSPACE>\\Test\\CODEX-UL-R5-MULTI-LLM-CONTROL-ENTER-20261119-001\\scratch\\portable-toolchain\\venv\\Scripts\\python.exe",
+        "-OutputRoot",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/client-build",
+        "-ReleaseName",
+        "Neuropolis_Client_MGUI04_x64"
+      ],
+      "cwd": "<WORKSPACE>",
+      "seconds": 25.444,
+      "exit": 0,
+      "log_bytes": 7733,
+      "log_sha256": "945d814e39697cc1ebc1fe569d7bb2c80c37b5e1543d2ba7a5d4bc7b7172f970",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "UL_QA_ROOT": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/work",
+        "UL_QA_PYTHON": "<PYTHON312>",
+        "OPENSSL_CONF": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/empty.cnf",
+        "PYINSTALLER_CONFIG_DIR": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/pyinstaller",
+        "PYTHONPATH": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001/schema-deps",
+        "UL_COLIBRI_SOURCE": "<READONLY_COLIBRI_SOURCE>"
+      }
+    },
+    {
+      "name": "buildX64",
+      "utc": "2026-12-11T16:34:15.154514+00:00",
+      "cmd": [
+        "<PWSH>",
+        "-NoProfile",
+        "-File",
+        "Dev_Test_manager_client/Build-Test-Manager.ps1",
+        "-OutputDirectory",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/final-x64",
+        "-Architecture",
+        "x64",
+        "-ElectronArchive",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001/assets/electron.zip",
+        "-PythonArchive",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001/assets/python-amd64.zip"
+      ],
+      "cwd": "<WORKSPACE>",
+      "seconds": 18.027,
+      "exit": 0,
+      "log_bytes": 122,
+      "log_sha256": "69f3d69f0bd0d0408596207e46885fd209592f347204bf16785ad170b1cb9904",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "UL_QA_ROOT": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/work",
+        "UL_QA_PYTHON": "<PYTHON312>",
+        "OPENSSL_CONF": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/empty.cnf",
+        "PYINSTALLER_CONFIG_DIR": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/pyinstaller",
+        "PYTHONPATH": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001/schema-deps",
+        "UL_COLIBRI_SOURCE": "<READONLY_COLIBRI_SOURCE>"
+      }
+    },
+    {
+      "name": "buildArm",
+      "utc": "2026-12-11T16:34:33.240310+00:00",
+      "cmd": [
+        "<PWSH>",
+        "-NoProfile",
+        "-File",
+        "Dev_Test_manager_client/Build-Test-Manager.ps1",
+        "-OutputDirectory",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/final-arm64",
+        "-Architecture",
+        "arm64",
+        "-ElectronArchive",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001/assets/arm.zip",
+        "-PythonArchive",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001/assets/python-arm64.zip"
+      ],
+      "cwd": "<WORKSPACE>",
+      "seconds": 67.301,
+      "exit": 0,
+      "log_bytes": 126,
+      "log_sha256": "3a8b11f4142568265d9fa7748a84229833ee122e9a5ad242e2e32efad10e7dc3",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "UL_QA_ROOT": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/work",
+        "UL_QA_PYTHON": "<PYTHON312>",
+        "OPENSSL_CONF": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/empty.cnf",
+        "PYINSTALLER_CONFIG_DIR": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/pyinstaller",
+        "PYTHONPATH": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001/schema-deps",
+        "UL_COLIBRI_SOURCE": "<READONLY_COLIBRI_SOURCE>"
+      }
+    },
+    {
+      "name": "compareClient",
+      "utc": "2026-12-11T16:34:40.667071+00:00",
+      "cmd": [
+        "<WORKSPACE>\\Test\\CODEX-UL-R5-MULTI-LLM-CONTROL-ENTER-20261119-001\\scratch\\portable-toolchain\\venv\\Scripts\\python.exe",
+        "-B",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/verify_client.py",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/client-build/Neuropolis_Client_MGUI04_x64"
+      ],
+      "cwd": "<WORKSPACE>",
+      "seconds": 1.172,
+      "exit": 0,
+      "log_bytes": 192,
+      "log_sha256": "bb54b09801b5862c4549a2d785119e038f78974d480b48cd62e74a57a1e3feed",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "UL_QA_ROOT": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/work",
+        "UL_QA_PYTHON": "<PYTHON312>",
+        "OPENSSL_CONF": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/empty.cnf",
+        "PYINSTALLER_CONFIG_DIR": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/pyinstaller",
+        "PYTHONPATH": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001/schema-deps",
+        "UL_COLIBRI_SOURCE": "<READONLY_COLIBRI_SOURCE>"
+      }
+    },
+    {
+      "name": "compareManager",
+      "utc": "2026-12-11T16:35:40.624740+00:00",
+      "cmd": [
+        "python",
+        "-B",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/verify_candidate.py",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/final-x64",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/final-arm64"
+      ],
+      "cwd": "<WORKSPACE>",
+      "seconds": 6.322,
+      "exit": 0,
+      "log_bytes": 11408,
+      "log_sha256": "0408fb1ad153e44517ad0aadb2a9961255b47bc2d843e8c18ffc9b08329a0163",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "UL_QA_ROOT": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/work",
+        "UL_QA_PYTHON": "<PYTHON312>",
+        "OPENSSL_CONF": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/empty.cnf",
+        "PYINSTALLER_CONFIG_DIR": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/pyinstaller",
+        "PYTHONPATH": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001/schema-deps",
+        "UL_COLIBRI_SOURCE": "<READONLY_COLIBRI_SOURCE>"
+      }
+    },
+    {
+      "name": "armStatic",
+      "utc": "2026-12-11T16:35:47.008624+00:00",
+      "cmd": [
+        "<PWSH>",
+        "-NoProfile",
+        "-File",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/Test-Desktop.ps1",
+        "-BuildDirectory",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/final-arm64",
+        "-EvidenceDirectory",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/armQA",
+        "-Architecture",
+        "arm64"
+      ],
+      "cwd": "<WORKSPACE>",
+      "seconds": 9.742,
+      "exit": 0,
+      "log_bytes": 0,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "UL_QA_ROOT": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/work",
+        "UL_QA_PYTHON": "<PYTHON312>",
+        "OPENSSL_CONF": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/empty.cnf",
+        "PYINSTALLER_CONFIG_DIR": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/pyinstaller",
+        "PYTHONPATH": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001/schema-deps",
+        "UL_COLIBRI_SOURCE": "<READONLY_COLIBRI_SOURCE>"
+      }
+    },
+    {
+      "name": "electronUI",
+      "utc": "2026-12-11T16:36:01.277209+00:00",
+      "cmd": [
+        "<PWSH>",
+        "-NoProfile",
+        "-File",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/Test-Desktop.ps1",
+        "-BuildDirectory",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/final-x64",
+        "-EvidenceDirectory",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/uiFinal",
+        "-Architecture",
+        "x64"
+      ],
+      "cwd": "<WORKSPACE>",
+      "seconds": 91.174,
+      "exit": 1,
+      "log_bytes": 456,
+      "log_sha256": "1e605c0fbcdecb95c3285612da3530f733ceb2dd0ee3e822f55b1ed2f746e0af",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "UL_QA_ROOT": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/work",
+        "UL_QA_PYTHON": "<PYTHON312>",
+        "OPENSSL_CONF": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/empty.cnf",
+        "PYINSTALLER_CONFIG_DIR": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/pyinstaller",
+        "PYTHONPATH": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001/schema-deps",
+        "UL_COLIBRI_SOURCE": "<READONLY_COLIBRI_SOURCE>"
+      }
+    },
+    {
+      "name": "chromecontrolstream",
+      "utc": "2026-12-11T16:36:01.291181+00:00",
+      "cmd": [
+        "node",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/source/Client_Ultra_LLM/test_browser_control_stream.mjs"
+      ],
+      "cwd": "<WORKSPACE>",
+      "seconds": 16.471,
+      "exit": 1,
+      "log_bytes": 1112,
+      "log_sha256": "372f06a22dec0f11d47eb4eeab76dacffa3ac8feb9be9df72e854782b113e17d",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "UL_QA_ROOT": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001\\work\\chromecontrolstream",
+        "UL_QA_PYTHON": "<PYTHON312>",
+        "OPENSSL_CONF": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/empty.cnf",
+        "PYINSTALLER_CONFIG_DIR": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/pyinstaller",
+        "PYTHONPATH": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001/schema-deps",
+        "UL_COLIBRI_SOURCE": "<READONLY_COLIBRI_SOURCE>"
+      }
+    },
+    {
+      "name": "homePair",
+      "utc": "2026-12-11T16:36:01.302428+00:00",
+      "cmd": [
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/final-x64/NeuropolisManager-win-x64/resources/python/python.exe",
+        "-I",
+        "-B",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/qa/telemetry-home.py",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/home",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/bare-engine",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/bare-models",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/bare-models",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/bare-engine",
+        "<PYTHON312>",
+        "--client-exe",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/client-build/Neuropolis_Client_MGUI04_x64/UltraLLMClient.exe"
+      ],
+      "cwd": "<WORKSPACE>",
+      "seconds": 46.754,
+      "exit": 1,
+      "log_bytes": 1810,
+      "log_sha256": "151033b185c33c4ac1099bbd454b774a4025d243cb610b219648762d87126952",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "UL_QA_ROOT": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/work",
+        "UL_QA_PYTHON": "<PYTHON312>",
+        "OPENSSL_CONF": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/empty.cnf",
+        "PYINSTALLER_CONFIG_DIR": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/pyinstaller",
+        "PYTHONPATH": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001/schema-deps",
+        "UL_COLIBRI_SOURCE": "<READONLY_COLIBRI_SOURCE>"
+      }
+    },
+    {
+      "name": "chromestreamsource",
+      "utc": "2026-12-11T16:36:18.242909+00:00",
+      "cmd": [
+        "node",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/source/Client_Ultra_LLM/test_browser_stream_source.mjs"
+      ],
+      "cwd": "<WORKSPACE>",
+      "seconds": 28.981,
+      "exit": 0,
+      "log_bytes": 10174,
+      "log_sha256": "740580509a555f629a457a120b792cfa6a5202aa8f835890c53e5fe820a92941",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "UL_QA_ROOT": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001\\work\\chromestreamsource",
+        "UL_QA_PYTHON": "<PYTHON312>",
+        "OPENSSL_CONF": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/empty.cnf",
+        "PYINSTALLER_CONFIG_DIR": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/pyinstaller",
+        "PYTHONPATH": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001/schema-deps",
+        "UL_COLIBRI_SOURCE": "<READONLY_COLIBRI_SOURCE>"
+      }
+    },
+    {
+      "name": "chromeslotssource",
+      "utc": "2026-12-11T16:36:47.302012+00:00",
+      "cmd": [
+        "node",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/source/Client_Ultra_LLM/test_browser_slots_source.mjs"
+      ],
+      "cwd": "<WORKSPACE>",
+      "seconds": 128.817,
+      "exit": 0,
+      "log_bytes": 68655,
+      "log_sha256": "57e735fd66c56bc4d8d7b7738aa1f4973d786a9adf92a270e19e3d52884aab83",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "UL_QA_ROOT": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001\\work\\chromeslotssource",
+        "UL_QA_PYTHON": "<PYTHON312>",
+        "OPENSSL_CONF": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/empty.cnf",
+        "PYINSTALLER_CONFIG_DIR": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/pyinstaller",
+        "PYTHONPATH": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001/schema-deps",
+        "UL_COLIBRI_SOURCE": "<READONLY_COLIBRI_SOURCE>"
+      }
+    },
+    {
+      "name": "packagedCore",
+      "utc": "2026-12-11T16:36:48.167640+00:00",
+      "cmd": [
+        "<PYTHON312>",
+        "-B",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/qa/test_packaged_core.py",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/final-x64/NeuropolisManager-win-x64",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/pkgFinal"
+      ],
+      "cwd": "<WORKSPACE>",
+      "seconds": 62.367,
+      "exit": 0,
+      "log_bytes": 1903,
+      "log_sha256": "1b1f2644d3dd1750e3b0dbc072085b7766bb77e36409e5e47c3db09337b281a5",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "UL_QA_ROOT": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/work",
+        "UL_QA_PYTHON": "<PYTHON312>",
+        "OPENSSL_CONF": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/empty.cnf",
+        "PYINSTALLER_CONFIG_DIR": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/pyinstaller",
+        "PYTHONPATH": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001/schema-deps",
+        "UL_COLIBRI_SOURCE": "<READONLY_COLIBRI_SOURCE>"
+      }
+    },
+    {
+      "name": "chromeindependentchats",
+      "utc": "2026-12-11T16:38:56.180011+00:00",
+      "cmd": [
+        "node",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/source/Client_Ultra_LLM/test_browser_independent_chats.mjs"
+      ],
+      "cwd": "<WORKSPACE>",
+      "seconds": 36.146,
+      "exit": 0,
+      "log_bytes": 957,
+      "log_sha256": "93b9cebeadbda836f69b7823a8300aa2717d779d991b389fb5ed0edfd1325195",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "UL_QA_ROOT": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001\\work\\chromeindependentchats",
+        "UL_QA_PYTHON": "<PYTHON312>",
+        "OPENSSL_CONF": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/empty.cnf",
+        "PYINSTALLER_CONFIG_DIR": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/pyinstaller",
+        "PYTHONPATH": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001/schema-deps",
+        "UL_COLIBRI_SOURCE": "<READONLY_COLIBRI_SOURCE>"
+      }
+    },
+    {
+      "name": "chromestudiobridge",
+      "utc": "2026-12-11T16:39:32.397032+00:00",
+      "cmd": [
+        "node",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/source/Client_Ultra_LLM/test_browser_studio_bridge.mjs"
+      ],
+      "cwd": "<WORKSPACE>",
+      "seconds": 51.022,
+      "exit": 0,
+      "log_bytes": 35,
+      "log_sha256": "a13521913c3721df96c4b1d597c1c3aa0ba16814d037199c881e1300e264c4f1",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "UL_QA_ROOT": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001\\work\\chromestudiobridge",
+        "UL_QA_PYTHON": "<PYTHON312>",
+        "OPENSSL_CONF": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/empty.cnf",
+        "PYINSTALLER_CONFIG_DIR": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/pyinstaller",
+        "PYTHONPATH": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001/schema-deps",
+        "UL_COLIBRI_SOURCE": "<READONLY_COLIBRI_SOURCE>"
+      }
+    },
+    {
+      "name": "fullClient",
+      "utc": "2026-12-11T16:39:35.451907+00:00",
+      "cmd": [
+        "<PYTHON312>",
+        "-B",
+        "<WORKSPACE>/Manager_Ultra_LLM/test_gate2_hardening.py",
+        "--suite",
+        "Client_Ultra_LLM",
+        "--minimum",
+        "49",
+        "--output",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/log/clientFinal.json"
+      ],
+      "cwd": "<WORKSPACE>",
+      "seconds": 145.559,
+      "exit": 0,
+      "log_bytes": 19447,
+      "log_sha256": "e39e635262c9c608c739feaba2e9d104b889081f65009e1f9f45335edafc3cc0",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "UL_QA_ROOT": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/work",
+        "UL_QA_PYTHON": "<PYTHON312>",
+        "OPENSSL_CONF": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/empty.cnf",
+        "PYINSTALLER_CONFIG_DIR": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/pyinstaller",
+        "PYTHONPATH": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001/schema-deps",
+        "UL_COLIBRI_SOURCE": "<READONLY_COLIBRI_SOURCE>"
+      }
+    },
+    {
+      "name": "homeDom",
+      "utc": "2026-12-11T16:40:24.888288+00:00",
+      "cmd": [
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/final-x64/NeuropolisManager-win-x64/resources/python/python.exe",
+        "-I",
+        "-B",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/home-restart-check.py",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/home",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/dom1",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/client-build/Neuropolis_Client_MGUI04_x64/UltraLLMClient.exe"
+      ],
+      "cwd": "<WORKSPACE>",
+      "seconds": 9.738,
+      "exit": 1,
+      "log_bytes": 1379,
+      "log_sha256": "86b4f8e7400b66e0ec8a3565d2620eb86b01a4cbb439a44e87cd112e2f7e2291",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "UL_QA_ROOT": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/work",
+        "UL_QA_PYTHON": "<PYTHON312>",
+        "OPENSSL_CONF": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/empty.cnf",
+        "PYINSTALLER_CONFIG_DIR": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/pyinstaller",
+        "PYTHONPATH": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001/schema-deps",
+        "UL_COLIBRI_SOURCE": "<READONLY_COLIBRI_SOURCE>"
+      }
+    },
+    {
+      "name": "homeRepeat",
+      "utc": "2026-12-11T16:40:34.688647+00:00",
+      "cmd": [
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/final-x64/NeuropolisManager-win-x64/resources/python/python.exe",
+        "-I",
+        "-B",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/qa/telemetry-home.py",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/home2",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/bare-engine",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/bare-models",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/bare-models",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/bare-engine",
+        "<PYTHON312>",
+        "--client-exe",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/client-build/Neuropolis_Client_MGUI04_x64/UltraLLMClient.exe"
+      ],
+      "cwd": "<WORKSPACE>",
+      "seconds": 29.354,
+      "exit": 0,
+      "log_bytes": 172,
+      "log_sha256": "c313c23328a758c3f8f4f80fefeb369742498a730d5c85a63adb2d0e0c4cad61",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "UL_QA_ROOT": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/work",
+        "UL_QA_PYTHON": "<PYTHON312>",
+        "OPENSSL_CONF": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/empty.cnf",
+        "PYINSTALLER_CONFIG_DIR": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/pyinstaller",
+        "PYTHONPATH": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001/schema-deps",
+        "UL_COLIBRI_SOURCE": "<READONLY_COLIBRI_SOURCE>"
+      }
+    },
+    {
+      "name": "chromeControl2",
+      "utc": "2026-12-11T16:41:04.103109+00:00",
+      "cmd": [
+        "node",
+        "Client_Ultra_LLM/test_browser_control_stream.mjs"
+      ],
+      "cwd": "<WORKSPACE>",
+      "seconds": 20.631,
+      "exit": 0,
+      "log_bytes": 2011,
+      "log_sha256": "22b5a47bedd45489c64095696438ba694cef83a2ce296182f74511a2c7040465",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "UL_QA_ROOT": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/work/control2",
+        "UL_QA_PYTHON": "<PYTHON312>",
+        "OPENSSL_CONF": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/empty.cnf",
+        "PYINSTALLER_CONFIG_DIR": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/pyinstaller",
+        "PYTHONPATH": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001/schema-deps",
+        "UL_COLIBRI_SOURCE": "<READONLY_COLIBRI_SOURCE>"
+      }
+    },
+    {
+      "name": "electronUI2",
+      "utc": "2026-12-11T16:41:24.813090+00:00",
+      "cmd": [
+        "<PWSH>",
+        "-NoProfile",
+        "-File",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/Test-Desktop.ps1",
+        "-BuildDirectory",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/final-x64",
+        "-EvidenceDirectory",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/ui2",
+        "-Architecture",
+        "x64"
+      ],
+      "cwd": "<WORKSPACE>",
+      "seconds": 26.773,
+      "exit": 1,
+      "log_bytes": 452,
+      "log_sha256": "ae7c719926f78649b8959155e0fe8b1e6930f76802c65f38365c5d609c4e5ea6",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "UL_QA_ROOT": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/work/control2",
+        "UL_QA_PYTHON": "<PYTHON312>",
+        "OPENSSL_CONF": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/empty.cnf",
+        "PYINSTALLER_CONFIG_DIR": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/pyinstaller",
+        "PYTHONPATH": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001/schema-deps",
+        "UL_COLIBRI_SOURCE": "<READONLY_COLIBRI_SOURCE>"
+      }
+    },
+    {
+      "name": "negativeControls",
+      "utc": "2026-12-11T16:42:01.064440+00:00",
+      "cmd": [
+        "<PYTHON312>",
+        "-B",
+        "Manager_Ultra_LLM/test_gate2_hardening.py",
+        "--negative-controls",
+        "--output",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/log/negative.json"
+      ],
+      "cwd": "<WORKSPACE>",
+      "seconds": 1.314,
+      "exit": 0,
+      "log_bytes": 0,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "UL_QA_ROOT": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/work",
+        "UL_QA_PYTHON": "<PYTHON312>",
+        "OPENSSL_CONF": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/empty.cnf",
+        "PYINSTALLER_CONFIG_DIR": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/pyinstaller",
+        "PYTHONPATH": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001/schema-deps",
+        "UL_COLIBRI_SOURCE": "<READONLY_COLIBRI_SOURCE>"
+      }
+    },
+    {
+      "name": "fullNode",
+      "utc": "2026-12-11T16:42:02.433424+00:00",
+      "cmd": [
+        "node",
+        "--test",
+        "<WORKSPACE>/Manager_Ultra_LLM/Desktop/qa/observation.test.cjs",
+        "<WORKSPACE>/Manager_Ultra_LLM/Desktop/qa/setup-draft.test.cjs",
+        "<WORKSPACE>/Manager_Ultra_LLM/Desktop/qa/setup-folders.test.cjs"
+      ],
+      "cwd": "<WORKSPACE>",
+      "seconds": 0.687,
+      "exit": 0,
+      "log_bytes": 7029,
+      "log_sha256": "323b49fa60e79f0c52e875d00591151d36e0a190b483f3746783f3ba6f922c9c",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "UL_QA_ROOT": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/work",
+        "UL_QA_PYTHON": "<PYTHON312>",
+        "OPENSSL_CONF": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/empty.cnf",
+        "PYINSTALLER_CONFIG_DIR": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/pyinstaller",
+        "PYTHONPATH": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001/schema-deps",
+        "UL_COLIBRI_SOURCE": "<READONLY_COLIBRI_SOURCE>"
+      }
+    },
+    {
+      "name": "fullGate",
+      "utc": "2026-12-11T16:42:03.178297+00:00",
+      "cmd": [
+        "<PWSH>",
+        "-NoProfile",
+        "-File",
+        "<WORKSPACE>/Manager_Ultra_LLM/Desktop/qa/Test-UiResultGate.ps1"
+      ],
+      "cwd": "<WORKSPACE>",
+      "seconds": 0.539,
+      "exit": 0,
+      "log_bytes": 1026,
+      "log_sha256": "a1aec79e891a13c95332351be3af6fc523ebbf672c470a79102746752089467c",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "UL_QA_ROOT": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/work",
+        "UL_QA_PYTHON": "<PYTHON312>",
+        "OPENSSL_CONF": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/empty.cnf",
+        "PYINSTALLER_CONFIG_DIR": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/pyinstaller",
+        "PYTHONPATH": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001/schema-deps",
+        "UL_COLIBRI_SOURCE": "<READONLY_COLIBRI_SOURCE>"
+      }
+    },
+    {
+      "name": "fullHttps",
+      "utc": "2026-12-11T16:42:03.775549+00:00",
+      "cmd": [
+        "<PYTHON312>",
+        "-B",
+        "<WORKSPACE>/Manager_Ultra_LLM/Desktop/qa/snapshot-contract.py",
+        "--repo",
+        "<WORKSPACE>",
+        "--scratch",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/contract2",
+        "--openssl",
+        "C:\\Program Files\\Git\\usr\\bin\\openssl.exe",
+        "--evidence",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/contract2/result.json"
+      ],
+      "cwd": "<WORKSPACE>",
+      "seconds": 0.193,
+      "exit": 1,
+      "log_bytes": 665,
+      "log_sha256": "5e92e7e1ccbd49970c880fe0f23fc14cf74f3b5aa447e8bb4eefa661d99f2b37",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "UL_QA_ROOT": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/work",
+        "UL_QA_PYTHON": "<PYTHON312>",
+        "OPENSSL_CONF": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/empty.cnf",
+        "PYINSTALLER_CONFIG_DIR": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/pyinstaller",
+        "PYTHONPATH": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001/schema-deps",
+        "UL_COLIBRI_SOURCE": "<READONLY_COLIBRI_SOURCE>"
+      }
+    },
+    {
+      "name": "homeDom2",
+      "utc": "2026-12-11T16:43:11.102146+00:00",
+      "cmd": [
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/final-x64/NeuropolisManager-win-x64/resources/python/python.exe",
+        "-I",
+        "-B",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/home-restart-check.py",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/home2",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/dom2",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/client-build/Neuropolis_Client_MGUI04_x64/UltraLLMClient.exe"
+      ],
+      "cwd": "<WORKSPACE>",
+      "seconds": 6.905,
+      "exit": 1,
+      "log_bytes": 3153,
+      "log_sha256": "c14e397716898a811619f3099f70fe67842cf10a66bc4c89b61f09389c63d88f",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "UL_QA_ROOT": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/work",
+        "UL_QA_PYTHON": "<PYTHON312>",
+        "OPENSSL_CONF": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/empty.cnf",
+        "PYINSTALLER_CONFIG_DIR": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/pyinstaller",
+        "PYTHONPATH": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001/schema-deps",
+        "UL_COLIBRI_SOURCE": "<READONLY_COLIBRI_SOURCE>"
+      }
+    },
+    {
+      "name": "httpsRepeat",
+      "utc": "2026-12-11T16:43:11.114644+00:00",
+      "cmd": [
+        "<PYTHON312>",
+        "-B",
+        "<WORKSPACE>/Manager_Ultra_LLM/Desktop/qa/snapshot-contract.py",
+        "--repo",
+        "<WORKSPACE>",
+        "--scratch",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/contract2",
+        "--openssl",
+        "C:\\Program Files\\Git\\usr\\bin\\openssl.exe",
+        "--evidence",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/contract2/result.json"
+      ],
+      "cwd": "<WORKSPACE>",
+      "seconds": 2.355,
+      "exit": 0,
+      "log_bytes": 555,
+      "log_sha256": "659214718fcf6db14d8a455a31910915f0907fe7061a279ffe2761c62076dd71",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "UL_QA_ROOT": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/work",
+        "UL_QA_PYTHON": "<PYTHON312>",
+        "OPENSSL_CONF": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/empty.cnf",
+        "PYINSTALLER_CONFIG_DIR": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/pyinstaller",
+        "PYTHONPATH": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001/schema-deps",
+        "UL_COLIBRI_SOURCE": "<READONLY_COLIBRI_SOURCE>"
+      }
+    },
+    {
+      "name": "syntax",
+      "utc": "2026-12-11T16:43:13.525402+00:00",
+      "cmd": [
+        "<PYTHON312>",
+        "-B",
+        "-c",
+        "from pathlib import Path;[compile(p.read_text(encoding='utf-8-sig'),str(p),'exec') for d in ('Client_Ultra_LLM','Manager_Ultra_LLM') for p in Path(d).glob('*.py')];print('Python compilation PASS')"
+      ],
+      "cwd": "<WORKSPACE>",
+      "seconds": 0.284,
+      "exit": 0,
+      "log_bytes": 25,
+      "log_sha256": "3d59246a0ed13882b6880d385506ec2cbff8554234e343a59a5bf0e5e237f81b",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "UL_QA_ROOT": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/work",
+        "UL_QA_PYTHON": "<PYTHON312>",
+        "OPENSSL_CONF": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/empty.cnf",
+        "PYINSTALLER_CONFIG_DIR": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/pyinstaller",
+        "PYTHONPATH": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001/schema-deps",
+        "UL_COLIBRI_SOURCE": "<READONLY_COLIBRI_SOURCE>"
+      }
+    },
+    {
+      "name": "browserSyntax",
+      "utc": "2026-12-11T16:43:13.870344+00:00",
+      "cmd": [
+        "node",
+        "--check",
+        "Client_Ultra_LLM/web_assets/client.js"
+      ],
+      "cwd": "<WORKSPACE>",
+      "seconds": 0.062,
+      "exit": 0,
+      "log_bytes": 0,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "UL_QA_ROOT": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/work",
+        "UL_QA_PYTHON": "<PYTHON312>",
+        "OPENSSL_CONF": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/empty.cnf",
+        "PYINSTALLER_CONFIG_DIR": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/pyinstaller",
+        "PYTHONPATH": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001/schema-deps",
+        "UL_COLIBRI_SOURCE": "<READONLY_COLIBRI_SOURCE>"
+      }
+    },
+    {
+      "name": "chromeFinal",
+      "utc": "2026-12-11T16:43:18.064119+00:00",
+      "cmd": [
+        "node",
+        "Client_Ultra_LLM/test_browser_telemetry_source.mjs"
+      ],
+      "cwd": "<WORKSPACE>",
+      "seconds": 10.693,
+      "exit": 0,
+      "log_bytes": 503,
+      "log_sha256": "af23df7c37b5d9774dc82d91dc710320f2ceb09516060c24532f2d091cb48106",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "UL_QA_ROOT": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/work",
+        "UL_QA_PYTHON": "<PYTHON312>",
+        "OPENSSL_CONF": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/empty.cnf",
+        "PYINSTALLER_CONFIG_DIR": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/pyinstaller",
+        "PYTHONPATH": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001/schema-deps",
+        "UL_COLIBRI_SOURCE": "<READONLY_COLIBRI_SOURCE>"
+      }
+    },
+    {
+      "name": "electronBase",
+      "utc": "2026-12-11T16:43:28.850075+00:00",
+      "cmd": [
+        "<PWSH>",
+        "-NoProfile",
+        "-File",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/Test-Desktop.ps1",
+        "-BuildDirectory",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-20261211-001/final-x64",
+        "-EvidenceDirectory",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/uiBase",
+        "-Architecture",
+        "x64"
+      ],
+      "cwd": "<WORKSPACE>",
+      "seconds": 42.491,
+      "exit": 0,
+      "log_bytes": 183,
+      "log_sha256": "b64d73b3988730a1f3e5a5057eb66142b4732df4c1b56cd4fa7955f460c4f972",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "UL_QA_ROOT": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/work",
+        "UL_QA_PYTHON": "<PYTHON312>",
+        "OPENSSL_CONF": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/empty.cnf",
+        "PYINSTALLER_CONFIG_DIR": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/pyinstaller",
+        "PYTHONPATH": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001/schema-deps",
+        "UL_COLIBRI_SOURCE": "<READONLY_COLIBRI_SOURCE>"
+      }
+    },
+    {
+      "name": "electronUI3",
+      "utc": "2026-12-11T16:44:11.415756+00:00",
+      "cmd": [
+        "<PWSH>",
+        "-NoProfile",
+        "-File",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/Test-Desktop.ps1",
+        "-BuildDirectory",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/final-x64",
+        "-EvidenceDirectory",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/ui3",
+        "-Architecture",
+        "x64"
+      ],
+      "cwd": "<WORKSPACE>",
+      "seconds": 36.651,
+      "exit": 0,
+      "log_bytes": 180,
+      "log_sha256": "11dababbd01a168c40af9b713407888c49f0171748a3099bf844ca4db80af2d1",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "UL_QA_ROOT": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/work",
+        "UL_QA_PYTHON": "<PYTHON312>",
+        "OPENSSL_CONF": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/empty.cnf",
+        "PYINSTALLER_CONFIG_DIR": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/pyinstaller",
+        "PYTHONPATH": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001/schema-deps",
+        "UL_COLIBRI_SOURCE": "<READONLY_COLIBRI_SOURCE>"
+      }
+    },
+    {
+      "name": "homeDom3",
+      "utc": "2026-12-11T16:45:24.120924+00:00",
+      "cmd": [
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/final-x64/NeuropolisManager-win-x64/resources/python/python.exe",
+        "-I",
+        "-B",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/home-restart-check.py",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/home2",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/dom3",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/client-build/Neuropolis_Client_MGUI04_x64/UltraLLMClient.exe"
+      ],
+      "cwd": "<WORKSPACE>",
+      "seconds": 13.676,
+      "exit": 0,
+      "log_bytes": 1003,
+      "log_sha256": "ac65ad104a4a82ee7eb4d90b939df129cb08b81930a9b9a2003ad78087549cdb",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "UL_QA_ROOT": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/work",
+        "UL_QA_PYTHON": "<PYTHON312>",
+        "OPENSSL_CONF": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/empty.cnf",
+        "PYINSTALLER_CONFIG_DIR": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/pyinstaller",
+        "PYTHONPATH": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001/schema-deps",
+        "UL_COLIBRI_SOURCE": "<READONLY_COLIBRI_SOURCE>"
+      }
+    },
+    {
+      "name": "replayBase",
+      "utc": "2026-12-11T16:45:24.121592+00:00",
+      "cmd": [
+        "python",
+        "-B",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/baseline-replay.py"
+      ],
+      "cwd": "<WORKSPACE>",
+      "seconds": 9.916,
+      "exit": 0,
+      "log_bytes": 83,
+      "log_sha256": "162aa5b644bbd40ee05642db03bdb0b99ada77dcd274f923f873394991166d53",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "UL_QA_ROOT": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/work",
+        "UL_QA_PYTHON": "<PYTHON312>",
+        "OPENSSL_CONF": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/empty.cnf",
+        "PYINSTALLER_CONFIG_DIR": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/pyinstaller",
+        "PYTHONPATH": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001/schema-deps",
+        "UL_COLIBRI_SOURCE": "<READONLY_COLIBRI_SOURCE>"
+      }
+    },
+    {
+      "name": "redChromeFinal",
+      "utc": "2026-12-11T16:45:34.094640+00:00",
+      "cmd": [
+        "node",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/oracle-base/Client_Ultra_LLM/test_browser_telemetry_source.mjs"
+      ],
+      "cwd": "<WORKSPACE>",
+      "seconds": 8.411,
+      "exit": 1,
+      "log_bytes": 1880,
+      "log_sha256": "0094a17de60af2cb25d53b7b7101e30fab2ea22f3241e2060b868262906410b1",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "UL_QA_ROOT": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/work",
+        "UL_QA_PYTHON": "<PYTHON312>",
+        "OPENSSL_CONF": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/empty.cnf",
+        "PYINSTALLER_CONFIG_DIR": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/pyinstaller",
+        "PYTHONPATH": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001/schema-deps",
+        "UL_COLIBRI_SOURCE": "<READONLY_COLIBRI_SOURCE>"
+      }
+    },
+    {
+      "name": "electronUI4",
+      "utc": "2026-12-11T16:46:26.272687+00:00",
+      "cmd": [
+        "<PWSH>",
+        "-NoProfile",
+        "-File",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/Test-Desktop.ps1",
+        "-BuildDirectory",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/final-x64",
+        "-EvidenceDirectory",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/ui4",
+        "-Architecture",
+        "x64"
+      ],
+      "cwd": "<WORKSPACE>",
+      "seconds": 21.458,
+      "exit": 1,
+      "log_bytes": 452,
+      "log_sha256": "65c86dbf172ae53d774259b418dbbfd134211a874875f669aa871241085429c8",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "UL_QA_ROOT": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/work",
+        "UL_QA_PYTHON": "<PYTHON312>",
+        "OPENSSL_CONF": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/empty.cnf",
+        "PYINSTALLER_CONFIG_DIR": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/pyinstaller",
+        "PYTHONPATH": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001/schema-deps",
+        "UL_COLIBRI_SOURCE": "<READONLY_COLIBRI_SOURCE>"
+      }
+    },
+    {
+      "name": "chromeControlMirrorRepeat",
+      "utc": "2026-12-11T16:46:47.788398+00:00",
+      "cmd": [
+        "node",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/source/Client_Ultra_LLM/test_browser_control_stream.mjs"
+      ],
+      "cwd": "<WORKSPACE>",
+      "seconds": 21.843,
+      "exit": 0,
+      "log_bytes": 2011,
+      "log_sha256": "5c095a17d76985a8004ee98aa92739114fc7a5f89f3e7fd48ee903f0313609b1",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "UL_QA_ROOT": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/work/mirror-control-repeat",
+        "UL_QA_PYTHON": "<PYTHON312>",
+        "OPENSSL_CONF": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/empty.cnf",
+        "PYINSTALLER_CONFIG_DIR": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/pyinstaller",
+        "PYTHONPATH": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001/schema-deps",
+        "UL_COLIBRI_SOURCE": "<READONLY_COLIBRI_SOURCE>"
+      }
+    },
+    {
+      "name": "chromeSlotsRepeat",
+      "utc": "2026-12-11T16:47:09.690041+00:00",
+      "cmd": [
+        "node",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/source/Client_Ultra_LLM/test_browser_slots_source.mjs"
+      ],
+      "cwd": "<WORKSPACE>",
+      "seconds": 115.47,
+      "exit": 0,
+      "log_bytes": 66790,
+      "log_sha256": "a14f62271b23fb770159368827741718450ad28cc65cc3714a64cea59e91068c",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "UL_QA_ROOT": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/work/slots-repeat",
+        "UL_QA_PYTHON": "<PYTHON312>",
+        "OPENSSL_CONF": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/empty.cnf",
+        "PYINSTALLER_CONFIG_DIR": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/pyinstaller",
+        "PYTHONPATH": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001/schema-deps",
+        "UL_COLIBRI_SOURCE": "<READONLY_COLIBRI_SOURCE>"
+      }
+    },
+    {
+      "name": "uiTraceCandidate",
+      "utc": "2026-12-11T16:47:49.834750+00:00",
+      "cmd": [
+        "<PWSH>",
+        "-NoProfile",
+        "-File",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/ui-diagnostic/Test-Desktop.ps1",
+        "-BuildDirectory",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/final-x64",
+        "-EvidenceDirectory",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/traceCandidate",
+        "-Architecture",
+        "x64"
+      ],
+      "cwd": "<WORKSPACE>",
+      "seconds": 52.788,
+      "exit": 0,
+      "log_bytes": 191,
+      "log_sha256": "790803deec7689b9cb3676ab0643af476564a0a8134b684e95fc306164b0949b",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "UL_QA_ROOT": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/work",
+        "UL_QA_PYTHON": "<PYTHON312>",
+        "OPENSSL_CONF": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/empty.cnf",
+        "PYINSTALLER_CONFIG_DIR": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/pyinstaller",
+        "PYTHONPATH": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001/schema-deps",
+        "UL_COLIBRI_SOURCE": "<READONLY_COLIBRI_SOURCE>"
+      }
+    },
+    {
+      "name": "uiTraceBase",
+      "utc": "2026-12-11T16:48:42.687798+00:00",
+      "cmd": [
+        "<PWSH>",
+        "-NoProfile",
+        "-File",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/ui-diagnostic/Test-Desktop.ps1",
+        "-BuildDirectory",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-20261211-001/final-x64",
+        "-EvidenceDirectory",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/traceBase",
+        "-Architecture",
+        "x64"
+      ],
+      "cwd": "<WORKSPACE>",
+      "seconds": 39.287,
+      "exit": 1,
+      "log_bytes": 492,
+      "log_sha256": "5b7b74dff2fd59f0b7538b877f4881cab7455c32cba569872ab48bc468e7aad3",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "UL_QA_ROOT": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/work",
+        "UL_QA_PYTHON": "<PYTHON312>",
+        "OPENSSL_CONF": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/empty.cnf",
+        "PYINSTALLER_CONFIG_DIR": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/pyinstaller",
+        "PYTHONPATH": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001/schema-deps",
+        "UL_COLIBRI_SOURCE": "<READONLY_COLIBRI_SOURCE>"
+      }
+    },
+    {
+      "name": "chromeTelemetryRepeat",
+      "utc": "2026-12-11T16:49:05.223778+00:00",
+      "cmd": [
+        "node",
+        "Client_Ultra_LLM/test_browser_telemetry_source.mjs"
+      ],
+      "cwd": "<WORKSPACE>",
+      "seconds": 12.367,
+      "exit": 0,
+      "log_bytes": 503,
+      "log_sha256": "af23df7c37b5d9774dc82d91dc710320f2ceb09516060c24532f2d091cb48106",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "UL_QA_ROOT": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/work/slots-repeat",
+        "UL_QA_PYTHON": "<PYTHON312>",
+        "OPENSSL_CONF": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/empty.cnf",
+        "PYINSTALLER_CONFIG_DIR": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/pyinstaller",
+        "PYTHONPATH": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001/schema-deps",
+        "UL_COLIBRI_SOURCE": "<READONLY_COLIBRI_SOURCE>"
+      }
+    },
+    {
+      "name": "desktopSyntax",
+      "utc": "2026-12-11T16:49:34.483244+00:00",
+      "cmd": [
+        "<PWSH>",
+        "-NoProfile",
+        "-File",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/ci-extra/syntax-all.ps1"
+      ],
+      "cwd": "<WORKSPACE>",
+      "seconds": 1.076,
+      "exit": 0,
+      "log_bytes": 51,
+      "log_sha256": "2b60b3bd51e23ebed5c0795400786cfd092235f29f38fd72a3a2b7309bd8dcab",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "UL_QA_ROOT": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/work",
+        "UL_QA_PYTHON": "<PYTHON312>",
+        "OPENSSL_CONF": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/empty.cnf",
+        "PYINSTALLER_CONFIG_DIR": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/pyinstaller",
+        "PYTHONPATH": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001/schema-deps",
+        "UL_COLIBRI_SOURCE": "<READONLY_COLIBRI_SOURCE>"
+      }
+    },
+    {
+      "name": "redWorkflow",
+      "utc": "2026-12-11T16:49:34.486427+00:00",
+      "cmd": [
+        "<PYTHON312>",
+        "-B",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/check-workflow.py",
+        "44c064f4e735319ae3d402a83711a43869728ce8"
+      ],
+      "cwd": "<WORKSPACE>",
+      "seconds": 0.117,
+      "exit": 1,
+      "log_bytes": 517,
+      "log_sha256": "493326d75e00299b4d89b0dec6e53e8d5adc1bd6464b112c37c0e000535790c1",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "UL_QA_ROOT": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/work",
+        "UL_QA_PYTHON": "<PYTHON312>",
+        "OPENSSL_CONF": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/empty.cnf",
+        "PYINSTALLER_CONFIG_DIR": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/pyinstaller",
+        "PYTHONPATH": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001/schema-deps",
+        "UL_COLIBRI_SOURCE": "<READONLY_COLIBRI_SOURCE>"
+      }
+    },
+    {
+      "name": "greenWorkflow",
+      "utc": "2026-12-11T16:49:34.665126+00:00",
+      "cmd": [
+        "<PYTHON312>",
+        "-B",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/check-workflow.py"
+      ],
+      "cwd": "<WORKSPACE>",
+      "seconds": 0.089,
+      "exit": 0,
+      "log_bytes": 124,
+      "log_sha256": "b5b1d7f49212703fa83a04d17ee7e3499388712eb5e5c6ddb4b35e54f05789f8",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "UL_QA_ROOT": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/work",
+        "UL_QA_PYTHON": "<PYTHON312>",
+        "OPENSSL_CONF": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/empty.cnf",
+        "PYINSTALLER_CONFIG_DIR": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/pyinstaller",
+        "PYTHONPATH": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001/schema-deps",
+        "UL_COLIBRI_SOURCE": "<READONLY_COLIBRI_SOURCE>"
+      }
+    },
+    {
+      "name": "psParser",
+      "utc": "2026-12-11T16:49:35.618576+00:00",
+      "cmd": [
+        "<PWSH>",
+        "-NoProfile",
+        "-File",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/ci-extra/ps-parser.ps1"
+      ],
+      "cwd": "<WORKSPACE>",
+      "seconds": 0.433,
+      "exit": 0,
+      "log_bytes": 0,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "UL_QA_ROOT": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/work",
+        "UL_QA_PYTHON": "<PYTHON312>",
+        "OPENSSL_CONF": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/empty.cnf",
+        "PYINSTALLER_CONFIG_DIR": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/pyinstaller",
+        "PYTHONPATH": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001/schema-deps",
+        "UL_COLIBRI_SOURCE": "<READONLY_COLIBRI_SOURCE>"
+      }
+    },
+    {
+      "name": "tamper",
+      "utc": "2026-12-11T16:49:36.110109+00:00",
+      "cmd": [
+        "<PWSH>",
+        "-NoProfile",
+        "-File",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/ci-extra/tamper.ps1"
+      ],
+      "cwd": "<WORKSPACE>",
+      "seconds": 0.443,
+      "exit": 0,
+      "log_bytes": 0,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "UL_QA_ROOT": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/work",
+        "UL_QA_PYTHON": "<PYTHON312>",
+        "OPENSSL_CONF": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/empty.cnf",
+        "PYINSTALLER_CONFIG_DIR": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/pyinstaller",
+        "PYTHONPATH": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001/schema-deps",
+        "UL_COLIBRI_SOURCE": "<READONLY_COLIBRI_SOURCE>"
+      }
+    },
+    {
+      "name": "corePreflight",
+      "utc": "2026-12-11T16:49:36.610548+00:00",
+      "cmd": [
+        "<PYTHON312>",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "Manager_Ultra_LLM",
+        "-p",
+        "test_setup_preflight.py",
+        "-v"
+      ],
+      "cwd": "<WORKSPACE>",
+      "seconds": 1.705,
+      "exit": 0,
+      "log_bytes": 3037,
+      "log_sha256": "4f861107d05bd397fb11b690efaa16332c63a16222e142fb39f456067430f85c",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "UL_QA_ROOT": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/work",
+        "UL_QA_PYTHON": "<PYTHON312>",
+        "OPENSSL_CONF": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/empty.cnf",
+        "PYINSTALLER_CONFIG_DIR": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/pyinstaller",
+        "PYTHONPATH": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001/schema-deps",
+        "UL_COLIBRI_SOURCE": "<READONLY_COLIBRI_SOURCE>"
+      }
+    },
+    {
+      "name": "historic",
+      "utc": "2026-12-11T16:49:38.373066+00:00",
+      "cmd": [
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/final-x64/NeuropolisManager-win-x64/resources/python/python.exe",
+        "-I",
+        "-B",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/qa/profile_probe.py",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/ci-extra/historical-profile",
+        "baseline",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/ci-extra/ref212/Manager_Ultra_LLM/Desktop/core"
+      ],
+      "cwd": "<WORKSPACE>",
+      "seconds": 0.611,
+      "exit": 0,
+      "log_bytes": 1124,
+      "log_sha256": "912f459fbdb5b6237008fb51cc83cde3e13a00bac4081993d8a85a4285ac6271",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "UL_QA_ROOT": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/work",
+        "UL_QA_PYTHON": "<PYTHON312>",
+        "OPENSSL_CONF": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/empty.cnf",
+        "PYINSTALLER_CONFIG_DIR": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/pyinstaller",
+        "PYTHONPATH": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001/schema-deps",
+        "UL_COLIBRI_SOURCE": "<READONLY_COLIBRI_SOURCE>"
+      }
+    },
+    {
+      "name": "stabilityProposal1",
+      "utc": "2026-12-11T16:50:49.415733+00:00",
+      "cmd": [
+        "<PWSH>",
+        "-NoProfile",
+        "-File",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/ui-proposal/Test-Desktop.ps1",
+        "-BuildDirectory",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/final-x64",
+        "-EvidenceDirectory",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/proposed1",
+        "-Architecture",
+        "x64"
+      ],
+      "cwd": "<WORKSPACE>",
+      "seconds": 36.235,
+      "exit": 0,
+      "log_bytes": 186,
+      "log_sha256": "2f9510a0788586ef9a7730d56c71538e908b17bdecb636c627743e75348eebb5",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "UL_QA_ROOT": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/work",
+        "UL_QA_PYTHON": "<PYTHON312>",
+        "OPENSSL_CONF": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/empty.cnf",
+        "PYINSTALLER_CONFIG_DIR": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/pyinstaller",
+        "PYTHONPATH": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001/schema-deps",
+        "UL_COLIBRI_SOURCE": "<READONLY_COLIBRI_SOURCE>"
+      }
+    },
+    {
+      "name": "stabilityProposal2",
+      "utc": "2026-12-11T16:51:25.717424+00:00",
+      "cmd": [
+        "<PWSH>",
+        "-NoProfile",
+        "-File",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/ui-proposal/Test-Desktop.ps1",
+        "-BuildDirectory",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/final-x64",
+        "-EvidenceDirectory",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/proposed2",
+        "-Architecture",
+        "x64"
+      ],
+      "cwd": "<WORKSPACE>",
+      "seconds": 37.759,
+      "exit": 0,
+      "log_bytes": 186,
+      "log_sha256": "293bbd5289be6b7b33efc8a145d6213d3c270c2fdc76cd8f3f188be2f6a53e7a",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "UL_QA_ROOT": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/work",
+        "UL_QA_PYTHON": "<PYTHON312>",
+        "OPENSSL_CONF": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/empty.cnf",
+        "PYINSTALLER_CONFIG_DIR": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/pyinstaller",
+        "PYTHONPATH": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001/schema-deps",
+        "UL_COLIBRI_SOURCE": "<READONLY_COLIBRI_SOURCE>"
+      }
+    },
+    {
+      "name": "stabilityProposal3",
+      "utc": "2026-12-11T16:52:03.538999+00:00",
+      "cmd": [
+        "<PWSH>",
+        "-NoProfile",
+        "-File",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/ui-proposal/Test-Desktop.ps1",
+        "-BuildDirectory",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/final-x64",
+        "-EvidenceDirectory",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/proposed3",
+        "-Architecture",
+        "x64"
+      ],
+      "cwd": "<WORKSPACE>",
+      "seconds": 38.636,
+      "exit": 0,
+      "log_bytes": 186,
+      "log_sha256": "ad7ef69e646fc1d361e71f1da583cd8b99480f95caa18609d83ddaeba2e3f5d3",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "UL_QA_ROOT": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/work",
+        "UL_QA_PYTHON": "<PYTHON312>",
+        "OPENSSL_CONF": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/empty.cnf",
+        "PYINSTALLER_CONFIG_DIR": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/tmp/pyinstaller",
+        "PYTHONPATH": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001/schema-deps",
+        "UL_COLIBRI_SOURCE": "<READONLY_COLIBRI_SOURCE>"
+      }
+    }
+  ]
+}

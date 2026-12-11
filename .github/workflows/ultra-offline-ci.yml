@@ -112,6 +112,12 @@ jobs:
         run: |
           node Client_Ultra_LLM/test_browser_independent_chats.mjs
           exit $LASTEXITCODE
+      - name: Chrome GPU telemetry validation and freshness (deterministic SOURCE fixture)
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        run: |
+          node Client_Ultra_LLM/test_browser_telemetry_source.mjs
+          exit $LASTEXITCODE
       - name: Chrome Studio Bridge owner UI and protected profile
         if: ${{ !cancelled() }}
         shell: pwsh

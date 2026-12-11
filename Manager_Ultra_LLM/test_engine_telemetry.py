@@ -57,6 +57,28 @@ class TelemetryContract(unittest.TestCase):
         self.assertEqual(a['shared_used_bytes'],15)
         self.assertEqual(b['dedicated_free_bytes'],200)
 
+    def test_rf02_ambiguous_hardware_identity_invalidates_gpu_only(self):
+        with patch('hardware_telemetry.adapters', return_value=[(1,'Twin',8,20),(2,'Twin',10,20)]), \
+             patch('hardware_telemetry.properties', side_effect=lambda n: ((n,0,0),3)), \
+             patch('hardware_telemetry.nvidia', return_value={(1,0,0):{'uuid':'same'},(2,0,0):{'uuid':'same'}}), \
+             patch('hardware_telemetry.pdh_gauges', return_value=[]):
+            self.assertIsNone(graphics())
+        source = Source(lambda: None,'ambiguous GPU')
+        source.collect(time.monotonic(),time.time())
+        self.assertEqual(source.state,'unknown')
+
+    def test_rf03_native_partial_nvml_stays_separate_from_wddm(self):
+        counters = [('dedicated_used_bytes','luid_0x0_0x2_phys_0',6),
+                    ('shared_used_bytes','luid_0x0_0x2_phys_0',3)]
+        with patch('hardware_telemetry.adapters', return_value=[(2,'GPU',10,20)]), \
+             patch('hardware_telemetry.properties', return_value=((2,0,0),3)), \
+             patch('hardware_telemetry.nvidia', return_value={(2,0,0):{'uuid':'a','vram_total_bytes':8}}), \
+             patch('hardware_telemetry.pdh_gauges', return_value=counters):
+            gpu, = graphics()
+        self.assertEqual([gpu['vram_'+k+'_bytes'] for k in ('total','used','free')],[8,None,None])
+        self.assertEqual([gpu['dedicated_'+k+'_bytes'] for k in ('total','used','free')],[10,6,4])
+        self.assertEqual(gpu['shared_used_bytes'],3)
+
     def test_zero_devices_and_indirect_display(self):
         with patch('hardware_telemetry.adapters',return_value=[(4,'remote',10,10)]), \
              patch('hardware_telemetry.properties',return_value=(None,834)), \

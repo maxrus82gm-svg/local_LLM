@@ -1,0 +1,7 @@
+test_old_manager_future_schema_and_expiry (test_manager_telemetry.ManagerTelemetryCompatibility.test_old_manager_future_schema_and_expiry) ... ok
+test_scoped_device_and_instance_identity (test_manager_telemetry.ManagerTelemetryCompatibility.test_scoped_device_and_instance_identity) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.000s
+
+OK

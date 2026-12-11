@@ -1,0 +1,137 @@
+{
+  "utc": "2026-12-11T17:04:01.727713+00:00",
+  "task": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+  "local_head": "44c064f4e735319ae3d402a83711a43869728ce8",
+  "branch": "GPT_2_local",
+  "git_writes_by_author": 0,
+  "local_candidate_commit": null,
+  "docs": [
+    {
+      "path": "Documents/000_Задачи для агента.md",
+      "workspace_sha256": "73e31af076dea5022478d54eca13c83a7a3a0a358dc5cd9bec50cdfb34cabc05",
+      "head_blob": "6346d4f8c8d1e597d2670d4bf9b14f74b421d323",
+      "bytes": 154906,
+      "amended": false
+    },
+    {
+      "path": "Documents/00_Старт.md",
+      "workspace_sha256": "9c3d454f04e5a54da19621110e6c53aac0cedc6b198a9309982f65911c5ebff0",
+      "head_blob": "8c9296b8c08c788dfcf7ccb39188b59a651b67f2",
+      "bytes": 158912,
+      "amended": false
+    },
+    {
+      "path": "Documents/05_Реестр_задач.md",
+      "workspace_sha256": "68c7ed5c46cf4d1c640540f87d1703a1f6b0823962743295bb46b30c78737fa6",
+      "head_blob": "bc359690f13c5bc06094be217fd76b373b3506fc",
+      "bytes": 378029,
+      "amended": false
+    },
+    {
+      "path": "Documents/07_Задачи Codex.md",
+      "workspace_sha256": "a59f6ad327b1bc7675547d58135db1b5c206be9c78f2f38c6f53ce1a6dae72bb",
+      "head_blob": "359fdf248105fd7f75fc862590161196711b9de2",
+      "bytes": 93161,
+      "amended": false
+    },
+    {
+      "path": "Documents/09_История_задач.md",
+      "workspace_sha256": "71a49d3f5db410db7b2c3ae6e5ec99584b166a56772bd005b47cce8629956615",
+      "head_blob": "d406d5379b609c35b293483cadc94a8ae77b1fdd",
+      "bytes": 535206,
+      "amended": false
+    },
+    {
+      "path": "Documents/13_Тактический_контекст.md",
+      "workspace_sha256": "092876f56ef16a247544e75c7428caed606873be8cc818bfc8716d9dfdd02edd",
+      "head_blob": "ca110d66d6f4bee334cac73c610b4ce7cde792ed",
+      "bytes": 34104,
+      "amended": false
+    },
+    {
+      "path": "Documents/25_Реестр программных тестов.md",
+      "workspace_sha256": "9f88337d4b0f369d31b9a81dee9ffc1d9593c430a2a0e256501a0cd204b46470",
+      "head_blob": "1fabb6db9d932f1efe17e3c53b9a12552174cb2e",
+      "bytes": 93689,
+      "amended": true
+    },
+    {
+      "path": "Documents/26.1_Рабочий план графического Manager.md",
+      "workspace_sha256": "af4a65b5e82f311f039d5aed06f00a9dfae4bbf5e88153eda8bcd49e3bb01ffd",
+      "head_blob": "1f574c1c409506731a9d0b486ac50f4833c5638e",
+      "bytes": 17184,
+      "amended": false
+    },
+    {
+      "path": "Documents/26_Графический интерфейс Нейрополис Manager.md",
+      "workspace_sha256": "081cb54b16fd306128ffa3c8e3857b5e1bafadd1de19e281fdad61da83afb2b2",
+      "head_blob": "e5ff0f2c704f03b8fef596c7e934c38ac5d95ef6",
+      "bytes": 40808,
+      "amended": false
+    },
+    {
+      "path": "Documents/27_Блокировка.md",
+      "workspace_sha256": "d7c909b1045e1c1cf4a23de20827fa3296aecef48e41a2cee19a1a3410d5658a",
+      "head_blob": "4c0524ef78029ac439837665d91bc3fe6aca3b2c",
+      "bytes": 1357,
+      "amended": false
+    }
+  ],
+  "previous_manifest_sha256": "34deb0ae564dfecd3c8a1e558280e133c246992e808c45f4b0598175f42ce57c",
+  "previous_files_validated": 38,
+  "registry_append_only": {
+    "prefix_bytes": 89951,
+    "prefix_sha256": "7f7ea2b16a1d62fc7cd482fbaa0375c497b2500421634a2283b69626661d2281",
+    "append_bytes": 3738,
+    "append_sha256": "05de31e4e66458f17a999fc0923a24692463a978f4e0179ad33961590c681810",
+    "final_sha256": "9f88337d4b0f369d31b9a81dee9ffc1d9593c430a2a0e256501a0cd204b46470"
+  },
+  "registry_on_github_217": {
+    "blob": "74fff3ebb99c36535e8225d063071b5a73239001",
+    "base_lf_sha256": "8821fadf37ec27bb4d4904cf74714fb2420255d6cac62e57ea103133cb408c40",
+    "with_exact_appendix_lf_sha256": "80d63529e728605fc33b2d66578558121f3f3981f90055b5706ae9b6f01b1ce7"
+  },
+  "block_read": {
+    "document": "27",
+    "blob": "4c0524ef78029ac439837665d91bc3fe6aca3b2c",
+    "flags": [
+      "LEGACY-LIVE-01",
+      "LEGACY-CAPACITY-01"
+    ],
+    "state": "REMOVE PENDING",
+    "responsible": "Colibri + WEB44",
+    "new_temp_blocks": []
+  },
+  "cleanup": {
+    "stopped_task_manager_profiles": 4,
+    "test_manager_and_slot_ports_free": 8,
+    "task_owned_processes": 0,
+    "retained": "private task directory; explicit OWNER cleanup pending independent acceptance"
+  },
+  "gates": {
+    "manager": 498,
+    "client": 124,
+    "node": 38,
+    "ui_gate": 28,
+    "https": 21,
+    "packaged_core": 13,
+    "chrome_scenarios": 6,
+    "stock_electron": {
+      "PASS": 1,
+      "FAIL": 3
+    },
+    "local_resize_proposal": {
+      "PASS": 3,
+      "FAIL": 0
+    },
+    "home_packaged": "PASS after repeat",
+    "home_dom_two_managers": "PASS",
+    "hosted_final": "NOT RUN",
+    "native_arm64": "NOT RUN",
+    "physical_multi_gpu": "NOT RUN",
+    "work_server77": "NOT RUN",
+    "user_ux": "PENDING",
+    "acceptance": "independent coordinator PENDING",
+    "release": "HOLD"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "status": "PASS",
+  "scope": "Chrome / SOURCE Client / TLS SOURCE Manager / synthetic Colibri",
+  "tests": null,
+  "result_fields": [
+    "scroll",
+    "scheduler_release_ms",
+    "scheduler_checks",
+    "synthetic_usage",
+    "independence_and_history",
+    "terminal_paths",
+    "mouse_resize",
+    "popout_chat_id",
+    "per_message_measurements",
+    "restart_and_time",
+    "offline_and_validation",
+    "closed_ports"
+  ],
+  "console_errors": []
+}

@@ -275,10 +275,19 @@ def main():
         "ca_cert":"qa-cert.pem","token_file":"qa-token.txt"}]}))
     local=ThreadingHTTPServer(("127.0.0.1",0),None)
     local_port=local.server_address[1]
+    gpu_fixture = "--gpu-fixture" in sys.argv[2:]
     base_local=web_client.make_handler(root,lambda:local_port,"QA-CSRF")
     class LocalQA(base_local):
         def do_GET(self):
             if self.path=="/api/status":
+                if gpu_fixture:
+                    from live_client import read_telemetry
+                    fixture = json.loads((root / "telemetry.json").read_text(encoding="utf-8"))
+                    if fixture["normalize"]:
+                        for row in fixture["managers"]:
+                            data = row["data"]
+                            data["telemetry"] = read_telemetry(data, time.time())
+                    return self._send_json(200, {"configured": True, "managers": fixture["managers"]})
                 probe=self.headers.get("X-QA-Status-Probe")
                 mode=None
                 if probe is not None:

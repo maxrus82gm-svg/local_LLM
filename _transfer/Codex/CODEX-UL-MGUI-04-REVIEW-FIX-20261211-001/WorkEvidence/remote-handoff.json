@@ -1,0 +1,45 @@
+{
+  "checked_utc": "2026-12-11T17:01:20.675Z",
+  "refs": [
+    {
+      "ref": "main",
+      "sha": "44c064f4e735319ae3d402a83711a43869728ce8",
+      "url": "https://github.com/maxrus82gm-svg/local_LLM/commit/44c064f4e735319ae3d402a83711a43869728ce8"
+    },
+    {
+      "ref": "GPT_2_local",
+      "sha": "c8c24015cb51fdfb537eef38ad883b17280385f7",
+      "url": "https://github.com/maxrus82gm-svg/local_LLM/commit/c8c24015cb51fdfb537eef38ad883b17280385f7"
+    }
+  ],
+  "local_candidate_published": false,
+  "compare": {
+    "status": "ahead",
+    "ahead_by": 1,
+    "behind_by": 0,
+    "changed_files": [
+      "Documents/00_Старт.md",
+      "Documents/05_Реестр_задач.md",
+      "Documents/06_Журнал_решений.md",
+      "Documents/07_Задачи Codex.md",
+      "Documents/09_История_задач.md",
+      "Documents/13_Тактический_контекст.md",
+      "Documents/25_Реестр программных тестов.md",
+      "Documents/26.1_Рабочий план графического Manager.md",
+      "Documents/26_Графический интерфейс Нейрополис Manager.md"
+    ]
+  },
+  "docs_only_run": {
+    "name": "Ultra LLM offline source QA",
+    "id": 48827079451,
+    "url": "https://github.com/maxrus82gm-svg/local_LLM/actions/runs/48827079451",
+    "jobs": [
+      {
+        "id": 150131121951,
+        "name": "Windows Manager + Client + TLS Chrome mock P0/P1",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "registry_blob": "74fff3ebb99c36535e8225d063071b5a73239001"
+}

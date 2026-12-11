@@ -1,0 +1,20 @@
+{
+  "status": "PASS",
+  "scope": "Chrome / SOURCE Client / verified TLS SOURCE Manager / fake Colibri",
+  "tests": null,
+  "result_fields": [
+    "status",
+    "chain",
+    "first_before_done",
+    "fragmented_utf8_json",
+    "separate_reasoning",
+    "thinking_controls",
+    "persisted_reasoning",
+    "requests",
+    "metrics",
+    "comparison",
+    "keyboard",
+    "console_errors"
+  ],
+  "console_errors": []
+}

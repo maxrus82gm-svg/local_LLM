@@ -1,0 +1,11 @@
+test_old_manager_future_schema_and_expiry (test_manager_telemetry.ManagerTelemetryCompatibility.test_old_manager_future_schema_and_expiry) ... ok
+test_rf01_malformed_gpu_does_not_break_snapshot (test_manager_telemetry.ManagerTelemetryCompatibility.test_rf01_malformed_gpu_does_not_break_snapshot) ... ok
+test_rf01_sensor_states_and_invalid_metrics (test_manager_telemetry.ManagerTelemetryCompatibility.test_rf01_sensor_states_and_invalid_metrics) ... ok
+test_rf02_device_ids_are_scoped_by_manager (test_manager_telemetry.ManagerTelemetryCompatibility.test_rf02_device_ids_are_scoped_by_manager) ... ok
+test_rf03_source_coherent_memory_selection (test_manager_telemetry.ManagerTelemetryCompatibility.test_rf03_source_coherent_memory_selection) ... ok
+test_scoped_device_and_instance_identity (test_manager_telemetry.ManagerTelemetryCompatibility.test_scoped_device_and_instance_identity) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.001s
+
+OK

@@ -1,0 +1,36 @@
+{
+  "status": "FAIL",
+  "results": [
+    {
+      "id": "MGUI-NATIVE-SHELL",
+      "status": "PASS",
+      "ms": 4
+    },
+    {
+      "id": "MGUI-NORMAL-FAIL-CLOSED",
+      "status": "PASS",
+      "ms": 2
+    },
+    {
+      "id": "MGUI-SECURITY-NEGATIVE",
+      "status": "PASS",
+      "ms": 235
+    },
+    {
+      "id": "MGUI-NAVIGATION",
+      "status": "PASS",
+      "ms": 298
+    },
+    {
+      "id": "MGUI-PREVIEW-ISOLATION",
+      "status": "PASS",
+      "ms": 187
+    },
+    {
+      "id": "MGUI-RESIZE-AND-ZOOM",
+      "status": "FAIL",
+      "ms": 1138,
+      "error": "Expected values to be strictly equal:\n\n'false' !== 'true'\n"
+    }
+  ]
+}

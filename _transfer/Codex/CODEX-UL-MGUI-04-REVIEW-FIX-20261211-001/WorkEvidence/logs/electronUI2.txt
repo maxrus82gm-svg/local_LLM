@@ -1,0 +1,7 @@
+DESKTOP_SHORTCUT_METHOD=IShellLinkW.SetPath
+DESKTOP_SHORTCUT_CREATED=<WORKSPACE>\Test\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001\ui2\Desktop fixture\Нейрополис Manager.lnk
+Exception: <WORKSPACE>\Manager_Ultra_LLM\Desktop\Test-Desktop.ps1:85
+Line |
+  85 |  :     if ($p.ExitCode -ne 0) { throw "Electron exited $($p.ExitCode)" }
+     |                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Electron exited 1

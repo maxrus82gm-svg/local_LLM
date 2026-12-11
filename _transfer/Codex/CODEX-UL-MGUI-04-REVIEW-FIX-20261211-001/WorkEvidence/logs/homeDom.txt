@@ -1,0 +1,26 @@
+initial page {"expectedOrigin":false,"ready":"complete","asset":false,"cards":0,"states":[]}
+page at failure {"expectedOrigin":true,"ready":"complete","asset":true,"cards":2,"states":["live","live"]} JS exceptions []
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+  assert.ok(a.online&&a.matched_manager&&a.cpu_readback&&a.ram_readback&&a.ram_total_gib>0)
+
+    at file:///<WORKSPACE>/Test/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/home-dom.mjs:33:12 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v22.20.0
+Traceback (most recent call last):
+  File "<WORKSPACE>\Test\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/home-restart-check.py", line 50, in <module>
+    subprocess.run(['node',str(task/'home-dom.mjs'),url,str(output)],check=True,timeout=75)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "subprocess.py", line 578, in run
+subprocess.CalledProcessError: Command '['node', '<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001\\home-dom.mjs', 'http://127.0.0.1:64458', '<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001\\dom1']' returned non-zero exit status 1.

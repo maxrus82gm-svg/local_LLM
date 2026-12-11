@@ -1,0 +1,683 @@
+diff --git a/.github/workflows/ultra-offline-ci.yml b/.github/workflows/ultra-offline-ci.yml
+index 4154190..a69acf6 100644
+--- a/.github/workflows/ultra-offline-ci.yml
++++ b/.github/workflows/ultra-offline-ci.yml
+@@ -112,6 +112,12 @@ jobs:
+         run: |
+           node Client_Ultra_LLM/test_browser_independent_chats.mjs
+           exit $LASTEXITCODE
++      - name: Chrome GPU telemetry validation and freshness (deterministic SOURCE fixture)
++        if: ${{ !cancelled() }}
++        shell: pwsh
++        run: |
++          node Client_Ultra_LLM/test_browser_telemetry_source.mjs
++          exit $LASTEXITCODE
+       - name: Chrome Studio Bridge owner UI and protected profile
+         if: ${{ !cancelled() }}
+         shell: pwsh
+diff --git a/Client_Ultra_LLM/live_client.py b/Client_Ultra_LLM/live_client.py
+index 81882f2..d374c52 100644
+--- a/Client_Ultra_LLM/live_client.py
++++ b/Client_Ultra_LLM/live_client.py
+@@ -75,23 +75,98 @@ def connection_diagnostic(error):
+     return "profile_or_response"
+ 
+ 
++def _gpu_bytes(value):
++    # Counts cross a JSON/JavaScript boundary. Preserve only exactly representable bytes.
++    if type(value) not in (int, float) or not 0 <= value <= 2**53-1:
++        return None
++    return int(value) if int(value) == value else None
++
++
++def _gpu_device(row, identity, name):
++    device = {"device_id": identity, "name": name}
++    for key in ("windows_luid", "id_scope", "utilization_source"):
++        value = row.get(key)
++        device[key] = value if isinstance(value, str) and len(value)<=128 else None
++    for key in ("vram_total_bytes", "vram_used_bytes", "vram_free_bytes",
++                "dedicated_total_bytes", "dedicated_used_bytes", "dedicated_free_bytes",
++                "shared_limit_bytes", "shared_used_bytes"):
++        device[key] = _gpu_bytes(row.get(key))
++    load = row.get("utilization_pct")
++    device["utilization_pct"] = load if type(load) in (int,float) and 0 <= load <= 100 else None
++    temp = row.get("temperature_c")
++    device["temperature_c"] = temp if type(temp) in (int,float) and 0 <= temp <= sys.float_info.max else None
++
++    device["memory_source"] = "unknown"
++    for prefix, source in (("vram", "NVML"), ("dedicated", "WDDM")):
++        total, used, free = (device[f"{prefix}_{field}_bytes"] for field in ("total","used","free"))
++        if total is not None:
++            for field, value in (("used",used),("free",free)):
++                if value is not None and value > total:
++                    device[f"{prefix}_{field}_bytes"] = None
++        if (device["memory_source"] == "unknown" and None not in (total,used,free)
++                and used <= total - free):
++            device["memory_source"] = source
++    used, limit = device["shared_used_bytes"], device["shared_limit_bytes"]
++    if used is not None and limit is not None and used > limit:
++        device["shared_used_bytes"] = None
++    return device
++
++
++def _read_gpu(source, now):
++    if source is None:
++        return None
++    result = dict(source) if isinstance(source, dict) else {}
++    result["value"] = None
++    stamp = result.get("sampled_at")
++    if type(stamp) not in (int,float) or not 0 <= stamp <= sys.float_info.max:
++        stamp = result["sampled_at"] = None
++    state = result.get("state")
++    if state != "live":
++        result["state"] = state if state in ("stale","unavailable") else "unknown"
++        return result
++    result["state"] = "unknown"
++    if stamp is None or stamp > now + 5:
++        return result
++    if stamp < now - 15:
++        result["state"] = "stale"
++        return result
++    values = source.get("value")
++    if not isinstance(values, list):
++        return result
++    ids, devices = set(), []
++    for row in values:
++        if not isinstance(row, dict):
++            return result
++        identity, name = row.get("device_id"), row.get("name")
++        if not all(isinstance(s, str) and len(s)<=128 and s.strip() for s in (identity,name)):
++            return result
++        identity = identity.strip()
++        if identity in ids:
++            return result
++        ids.add(identity)
++        devices.append(_gpu_device(row,identity,name.strip()))
++    result.update(state="live", value=devices)
++    return result
++
++
+ def read_telemetry(payload, now):
+     """Optional v1 extension. Keep old Managers readable and expire sources separately."""
+     ext = payload.get("telemetry")
+     if not isinstance(ext, dict) or ext.get("schema") != "neuropolis.telemetry.v1":
+         return None
+     def fresh(stamp, ttl):
+-        return type(stamp) in (float, int) and -5 <= now-stamp <= ttl
++        return type(stamp) in (float, int) and now-ttl <= stamp <= now+5
+     if (ext.get("manager_id") != payload.get("manager_id") or
+             ext.get("snapshot_utc") != payload.get("generated_at_utc") or not fresh(ext.get("sampled_at"), 30)):
+         return None
+     if not isinstance(payload.get("control"),dict) or not isinstance(payload["control"].get("slots"),list):
+         return None
+     result = dict(ext)
+-    for name in ("cpu", "gpu"):
+-        source = ext.get(name)
+-        if isinstance(source, dict) and (source.get("state") != "live" or not fresh(source.get("sampled_at"),15)):
+-            result[name] = dict(source, value=None, state="stale" if source.get("state")=="live" else source.get("state"))
++    cpu = ext.get("cpu")
++    if isinstance(cpu, dict) and (cpu.get("state") != "live" or not fresh(cpu.get("sampled_at"),15)):
++        result["cpu"] = dict(cpu, value=None, state="stale" if cpu.get("state")=="live" else cpu.get("state"))
++    if "gpu" in ext:
++        result["gpu"] = _read_gpu(ext["gpu"], now)
+     control = payload.get("control") or {}
+     allowed = {s.get("slot_id") for s in control.get("slots",[]) if isinstance(s,dict) and isinstance(s.get("slot_id"),str) and s.get("authorized") is True}
+     visible = {(s.get("slot_id"),s.get("instance_id")) for s in payload["slots"]
+diff --git a/Client_Ultra_LLM/offline_stream_host.py b/Client_Ultra_LLM/offline_stream_host.py
+index 6d0ff4c..c3a5da1 100644
+--- a/Client_Ultra_LLM/offline_stream_host.py
++++ b/Client_Ultra_LLM/offline_stream_host.py
+@@ -275,10 +275,19 @@ def main():
+         "ca_cert":"qa-cert.pem","token_file":"qa-token.txt"}]}))
+     local=ThreadingHTTPServer(("127.0.0.1",0),None)
+     local_port=local.server_address[1]
++    gpu_fixture = "--gpu-fixture" in sys.argv[2:]
+     base_local=web_client.make_handler(root,lambda:local_port,"QA-CSRF")
+     class LocalQA(base_local):
+         def do_GET(self):
+             if self.path=="/api/status":
++                if gpu_fixture:
++                    from live_client import read_telemetry
++                    fixture = json.loads((root / "telemetry.json").read_text(encoding="utf-8"))
++                    if fixture["normalize"]:
++                        for row in fixture["managers"]:
++                            data = row["data"]
++                            data["telemetry"] = read_telemetry(data, time.time())
++                    return self._send_json(200, {"configured": True, "managers": fixture["managers"]})
+                 probe=self.headers.get("X-QA-Status-Probe")
+                 mode=None
+                 if probe is not None:
+diff --git a/Client_Ultra_LLM/test_manager_telemetry.py b/Client_Ultra_LLM/test_manager_telemetry.py
+index a116cbe..4e5d67e 100644
+--- a/Client_Ultra_LLM/test_manager_telemetry.py
++++ b/Client_Ultra_LLM/test_manager_telemetry.py
+@@ -16,7 +16,7 @@ class ManagerTelemetryCompatibility(unittest.TestCase):
+         rows=[dict(slot_id='s',instance_id='i'),dict(slot_id='x',instance_id='j')]
+         return dict(manager_id='m',generated_at_utc='stamp',slots=rows,control=dict(slots=[dict(slot_id='s',authorized=True)]),
+             telemetry=dict(manager_id='m',schema='neuropolis.telemetry.v1',snapshot_utc='stamp',sampled_at=100,
+-                gpu=dict(state='live',sampled_at=99,value=[{'device_id':'d'}]),engine=dict(slots=rows)))
++                gpu=dict(state='live',sampled_at=99,value=[{'device_id':'d','name':'Twin'}]),engine=dict(slots=rows)))
+ 
+     def test_scoped_device_and_instance_identity(self):
+         a,b=self.payload(),self.payload()
+@@ -30,4 +30,59 @@ class ManagerTelemetryCompatibility(unittest.TestCase):
+         self.assertEqual(read_telemetry(b,100)['engine']['slots'],[])
+ 
+ 
++    def gpu(self, values, manager='m', **source):
++        p = self.payload()
++        p['manager_id'] = p['telemetry']['manager_id'] = manager
++        p['telemetry']['gpu'].update(value=values, **source)
++        return read_telemetry(p, 100)['gpu']
++
++    def test_rf01_malformed_gpu_does_not_break_snapshot(self):
++        valid = dict(device_id='d', name='Twin')
++        for bad in (None, 'gpu', 1, [], {}, dict(device_id='id'), dict(name='GPU'),
++                    dict(valid, device_id=' '), dict(valid, name='')):
++            for rows in ([valid, bad], [bad, valid]):
++                with self.subTest(bad=bad, first=rows[0] is bad):
++                    gpu = self.gpu(rows)
++                    self.assertEqual((gpu['state'], gpu['value']), ('unknown', None))
++        self.assertEqual(self.gpu({})['state'], 'unknown')
++        self.assertEqual(self.gpu([])['value'], [])
++
++    def test_rf01_sensor_states_and_invalid_metrics(self):
++        for state in ('unknown', 'unavailable', 'stale'):
++            gpu = self.gpu([], state=state)
++            self.assertEqual((gpu['state'], gpu['value']), (state, None))
++        self.assertEqual(self.gpu([], sampled_at=84)['state'], 'stale')
++        self.assertEqual(self.gpu([], sampled_at=None)['state'], 'unknown')
++        gpu, = self.gpu([dict(device_id='d', name='Twin', utilization_pct=101,
++                              temperature_c='5', dedicated_used_bytes=-1, shared_used_bytes=float('inf'))])['value']
++        for field in ('utilization_pct','temperature_c','dedicated_used_bytes','shared_used_bytes'):
++            self.assertIsNone(gpu[field], field)
++
++    def test_rf02_device_ids_are_scoped_by_manager(self):
++        a = dict(device_id='a', name='Twin')
++        b = dict(device_id='b', name='Twin')
++        for manager in ('first','second'):
++            self.assertEqual([x['device_id'] for x in self.gpu([a,b],manager)['value']], ['a','b'])
++            for dup in (a,dict(a,name='Other',dedicated_total_bytes=10)):
++                for rows in ([a,dup],[dup,a]):
++                    with self.subTest(manager=manager, rows=rows):
++                        gpu = self.gpu(rows,manager)
++                        self.assertEqual((gpu['state'],gpu['value']), ('unknown',None))
++
++    def test_rf03_source_coherent_memory_selection(self):
++        nv = dict(vram_total_bytes=8, vram_used_bytes=2, vram_free_bytes=6)
++        wd = dict(dedicated_total_bytes=10, dedicated_used_bytes=6, dedicated_free_bytes=4, shared_used_bytes=3)
++        def selected(**fields):
++            gpu, = self.gpu([dict(device_id='id',name='GPU',**fields)])['value']
++            return gpu['memory_source']
++        self.assertEqual(selected(**nv, **wd), 'NVML')
++        self.assertEqual(selected(**wd), 'WDDM')
++        for bad in (None,-1,True,'2',float('inf'),float('nan'),9,2.5,10**400):
++            self.assertEqual(selected(**dict(nv,vram_used_bytes=bad),**wd),'WDDM')
++        self.assertEqual(selected(**dict(nv,vram_free_bytes=9),**wd),'WDDM')
++        self.assertEqual(selected(**dict(nv,vram_used_bytes=7),**wd),'WDDM')
++        self.assertEqual(selected(vram_total_bytes=8,dedicated_used_bytes=6),'unknown')
++        self.assertEqual(selected(**dict(nv,vram_used_bytes=0,vram_free_bytes=8)),'NVML')
++
++
+ if __name__=='__main__':unittest.main()
+diff --git a/Client_Ultra_LLM/web_assets/client.js b/Client_Ultra_LLM/web_assets/client.js
+index 95e436f..c00f40d 100644
+--- a/Client_Ultra_LLM/web_assets/client.js
++++ b/Client_Ultra_LLM/web_assets/client.js
+@@ -408,6 +408,63 @@ function modelList(container, slots, disk, manager) {
+   wrapper.append(note);
+   container.append(wrapper);
+ }
++const gpuByteCount = n => Number.isSafeInteger(n) && n >= 0;
++const gpuStateText = {unknown:"GPU · нет достоверных данных", stale:"GPU · данные устарели",
++  unavailable:"GPU · источник недоступен"};
++function displayGpuMemory(device) {
++  // Current Client supplies provenance. Older telemetry rows can carry just the raw counters.
++  const permitted = device.memory_source===undefined ? ["NVML","WDDM"] : [device.memory_source];
++  for (const source of permitted) {
++    if (source!=="NVML" && source!=="WDDM") continue;
++    const prefix=source==="NVML"?"vram":"dedicated";
++    const [total,used,free]=["total","used","free"].map(k=>device[prefix+"_"+k+"_bytes"]);
++    if ([total,used,free].every(gpuByteCount) && used<=total-free) {
++      return "VRAM "+source+" "+formatNumber(used/2**30)+" / "+formatNumber(total/2**30)+
++        " GiB · свободно "+formatNumber(free/2**30)+" GiB";
++    }
++  }
++  return "VRAM —";
++}
++function gpuTelemetrySummary(source) {
++  const group=node("span","manager-memory-summary");
++  function absent(state) {
++    group.dataset.gpuState=state;
++    group.textContent=gpuStateText[state];
++    return group;
++  }
++  if (source?.state!=="live") return absent(["unavailable","stale"].includes(source?.state)?source.state:"unknown");
++  const now=Date.now()/1000, stamp=source.sampled_at;
++  if (!Number.isFinite(stamp) || stamp<0 || stamp>now+5) return absent("unknown");
++  if (now-stamp>15) return absent("stale");
++  if (!Array.isArray(source.value)) return absent("unknown");
++  const ids=new Set();
++  for (const device of source.value) {
++    if (!device || typeof device!=="object" || Array.isArray(device)) return absent("unknown");
++    const {device_id,name}=device;
++    if (![device_id,name].every(v=>typeof v==="string" && v.length<=128 && v.trim())) return absent("unknown");
++    const id=device_id.trim();
++    if (ids.has(id)) return absent("unknown");
++    ids.add(id);
++    const load=device.utilization_pct;
++    const fields=[name.trim()+" ("+id+")", "GPU "+(Number.isFinite(load)&&load>=0&&load<=100?load:"—")+"%",
++      displayGpuMemory(device)];
++    for (const [label,key,limit] of [["WDDM dedicated","dedicated_used_bytes","dedicated_total_bytes"],
++                                     ["shared","shared_used_bytes","shared_limit_bytes"]]) {
++      const value=device[key];
++      if (gpuByteCount(value) && (!gpuByteCount(device[limit]) || value<=device[limit])) {
++        fields.push(label+" "+formatNumber(value/2**30)+" GiB");
++      }
++    }
++    const item=node("span","",fields.join(" · "));
++    item.dataset.deviceId=id;
++    if (group.childNodes.length) group.append(" / ");
++    group.append(item);
++  }
++  group.dataset.gpuState="live";
++  group.dataset.telemetryExpiry=String((stamp+15)*1000);
++  if (!ids.size) group.textContent="GPU · устройства не обнаружены";
++  return group;
++}
+ function makeManager(row) {
+   const online = row.status === "online";
+   const card = node("article", "manager");
+@@ -431,17 +488,15 @@ function makeManager(row) {
+   if(online&&row.data?.scope==="hardware_only")top.append(node("span","manager-memory-summary","Доступны только показатели оборудования"));
+   const telemetry=online?row.data?.telemetry:null;
+   if(telemetry?.schema==="neuropolis.telemetry.v1"&&telemetry.manager_id===row.manager_id){
+-    for(const source of [telemetry.cpu,telemetry.gpu]){
+-      if(source?.state!=="live"||Date.now()/1000-source.sampled_at>15)continue;
+-      const label=source===telemetry.cpu ? source.value?.model+" · CPU "+(source.value?.utilization_pct??"—")+"%" :
+-        Array.isArray(source.value)?source.value.map(g=>g.name+" · GPU "+(g.utilization_pct??"—")+"% · VRAM "+
+-          (Number.isFinite(g.dedicated_used_bytes)?formatNumber(g.dedicated_used_bytes/2**30):"—")+" GiB").join(" / "):"";
+-      if(label){
+-        const line=node("span","manager-memory-summary",label);
+-        line.dataset.telemetryExpiry=String((source.sampled_at+15)*1000);
+-        top.append(line);
+-      }
++    const cpu=telemetry.cpu, now=Date.now()/1000;
++    if(cpu?.state==="live" && cpu.value && Number.isFinite(cpu.sampled_at) &&
++       cpu.sampled_at>=now-15 && cpu.sampled_at<=now+5){
++      const label=node("span","manager-memory-summary",(cpu.value.model||"CPU")+" · CPU "+
++        (cpu.value.utilization_pct??"—")+"%");
++      label.dataset.telemetryExpiry=String((cpu.sampled_at+15)*1000);
++      top.append(label);
+     }
++    if(telemetry.gpu!=null) top.append(gpuTelemetrySummary(telemetry.gpu));
+   }
+   top.append(node("span", "status-pill" + (online ? "" : " offline"), online ? "● ONLINE" : "● OFFLINE"));
+   card.append(top);
+@@ -808,7 +863,12 @@ setInterval(() => {
+     renderModelPerformance();
+   }
+   for(const item of document.querySelectorAll("[data-telemetry-expiry]")){
+-    if(Date.now()>Number(item.dataset.telemetryExpiry))item.remove();
++    if(Date.now()<=Number(item.dataset.telemetryExpiry))continue;
++    if(item.dataset.gpuState==="live"){
++      item.dataset.gpuState="stale";
++      item.textContent=gpuStateText.stale;
++      delete item.dataset.telemetryExpiry;
++    }else item.remove();
+   }
+   if (!statusSampleTime || performance.now()-statusSampleTime>7000) {
+     for(const label of document.querySelectorAll(".slot-performance.model-performance-live")) {
+diff --git a/Manager_Ultra_LLM/Desktop/observation.cjs b/Manager_Ultra_LLM/Desktop/observation.cjs
+index 24a257f..3fcae47 100644
+--- a/Manager_Ultra_LLM/Desktop/observation.cjs
++++ b/Manager_Ultra_LLM/Desktop/observation.cjs
+@@ -36,6 +36,41 @@ async function readLocalHardware(api=os,wait=delay) {
+   }catch(_){}
+   return {cpu,ram};
+ }
++const byteCount = n => Number.isSafeInteger(n) && n >= 0;
++function gpuMemory(row, prefix) {
++  const total=row[prefix+"_total_bytes"], used=row[prefix+"_used_bytes"], free=row[prefix+"_free_bytes"];
++  if (![total,used,free].every(byteCount) || used > total - free) return null;
++  return {total,used,free};
++}
++function gpuUsage(value, limit) {
++  return byteCount(value) && (!byteCount(limit) || value<=limit) ? value : null;
++}
++function projectGpu(source, now) {
++  const absent = state => ({state, devices:null});
++  if (source?.state!=="live") {
++    return absent(["stale","unavailable"].includes(source?.state) ? source.state : "unknown");
++  }
++  if (!finite(source.sampled_at) || source.sampled_at>now/1000+5) return absent("unknown");
++  if (now/1000-source.sampled_at>15) return absent("stale");
++  if (!Array.isArray(source.value)) return absent("unknown");
++  const devices=[], ids=new Set();
++  for (const row of source.value) {
++    if (!row || typeof row!=="object" || Array.isArray(row)) return absent("unknown");
++    const id=boundedText(row.device_id)?.trim(), name=boundedText(row.name)?.trim();
++    if (!id || !name || ids.has(id)) return absent("unknown");
++    ids.add(id);
++    const nvml=gpuMemory(row,"vram");
++    const memory=nvml || gpuMemory(row,"dedicated");
++    devices.push({id,name,luid:boundedText(row.windows_luid,16),
++      memory_source:nvml?"NVML":memory?"WDDM":"unknown",
++      total:memory?.total??null,used:memory?.used??null,free:memory?.free??null,
++      dedicated:gpuUsage(row.dedicated_used_bytes,row.dedicated_total_bytes),
++      shared:gpuUsage(row.shared_used_bytes,row.shared_limit_bytes),
++      load:finite(row.utilization_pct)&&row.utilization_pct<=100?row.utilization_pct:null,
++      temp:finite(row.temperature_c)?row.temperature_c:null});
++  }
++  return {state:"live",devices};
++}
+ function projectManager(snapshot,identity,now=Date.now()) {
+   // Accept only a previously authenticated transport result, never a renderer payload.
+   // This is a shared-format projection, not authentication or a substitute for the API.
+@@ -117,7 +152,8 @@ function projectManager(snapshot,identity,now=Date.now()) {
+   if(extension?.schema==="neuropolis.telemetry.v1"&&extension.manager_id===identity.manager_id&&
+       extension.snapshot_utc===snapshot.generated_at_utc&&fresh(extension.sampled_at,30)){
+     const source=s=>s?.state==="live"&&fresh(s.sampled_at,15)?s.value:null;
+-    const c=source(extension.cpu), devices=source(extension.gpu);
++    const c=source(extension.cpu);
++    const {state:gpuState, devices}=projectGpu(extension.gpu,now);
+     const metric=v=>finite(v)?v:null;
+     const scoped=new Map(rows.map(r=>[r.slot,r]));
+     const engine=extension.engine;
+@@ -131,16 +167,14 @@ function projectManager(snapshot,identity,now=Date.now()) {
+         caps:Array.isArray(entry.capabilities)?entry.capabilities.filter(c=>["chat","vision","image","systemone"].includes(c)):[],
+         error:boundedText(entry.error),mode:boundedText(entry.mode),model:boundedText(entry.model_id),
+         nodes:Object.entries(entry.gpu_nodes||{}).filter(([id])=>/^[a-f0-9]{16}\/\d+$/.test(id)).map(([id,usage])=>{
+-          const device=Array.isArray(devices)?devices.find(g=>g.windows_luid===id.split("/")[0]):null;
+-          return {id:boundedText(device?.device_id)||id,node:id.split("/")[1],used:metric(usage?.dedicated_gib),shared:metric(usage?.shared_gib)};
++          const [luid,node]=id.split("/");
++          const matches=devices?.filter(device=>device.luid===luid);
++          return {id:matches?.length===1?matches[0].id:id,node,used:metric(usage?.dedicated_gib),shared:metric(usage?.shared_gib)};
+         }),memory:fields(entry.memory_gib,["working_set","private_commit","dedicated_gpu","shared_gpu"]),
+         request:fields(entry.request,["first_token_s","prompt_tokens","output_tokens","current_tok_s","request_mean_tok_s"])});
+     }
+     telemetry={partial:snapshot.scope==="hardware_only",cpu:c?{model:boundedText(c.model),logical:metric(c.logical_threads),physical:metric(c.physical_cores),utilization:metric(c.utilization_pct)}:null,
+-      gpuState:boundedText(extension.gpu?.state),devices:Array.isArray(devices)?devices.map(g=>({
+-        id:boundedText(g.device_id),name:boundedText(g.name),total:metric(g.vram_total_bytes)??metric(g.dedicated_total_bytes),
+-        used:metric(g.vram_used_bytes)??metric(g.dedicated_used_bytes),free:metric(g.vram_free_bytes)??metric(g.dedicated_free_bytes),dedicated:metric(g.dedicated_used_bytes),shared:metric(g.shared_used_bytes),
+-        load:metric(g.utilization_pct),temp:metric(g.temperature_c)})).filter(g=>g.id&&g.name):null,
++      gpuState,devices,
+       cli:boundedText(engine?.verified_cli),details};
+   }
+   return {...(telemetry?{telemetry}:{}),id:identity.manager_id,name:boundedText(snapshot.display_name)||identity.manager_id,stamp,ram,gpu,models,catalog,slots:validControl?rows:null};
+diff --git a/Manager_Ultra_LLM/Desktop/qa/observation.test.cjs b/Manager_Ultra_LLM/Desktop/qa/observation.test.cjs
+index 42e5a3a..860cc4e 100644
+--- a/Manager_Ultra_LLM/Desktop/qa/observation.test.cjs
++++ b/Manager_Ultra_LLM/Desktop/qa/observation.test.cjs
+@@ -102,7 +102,7 @@ test("v1 device and request metrics expire independently and require the observe
+   s.telemetry={schema:"neuropolis.telemetry.v1",manager_id:"m",snapshot_utc:s.generated_at_utc,
+     sampled_at:stamp,cpu:{state:"live",sampled_at:stamp-16,value:{model:"Expired"}},
+     gpu:{state:"live",sampled_at:stamp,value:[
+-      {device_id:"A",name:"Twin",vram_used_bytes:0,windows_luid:"000000000000000a"},
++      {device_id:"A",name:"Twin",vram_total_bytes:8,vram_used_bytes:0,vram_free_bytes:8,windows_luid:"000000000000000a"},
+       {device_id:"B",name:"Twin",windows_luid:"000000000000000b"}]},
+     engine:{slots:[{slot_id:"s1",instance_id:"other",request:{prompt_tokens:999}},
+       {slot_id:"s1",instance_id:"i1",request:{prompt_tokens:9},gpu_nodes:{
+@@ -118,3 +118,63 @@ test("v1 device and request metrics expire independently and require the observe
+   s.telemetry.manager_id="different";
+   assert.equal(projectManager(s,identity,now).telemetry,undefined);
+ });
++
++function gpuView(devices, source={}, manager="m") {
++  const s=sample();
++  s.manager_id=s.control.manager_id=manager;
++  s.telemetry={schema:"neuropolis.telemetry.v1",manager_id:manager,snapshot_utc:s.generated_at_utc,
++    sampled_at:now/1000,cpu:{state:"live",sampled_at:now/1000,value:{model:"Test CPU"}},
++    gpu:{state:"live",sampled_at:now/1000,value:devices,...source},
++    engine:{slots:[{slot_id:"s1",instance_id:"i1",gpu_nodes:{"000000000000000a/0":{dedicated_gib:0}}}]}};
++  return projectManager(s,{...identity,manager_id:manager},now).telemetry;
++}
++const card=(fields={})=>({device_id:"A",name:"Twin",...fields});
++test("RF-01 GPU malformed collection is unknown and other sources and nodes survive",()=>{
++  for(const bad of [null,"gpu",1,[],{},card({device_id:" "}),card({name:""}),{name:"GPU"},{device_id:"id"}]){
++    for (const list of [[bad,card()],[card(),bad]]) {
++      const v=gpuView(list);
++      assert.equal(v.gpuState,"unknown"); assert.equal(v.devices,null);
++      assert.equal(v.cpu.model,"Test CPU"); assert.equal(v.details[0].nodes[0].id,"000000000000000a/0");
++    }
++  }
++  assert.equal(gpuView({}).gpuState,"unknown");
++  assert.deepEqual(gpuView([]).devices,[]);
++});
++test("RF-01 GPU source states and sensor bounds",()=>{
++  for(const state of ["stale","unknown","unavailable"]){
++    const v=gpuView([card()],{state});assert.equal(v.gpuState,state);assert.equal(v.devices,null);
++  }
++  assert.equal(gpuView([card()],{sampled_at:now/1000-16}).gpuState,"stale");
++  assert.equal(gpuView([card()],{sampled_at:null}).gpuState,"unknown");
++  const [g]=gpuView([card({utilization_pct:101,temperature_c:"5",dedicated_used_bytes:-1,shared_used_bytes:Infinity})]).devices;
++  assert.deepEqual([g.load,g.temp,g.dedicated,g.shared],[null,null,null,null]);
++});
++test("RF-02 GPU ids are unique per snapshot, independent of name and Manager",()=>{
++  for(const m of ["m","second"]){
++    assert.deepEqual(gpuView([card(),card({device_id:"B"})],{},m).devices.map(d=>d.id),["A","B"]);
++    for(const duplicate of [card(),card({name:"Different",vram_total_bytes:100})]){
++      for(const rows of [[card(),duplicate],[duplicate,card()]]){
++        const v=gpuView(rows,{},m);assert.equal(v.gpuState,"unknown");assert.equal(v.devices,null);
++      }
++    }
++  }
++});
++test("RF-03 VRAM uses one complete bounded tuple and retains separate WDDM counters",()=>{
++  const nv={vram_total_bytes:8,vram_used_bytes:2,vram_free_bytes:6};
++  const wd={dedicated_total_bytes:10,dedicated_used_bytes:6,dedicated_free_bytes:4,shared_used_bytes:3};
++  function memory(fields){
++    const [g]=gpuView([card(fields)]).devices;
++    return [g.memory_source,g.total,g.used,g.free];
++  }
++  assert.deepEqual(memory({...wd,...nv}),["NVML",8,2,6]);
++  assert.deepEqual(memory(wd),["WDDM",10,6,4]);
++  for (const invalid of [null,-1,Infinity,NaN,true,"2",9,2.5]){
++    assert.deepEqual(memory({...wd,...nv,vram_used_bytes:invalid}),["WDDM",10,6,4]);
++  }
++  assert.deepEqual(memory({...nv,vram_used_bytes:7,...wd}),["WDDM",10,6,4]);
++  assert.deepEqual(memory({...wd,...nv,vram_free_bytes:9}),["WDDM",10,6,4]);
++  assert.deepEqual(memory({vram_total_bytes:8,dedicated_used_bytes:6}),["unknown",null,null,null]);
++  assert.deepEqual(memory({...nv,vram_used_bytes:0,vram_free_bytes:8}),["NVML",8,0,8]);
++  const [g]=gpuView([card({...wd,...nv})]).devices;
++  assert.deepEqual([g.dedicated,g.shared],[6,3]);
++});
+diff --git a/Manager_Ultra_LLM/hardware_telemetry.py b/Manager_Ultra_LLM/hardware_telemetry.py
+index 73b7e32..23de3e6 100644
+--- a/Manager_Ultra_LLM/hardware_telemetry.py
++++ b/Manager_Ultra_LLM/hardware_telemetry.py
+@@ -188,12 +188,18 @@ def graphics():
+                 counter = engines.setdefault(lid,{})
+                 counter[engine] = counter.get(engine,0.)+value
+     rows = []
++    device_ids = set()
+     for luid,name,total,shared_limit in devices:
+         pci, kind = properties(luid)
+         if kind is not None and (kind & 0x44 or not kind & (1|0x800)):
+             continue  # WDDM software, indirect display or non-rendering adapter
+         nv = vendor.get(pci,{})
+-        row = dict(windows_luid=f'{luid:016x}',device_id=nv.get('uuid') or ('pci-%02x:%02x.%x' % pci if pci else f'luid-{luid:016x}'), id_scope='hardware' if nv.get('uuid') else ('bus_location' if pci else 'windows_session'),
++        device_id = nv.get('uuid') or ('pci-%02x:%02x.%x' % pci if pci else f'luid-{luid:016x}')
++        if device_id in device_ids or not name.strip():
++            # A partial list would undercount the Manager total.
++            return None
++        device_ids.add(device_id)
++        row = dict(windows_luid=f'{luid:016x}',device_id=device_id, id_scope='hardware' if nv.get('uuid') else ('bus_location' if pci else 'windows_session'),
+                    name=name, dedicated_total_bytes=total, shared_limit_bytes=shared_limit,
+                    utilization_pct=nv.get('utilization_pct'), temperature_c=nv.get('temperature_c'))
+         for key in paths:
+@@ -226,7 +232,7 @@ class Source:
+     def collect(self, start, stamp):
+         try:
+             data = self.reader()
+-            state = 'live'
++            state = 'unknown' if data is None else 'live'
+         except Exception:
+             data, state = None, 'unavailable'
+         with self.lock:
+diff --git a/Manager_Ultra_LLM/test_engine_telemetry.py b/Manager_Ultra_LLM/test_engine_telemetry.py
+index 4c2138b..29ac351 100644
+--- a/Manager_Ultra_LLM/test_engine_telemetry.py
++++ b/Manager_Ultra_LLM/test_engine_telemetry.py
+@@ -57,6 +57,28 @@ class TelemetryContract(unittest.TestCase):
+         self.assertEqual(a['shared_used_bytes'],15)
+         self.assertEqual(b['dedicated_free_bytes'],200)
+ 
++    def test_rf02_ambiguous_hardware_identity_invalidates_gpu_only(self):
++        with patch('hardware_telemetry.adapters', return_value=[(1,'Twin',8,20),(2,'Twin',10,20)]), \
++             patch('hardware_telemetry.properties', side_effect=lambda n: ((n,0,0),3)), \
++             patch('hardware_telemetry.nvidia', return_value={(1,0,0):{'uuid':'same'},(2,0,0):{'uuid':'same'}}), \
++             patch('hardware_telemetry.pdh_gauges', return_value=[]):
++            self.assertIsNone(graphics())
++        source = Source(lambda: None,'ambiguous GPU')
++        source.collect(time.monotonic(),time.time())
++        self.assertEqual(source.state,'unknown')
++
++    def test_rf03_native_partial_nvml_stays_separate_from_wddm(self):
++        counters = [('dedicated_used_bytes','luid_0x0_0x2_phys_0',6),
++                    ('shared_used_bytes','luid_0x0_0x2_phys_0',3)]
++        with patch('hardware_telemetry.adapters', return_value=[(2,'GPU',10,20)]), \
++             patch('hardware_telemetry.properties', return_value=((2,0,0),3)), \
++             patch('hardware_telemetry.nvidia', return_value={(2,0,0):{'uuid':'a','vram_total_bytes':8}}), \
++             patch('hardware_telemetry.pdh_gauges', return_value=counters):
++            gpu, = graphics()
++        self.assertEqual([gpu['vram_'+k+'_bytes'] for k in ('total','used','free')],[8,None,None])
++        self.assertEqual([gpu['dedicated_'+k+'_bytes'] for k in ('total','used','free')],[10,6,4])
++        self.assertEqual(gpu['shared_used_bytes'],3)
++
+     def test_zero_devices_and_indirect_display(self):
+         with patch('hardware_telemetry.adapters',return_value=[(4,'remote',10,10)]), \
+              patch('hardware_telemetry.properties',return_value=(None,834)), \
+diff --git a/Client_Ultra_LLM/test_browser_telemetry_source.mjs b/Client_Ultra_LLM/test_browser_telemetry_source.mjs
+new file mode 100644
+index 0000000..989a65c
+--- /dev/null
++++ b/Client_Ultra_LLM/test_browser_telemetry_source.mjs
+@@ -0,0 +1,127 @@
++// RF-04: real Chrome and Client assets, deterministic synthetic status via the SOURCE fixture.
++import assert from "node:assert/strict";
++import {spawn} from "node:child_process";
++import {once} from "node:events";
++import fs from "node:fs/promises";
++import path from "node:path";
++import readline from "node:readline";
++import {fileURLToPath} from "node:url";
++import {chromeSession} from "./browser_qa_helpers.mjs";
++
++const here = path.dirname(fileURLToPath(import.meta.url));
++const scratch = process.env.UL_QA_ROOT || path.resolve(here, "../Test/ci/tmp");
++await fs.mkdir(scratch, {recursive:true});
++const root = await fs.mkdtemp(path.join(scratch, "telemetry-source-"));
++const fixture = path.join(root, "fixture");
++await fs.mkdir(fixture);
++const GiB = 2 ** 30;
++const nv = {vram_total_bytes:8*GiB, vram_used_bytes:0, vram_free_bytes:8*GiB};
++const wd = {dedicated_total_bytes:10*GiB, dedicated_used_bytes:6*GiB, dedicated_free_bytes:4*GiB,
++  shared_used_bytes:2*GiB, shared_limit_bytes:16*GiB};
++const twin = (device_id, fields={})=>({device_id, name:"Twin", utilization_pct:0, ...fields});
++const gpu = (value, fields={})=>({state:"live", value, ...fields});
++function manager(id, source) {
++  const stamp=Date.now()/1000;
++  const utc=new Date(stamp*1000).toISOString();
++  const data={manager_id:id, generated_at_utc:utc, host:id+"-host", slots:[], models:[],
++    memory:{state:"live", total_gib:8, free_gib:3}, control:{slots:[], instances:[], models:[]}};
++  data.telemetry={schema:"neuropolis.telemetry.v1", manager_id:id, sampled_at:stamp, snapshot_utc:utc,
++    cpu:{state:"live", sampled_at:stamp, value:{model:"Test CPU", utilization_pct:10}},
++    gpu:{sampled_at:stamp,...source}, engine:{slots:[]}};
++  return {manager_id:id, name:id, status:"online", data};
++}
++const file=path.join(fixture,"telemetry.json");
++async function write(first, second, normalize=true) {
++  const managers=[manager("fixture-A",first),manager("fixture-B",second)];
++  await fs.writeFile(file+".next",JSON.stringify({normalize,managers}));
++  await fs.rename(file+".next",file);
++}
++const checks=[];
++let host,browser;
++try {
++  const good=gpu([twin("g1",nv)]);
++  await write(good,good);
++  host=spawn(process.env.UL_QA_PYTHON || "python",
++    ["-B",path.join(here,"offline_stream_host.py"),fixture,"--gpu-fixture"],
++    {windowsHide:true,stdio:["pipe","pipe","inherit"]});
++  const lines=readline.createInterface({input:host.stdout});
++  let timer;
++  const ready=await Promise.race([
++    once(lines,"line").then(([line])=>JSON.parse(line)),
++    once(host,"exit").then(([code])=>{throw Error("Fixture exited during startup: "+code);}),
++    new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("Fixture startup deadline")),20000);})
++  ]).finally(()=>{clearTimeout(timer);lines.close();});
++  browser=await chromeSession("about:blank",path.join(root,"chrome"));
++  await browser.call("Page.navigate",{url:ready.url});
++  await browser.until('document.querySelectorAll("article.manager").length===2');
++  const cards=()=>browser.evaluate(`[...document.querySelectorAll("article.manager")].map(card=>({
++    manager:card.querySelector(".manager-name").textContent,
++    gpu:card.querySelector("[data-gpu-state]")?.dataset.gpuState,
++    text:card.querySelector("[data-gpu-state]")?.textContent,
++    devices:[...card.querySelectorAll("[data-device-id]")].map(d=>({id:d.dataset.deviceId,text:d.textContent}))
++  }))`);
++  async function phase(first,second=good,normalize=true){
++    await write(first,second,normalize);
++    await browser.evaluate("readStatus()");
++    const rows=await cards();
++    assert.deepEqual(rows.map(r=>r.manager),["fixture-A","fixture-B"]);
++    return rows;
++  }
++  // Skip Python normalization for this case to exercise the renderer's own trust boundary.
++  let [a,b]=await phase(gpu([null,twin("valid",nv)]),good,false);
++  assert.equal(a.gpu,"unknown"); assert.equal(a.devices.length,0); assert.equal(b.devices.length,1);
++  checks.push("raw malformed status cannot interrupt either Manager card");
++  [a,b]=await phase(gpu([twin("g1",{...nv,...wd}),twin("g2",{...wd,vram_total_bytes:8*GiB})]));
++  assert.deepEqual(a.devices.map(d=>d.id),["g1","g2"]); assert.deepEqual(b.devices.map(d=>d.id),["g1"]);
++  assert.ok(a.devices.every(d=>d.text.includes("Twin")));
++  assert.match(a.devices[0].text,/NVML.*0\.0\s*\/\s*8\.0 GiB.*свободно 8\.0/);
++  assert.match(a.devices[1].text,/WDDM.*6\.0\s*\/\s*10\.0 GiB.*свободно 4\.0/);
++  assert.match(a.devices[1].text,/shared 2\.0 GiB/);
++  checks.push("two Manager namespaces, same GPU names, coherent NVML and WDDM tuples");
++  for (const normalize of [true,false]){
++    for (const invalid of [null,"gpu",1,[],{device_id:"g"},{name:"GPU"},
++                           {device_id:" ",name:"GPU"},twin("g1",{name:"conflict"})]){
++      [a,b]=await phase(gpu([twin("g1",nv),invalid]),good,normalize);
++      assert.equal(a.gpu,"unknown"); assert.equal(a.devices.length,0); assert.equal(b.devices.length,1);
++    }
++  }
++  checks.push("malformed and duplicate identity isolated at transport and renderer");
++  [a]=await phase(gpu([twin("partial",{vram_total_bytes:8*GiB,dedicated_used_bytes:6*GiB,utilization_pct:"0"})]));
++  assert.match(a.devices[0].text,/VRAM —/); assert.doesNotMatch(a.devices[0].text,/GPU 0|VRAM 0/);
++  [a]=await phase(gpu([twin("invalid",{...wd,...nv,vram_used_bytes:9*GiB,utilization_pct:101})]),good,false);
++  assert.match(a.devices[0].text,/WDDM.*6\.0\s*\/\s*10\.0 GiB/);
++  assert.doesNotMatch(a.devices[0].text,/GPU 101%/);
++  checks.push("unknown memory and malformed utilization never become zero");
++  for(const state of ["stale","unavailable","unknown"]){
++    [a]=await phase(gpu([twin("old",nv)],{state}));
++    assert.equal(a.gpu,state);assert.equal(a.devices.length,0);assert.doesNotMatch(a.text,/Twin|GiB/);
++  }
++  [a]=await phase(gpu([twin("late",nv)],{sampled_at:Date.now()/1000-60}));
++  assert.equal(a.gpu,"stale");assert.equal(a.devices.length,0);
++  checks.push("explicit states and expired source remain distinguishable");
++  await phase(good,good);
++  // Advance wall time on this test page only. The application's real expiry timer runs normally.
++  await browser.call("Network.enable");
++  await browser.call("Network.setBlockedURLs",{urls:["*/api/status"]});
++  await browser.evaluate("window.visibleGpu=[...document.querySelectorAll('[data-gpu-state=live]')];window.originalNow=Date.now;Date.now=()=>window.originalNow()+20000");
++  await browser.until('document.querySelectorAll("[data-gpu-state=stale]").length===2 && !document.querySelector("[data-device-id]")');
++  assert.ok(await browser.evaluate("window.visibleGpu.length===2 && window.visibleGpu.every(group=>group.isConnected && group.dataset.gpuState==='stale')"));
++  await browser.evaluate("Date.now=window.originalNow");
++  await browser.call("Network.setBlockedURLs",{urls:[]});
++  [a,b]=await phase(good,good);
++  assert.equal(a.gpu,"live"); assert.equal(b.gpu,"live");
++  checks.push("expiry removes numeric labels without another fetch and fresh data recovers");
++  assert.deepEqual(browser.errors,[]);
++  console.log(JSON.stringify({status:"PASS",scope:"Chrome / SOURCE Client / synthetic GPU fixture",checks,exceptions:browser.errors}));
++} finally {
++  try {
++    if(browser) await browser.close();
++  } finally {
++    if(host && host.exitCode===null && host.signalCode===null){
++      const ended=once(host,"exit");
++      host.stdin.end("stop\n");
++      const timeout=setTimeout(()=>host.kill(),6000);
++      try{await ended;}finally{clearTimeout(timeout);}
++    }
++  }
++}

@@ -1,0 +1,25 @@
+multi-manager
+system-reference
+fast-read-and-revocation
+file:///<WORKSPACE>/Client_Ultra_LLM/browser_qa_helpers.mjs:44
+    const until=async expression=>{for(let i=0;i<200;i++){if(await evaluate(expression))return;await delay(50);}throw Error(`DOM deadline: ${expression}`);};
+                                                                                                                      ^
+
+Error: DOM deadline: [...document.querySelectorAll("article.manager")].filter(card =>
+    card.querySelectorAll("[data-telemetry-expiry]").length >= 2).length === 2
+    at Object.until (file:///<WORKSPACE>/Client_Ultra_LLM/browser_qa_helpers.mjs:44:119)
+    at async file:///<WORKSPACE>/Client_Ultra_LLM/test_browser_manager_telemetry.mjs:8:3
+
+Node.js v22.20.0
+Traceback (most recent call last):
+  File "<WORKSPACE>\Manager_Ultra_LLM\Desktop/qa/telemetry-home.py", line 263, in <module>
+    main()
+    ~~~~^^
+  File "<WORKSPACE>\Manager_Ultra_LLM\Desktop/qa/telemetry-home.py", line 165, in main
+    packaged_client(out,sys.argv[sys.argv.index('--client-exe')+1],clients)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WORKSPACE>\Manager_Ultra_LLM\Desktop/qa/telemetry-home.py", line 58, in packaged_client
+    subprocess.run(['node',str(script),address,str(out/'chrome')],check=True,timeout=85)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "subprocess.py", line 578, in run
+subprocess.CalledProcessError: Command '['node', '<WORKSPACE>\\Client_Ultra_LLM\\test_browser_manager_telemetry.mjs', 'http://127.0.0.1:51756', '<WORKSPACE>\\Test\\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001\\home\\chrome']' returned non-zero exit status 1.

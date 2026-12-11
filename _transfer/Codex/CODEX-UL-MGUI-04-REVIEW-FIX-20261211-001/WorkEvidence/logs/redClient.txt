@@ -1,0 +1,476 @@
+test_old_manager_future_schema_and_expiry (test_manager_telemetry.ManagerTelemetryCompatibility.test_old_manager_future_schema_and_expiry) ... ok
+test_rf01_malformed_gpu_does_not_break_snapshot (test_manager_telemetry.ManagerTelemetryCompatibility.test_rf01_malformed_gpu_does_not_break_snapshot) ... 
+  test_rf01_malformed_gpu_does_not_break_snapshot (test_manager_telemetry.ManagerTelemetryCompatibility.test_rf01_malformed_gpu_does_not_break_snapshot) (bad=None, first=False) ... FAIL
+  test_rf01_malformed_gpu_does_not_break_snapshot (test_manager_telemetry.ManagerTelemetryCompatibility.test_rf01_malformed_gpu_does_not_break_snapshot) (bad=None, first=True) ... FAIL
+  test_rf01_malformed_gpu_does_not_break_snapshot (test_manager_telemetry.ManagerTelemetryCompatibility.test_rf01_malformed_gpu_does_not_break_snapshot) (bad='gpu', first=False) ... FAIL
+  test_rf01_malformed_gpu_does_not_break_snapshot (test_manager_telemetry.ManagerTelemetryCompatibility.test_rf01_malformed_gpu_does_not_break_snapshot) (bad='gpu', first=True) ... FAIL
+  test_rf01_malformed_gpu_does_not_break_snapshot (test_manager_telemetry.ManagerTelemetryCompatibility.test_rf01_malformed_gpu_does_not_break_snapshot) (bad=1, first=False) ... FAIL
+  test_rf01_malformed_gpu_does_not_break_snapshot (test_manager_telemetry.ManagerTelemetryCompatibility.test_rf01_malformed_gpu_does_not_break_snapshot) (bad=1, first=True) ... FAIL
+  test_rf01_malformed_gpu_does_not_break_snapshot (test_manager_telemetry.ManagerTelemetryCompatibility.test_rf01_malformed_gpu_does_not_break_snapshot) (bad=[], first=False) ... FAIL
+  test_rf01_malformed_gpu_does_not_break_snapshot (test_manager_telemetry.ManagerTelemetryCompatibility.test_rf01_malformed_gpu_does_not_break_snapshot) (bad=[], first=True) ... FAIL
+  test_rf01_malformed_gpu_does_not_break_snapshot (test_manager_telemetry.ManagerTelemetryCompatibility.test_rf01_malformed_gpu_does_not_break_snapshot) (bad={}, first=False) ... FAIL
+  test_rf01_malformed_gpu_does_not_break_snapshot (test_manager_telemetry.ManagerTelemetryCompatibility.test_rf01_malformed_gpu_does_not_break_snapshot) (bad={}, first=True) ... FAIL
+  test_rf01_malformed_gpu_does_not_break_snapshot (test_manager_telemetry.ManagerTelemetryCompatibility.test_rf01_malformed_gpu_does_not_break_snapshot) (bad={'device_id': 'id'}, first=False) ... FAIL
+  test_rf01_malformed_gpu_does_not_break_snapshot (test_manager_telemetry.ManagerTelemetryCompatibility.test_rf01_malformed_gpu_does_not_break_snapshot) (bad={'device_id': 'id'}, first=True) ... FAIL
+  test_rf01_malformed_gpu_does_not_break_snapshot (test_manager_telemetry.ManagerTelemetryCompatibility.test_rf01_malformed_gpu_does_not_break_snapshot) (bad={'name': 'GPU'}, first=False) ... FAIL
+  test_rf01_malformed_gpu_does_not_break_snapshot (test_manager_telemetry.ManagerTelemetryCompatibility.test_rf01_malformed_gpu_does_not_break_snapshot) (bad={'name': 'GPU'}, first=True) ... FAIL
+  test_rf01_malformed_gpu_does_not_break_snapshot (test_manager_telemetry.ManagerTelemetryCompatibility.test_rf01_malformed_gpu_does_not_break_snapshot) (bad={'device_id': ' ', 'name': 'Twin'}, first=False) ... FAIL
+  test_rf01_malformed_gpu_does_not_break_snapshot (test_manager_telemetry.ManagerTelemetryCompatibility.test_rf01_malformed_gpu_does_not_break_snapshot) (bad={'device_id': ' ', 'name': 'Twin'}, first=True) ... FAIL
+  test_rf01_malformed_gpu_does_not_break_snapshot (test_manager_telemetry.ManagerTelemetryCompatibility.test_rf01_malformed_gpu_does_not_break_snapshot) (bad={'device_id': 'd', 'name': ''}, first=False) ... FAIL
+  test_rf01_malformed_gpu_does_not_break_snapshot (test_manager_telemetry.ManagerTelemetryCompatibility.test_rf01_malformed_gpu_does_not_break_snapshot) (bad={'device_id': 'd', 'name': ''}, first=True) ... FAIL
+test_rf01_malformed_gpu_does_not_break_snapshot (test_manager_telemetry.ManagerTelemetryCompatibility.test_rf01_malformed_gpu_does_not_break_snapshot) ... FAIL
+test_rf01_sensor_states_and_invalid_metrics (test_manager_telemetry.ManagerTelemetryCompatibility.test_rf01_sensor_states_and_invalid_metrics) ... FAIL
+test_rf02_device_ids_are_scoped_by_manager (test_manager_telemetry.ManagerTelemetryCompatibility.test_rf02_device_ids_are_scoped_by_manager) ... 
+  test_rf02_device_ids_are_scoped_by_manager (test_manager_telemetry.ManagerTelemetryCompatibility.test_rf02_device_ids_are_scoped_by_manager) (manager='first', rows=[{'device_id': 'a', 'name': 'Twin'}, {'device_id': 'a', 'name': 'Twin'}]) ... FAIL
+  test_rf02_device_ids_are_scoped_by_manager (test_manager_telemetry.ManagerTelemetryCompatibility.test_rf02_device_ids_are_scoped_by_manager) (manager='first', rows=[{'device_id': 'a', 'name': 'Twin'}, {'device_id': 'a', 'name': 'Twin'}]) ... FAIL
+  test_rf02_device_ids_are_scoped_by_manager (test_manager_telemetry.ManagerTelemetryCompatibility.test_rf02_device_ids_are_scoped_by_manager) (manager='first', rows=[{'device_id': 'a', 'name': 'Twin'}, {'device_id': 'a', 'name': 'Other', 'dedicated_total_bytes': 10}]) ... FAIL
+  test_rf02_device_ids_are_scoped_by_manager (test_manager_telemetry.ManagerTelemetryCompatibility.test_rf02_device_ids_are_scoped_by_manager) (manager='first', rows=[{'device_id': 'a', 'name': 'Other', 'dedicated_total_bytes': 10}, {'device_id': 'a', 'name': 'Twin'}]) ... FAIL
+  test_rf02_device_ids_are_scoped_by_manager (test_manager_telemetry.ManagerTelemetryCompatibility.test_rf02_device_ids_are_scoped_by_manager) (manager='second', rows=[{'device_id': 'a', 'name': 'Twin'}, {'device_id': 'a', 'name': 'Twin'}]) ... FAIL
+  test_rf02_device_ids_are_scoped_by_manager (test_manager_telemetry.ManagerTelemetryCompatibility.test_rf02_device_ids_are_scoped_by_manager) (manager='second', rows=[{'device_id': 'a', 'name': 'Twin'}, {'device_id': 'a', 'name': 'Twin'}]) ... FAIL
+  test_rf02_device_ids_are_scoped_by_manager (test_manager_telemetry.ManagerTelemetryCompatibility.test_rf02_device_ids_are_scoped_by_manager) (manager='second', rows=[{'device_id': 'a', 'name': 'Twin'}, {'device_id': 'a', 'name': 'Other', 'dedicated_total_bytes': 10}]) ... FAIL
+  test_rf02_device_ids_are_scoped_by_manager (test_manager_telemetry.ManagerTelemetryCompatibility.test_rf02_device_ids_are_scoped_by_manager) (manager='second', rows=[{'device_id': 'a', 'name': 'Other', 'dedicated_total_bytes': 10}, {'device_id': 'a', 'name': 'Twin'}]) ... FAIL
+test_rf03_source_coherent_memory_selection (test_manager_telemetry.ManagerTelemetryCompatibility.test_rf03_source_coherent_memory_selection) ... ERROR
+test_scoped_device_and_instance_identity (test_manager_telemetry.ManagerTelemetryCompatibility.test_scoped_device_and_instance_identity) ... ok
+
+======================================================================
+ERROR: test_rf03_source_coherent_memory_selection (test_manager_telemetry.ManagerTelemetryCompatibility.test_rf03_source_coherent_memory_selection)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<WORKSPACE>\Client_Ultra_LLM\test_manager_telemetry.py", line 78, in test_rf03_source_coherent_memory_selection
+    self.assertEqual(selected(**nv, **wd), 'NVML')
+                     ^^^^^^^^^^^^^^^^^^^^
+  File "<WORKSPACE>\Client_Ultra_LLM\test_manager_telemetry.py", line 77, in selected
+    return gpu['memory_source']
+           ~~~^^^^^^^^^^^^^^^^^
+KeyError: 'memory_source'
+
+======================================================================
+FAIL: test_rf01_malformed_gpu_does_not_break_snapshot (test_manager_telemetry.ManagerTelemetryCompatibility.test_rf01_malformed_gpu_does_not_break_snapshot) (bad=None, first=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<WORKSPACE>\Client_Ultra_LLM\test_manager_telemetry.py", line 46, in test_rf01_malformed_gpu_does_not_break_snapshot
+    self.assertEqual((gpu['state'], gpu['value']), ('unknown', None))
+AssertionError: Tuples differ: ('live', [{'device_id': 'd', 'name': 'Twin'}, None]) != ('unknown', None)
+
+First differing element 0:
+'live'
+'unknown'
+
+- ('live', [{'device_id': 'd', 'name': 'Twin'}, None])
++ ('unknown', None)
+
+======================================================================
+FAIL: test_rf01_malformed_gpu_does_not_break_snapshot (test_manager_telemetry.ManagerTelemetryCompatibility.test_rf01_malformed_gpu_does_not_break_snapshot) (bad=None, first=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<WORKSPACE>\Client_Ultra_LLM\test_manager_telemetry.py", line 46, in test_rf01_malformed_gpu_does_not_break_snapshot
+    self.assertEqual((gpu['state'], gpu['value']), ('unknown', None))
+AssertionError: Tuples differ: ('live', [None, {'device_id': 'd', 'name': 'Twin'}]) != ('unknown', None)
+
+First differing element 0:
+'live'
+'unknown'
+
+- ('live', [None, {'device_id': 'd', 'name': 'Twin'}])
++ ('unknown', None)
+
+======================================================================
+FAIL: test_rf01_malformed_gpu_does_not_break_snapshot (test_manager_telemetry.ManagerTelemetryCompatibility.test_rf01_malformed_gpu_does_not_break_snapshot) (bad='gpu', first=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<WORKSPACE>\Client_Ultra_LLM\test_manager_telemetry.py", line 46, in test_rf01_malformed_gpu_does_not_break_snapshot
+    self.assertEqual((gpu['state'], gpu['value']), ('unknown', None))
+AssertionError: Tuples differ: ('live', [{'device_id': 'd', 'name': 'Twin'}, 'gpu']) != ('unknown', None)
+
+First differing element 0:
+'live'
+'unknown'
+
+- ('live', [{'device_id': 'd', 'name': 'Twin'}, 'gpu'])
++ ('unknown', None)
+
+======================================================================
+FAIL: test_rf01_malformed_gpu_does_not_break_snapshot (test_manager_telemetry.ManagerTelemetryCompatibility.test_rf01_malformed_gpu_does_not_break_snapshot) (bad='gpu', first=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<WORKSPACE>\Client_Ultra_LLM\test_manager_telemetry.py", line 46, in test_rf01_malformed_gpu_does_not_break_snapshot
+    self.assertEqual((gpu['state'], gpu['value']), ('unknown', None))
+AssertionError: Tuples differ: ('live', ['gpu', {'device_id': 'd', 'name': 'Twin'}]) != ('unknown', None)
+
+First differing element 0:
+'live'
+'unknown'
+
+- ('live', ['gpu', {'device_id': 'd', 'name': 'Twin'}])
++ ('unknown', None)
+
+======================================================================
+FAIL: test_rf01_malformed_gpu_does_not_break_snapshot (test_manager_telemetry.ManagerTelemetryCompatibility.test_rf01_malformed_gpu_does_not_break_snapshot) (bad=1, first=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<WORKSPACE>\Client_Ultra_LLM\test_manager_telemetry.py", line 46, in test_rf01_malformed_gpu_does_not_break_snapshot
+    self.assertEqual((gpu['state'], gpu['value']), ('unknown', None))
+AssertionError: Tuples differ: ('live', [{'device_id': 'd', 'name': 'Twin'}, 1]) != ('unknown', None)
+
+First differing element 0:
+'live'
+'unknown'
+
+- ('live', [{'device_id': 'd', 'name': 'Twin'}, 1])
++ ('unknown', None)
+
+======================================================================
+FAIL: test_rf01_malformed_gpu_does_not_break_snapshot (test_manager_telemetry.ManagerTelemetryCompatibility.test_rf01_malformed_gpu_does_not_break_snapshot) (bad=1, first=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<WORKSPACE>\Client_Ultra_LLM\test_manager_telemetry.py", line 46, in test_rf01_malformed_gpu_does_not_break_snapshot
+    self.assertEqual((gpu['state'], gpu['value']), ('unknown', None))
+AssertionError: Tuples differ: ('live', [1, {'device_id': 'd', 'name': 'Twin'}]) != ('unknown', None)
+
+First differing element 0:
+'live'
+'unknown'
+
+- ('live', [1, {'device_id': 'd', 'name': 'Twin'}])
++ ('unknown', None)
+
+======================================================================
+FAIL: test_rf01_malformed_gpu_does_not_break_snapshot (test_manager_telemetry.ManagerTelemetryCompatibility.test_rf01_malformed_gpu_does_not_break_snapshot) (bad=[], first=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<WORKSPACE>\Client_Ultra_LLM\test_manager_telemetry.py", line 46, in test_rf01_malformed_gpu_does_not_break_snapshot
+    self.assertEqual((gpu['state'], gpu['value']), ('unknown', None))
+AssertionError: Tuples differ: ('live', [{'device_id': 'd', 'name': 'Twin'}, []]) != ('unknown', None)
+
+First differing element 0:
+'live'
+'unknown'
+
+- ('live', [{'device_id': 'd', 'name': 'Twin'}, []])
++ ('unknown', None)
+
+======================================================================
+FAIL: test_rf01_malformed_gpu_does_not_break_snapshot (test_manager_telemetry.ManagerTelemetryCompatibility.test_rf01_malformed_gpu_does_not_break_snapshot) (bad=[], first=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<WORKSPACE>\Client_Ultra_LLM\test_manager_telemetry.py", line 46, in test_rf01_malformed_gpu_does_not_break_snapshot
+    self.assertEqual((gpu['state'], gpu['value']), ('unknown', None))
+AssertionError: Tuples differ: ('live', [[], {'device_id': 'd', 'name': 'Twin'}]) != ('unknown', None)
+
+First differing element 0:
+'live'
+'unknown'
+
+- ('live', [[], {'device_id': 'd', 'name': 'Twin'}])
++ ('unknown', None)
+
+======================================================================
+FAIL: test_rf01_malformed_gpu_does_not_break_snapshot (test_manager_telemetry.ManagerTelemetryCompatibility.test_rf01_malformed_gpu_does_not_break_snapshot) (bad={}, first=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<WORKSPACE>\Client_Ultra_LLM\test_manager_telemetry.py", line 46, in test_rf01_malformed_gpu_does_not_break_snapshot
+    self.assertEqual((gpu['state'], gpu['value']), ('unknown', None))
+AssertionError: Tuples differ: ('live', [{'device_id': 'd', 'name': 'Twin'}, {}]) != ('unknown', None)
+
+First differing element 0:
+'live'
+'unknown'
+
+- ('live', [{'device_id': 'd', 'name': 'Twin'}, {}])
++ ('unknown', None)
+
+======================================================================
+FAIL: test_rf01_malformed_gpu_does_not_break_snapshot (test_manager_telemetry.ManagerTelemetryCompatibility.test_rf01_malformed_gpu_does_not_break_snapshot) (bad={}, first=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<WORKSPACE>\Client_Ultra_LLM\test_manager_telemetry.py", line 46, in test_rf01_malformed_gpu_does_not_break_snapshot
+    self.assertEqual((gpu['state'], gpu['value']), ('unknown', None))
+AssertionError: Tuples differ: ('live', [{}, {'device_id': 'd', 'name': 'Twin'}]) != ('unknown', None)
+
+First differing element 0:
+'live'
+'unknown'
+
+- ('live', [{}, {'device_id': 'd', 'name': 'Twin'}])
++ ('unknown', None)
+
+======================================================================
+FAIL: test_rf01_malformed_gpu_does_not_break_snapshot (test_manager_telemetry.ManagerTelemetryCompatibility.test_rf01_malformed_gpu_does_not_break_snapshot) (bad={'device_id': 'id'}, first=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<WORKSPACE>\Client_Ultra_LLM\test_manager_telemetry.py", line 46, in test_rf01_malformed_gpu_does_not_break_snapshot
+    self.assertEqual((gpu['state'], gpu['value']), ('unknown', None))
+AssertionError: Tuples differ: ('live', [{'device_id': 'd', 'name': 'Twin'}, {'device_id': 'id'}]) != ('unknown', None)
+
+First differing element 0:
+'live'
+'unknown'
+
+- ('live', [{'device_id': 'd', 'name': 'Twin'}, {'device_id': 'id'}])
++ ('unknown', None)
+
+======================================================================
+FAIL: test_rf01_malformed_gpu_does_not_break_snapshot (test_manager_telemetry.ManagerTelemetryCompatibility.test_rf01_malformed_gpu_does_not_break_snapshot) (bad={'device_id': 'id'}, first=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<WORKSPACE>\Client_Ultra_LLM\test_manager_telemetry.py", line 46, in test_rf01_malformed_gpu_does_not_break_snapshot
+    self.assertEqual((gpu['state'], gpu['value']), ('unknown', None))
+AssertionError: Tuples differ: ('live', [{'device_id': 'id'}, {'device_id': 'd', 'name': 'Twin'}]) != ('unknown', None)
+
+First differing element 0:
+'live'
+'unknown'
+
+- ('live', [{'device_id': 'id'}, {'device_id': 'd', 'name': 'Twin'}])
++ ('unknown', None)
+
+======================================================================
+FAIL: test_rf01_malformed_gpu_does_not_break_snapshot (test_manager_telemetry.ManagerTelemetryCompatibility.test_rf01_malformed_gpu_does_not_break_snapshot) (bad={'name': 'GPU'}, first=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<WORKSPACE>\Client_Ultra_LLM\test_manager_telemetry.py", line 46, in test_rf01_malformed_gpu_does_not_break_snapshot
+    self.assertEqual((gpu['state'], gpu['value']), ('unknown', None))
+AssertionError: Tuples differ: ('live', [{'device_id': 'd', 'name': 'Twin'}, {'name': 'GPU'}]) != ('unknown', None)
+
+First differing element 0:
+'live'
+'unknown'
+
+- ('live', [{'device_id': 'd', 'name': 'Twin'}, {'name': 'GPU'}])
++ ('unknown', None)
+
+======================================================================
+FAIL: test_rf01_malformed_gpu_does_not_break_snapshot (test_manager_telemetry.ManagerTelemetryCompatibility.test_rf01_malformed_gpu_does_not_break_snapshot) (bad={'name': 'GPU'}, first=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<WORKSPACE>\Client_Ultra_LLM\test_manager_telemetry.py", line 46, in test_rf01_malformed_gpu_does_not_break_snapshot
+    self.assertEqual((gpu['state'], gpu['value']), ('unknown', None))
+AssertionError: Tuples differ: ('live', [{'name': 'GPU'}, {'device_id': 'd', 'name': 'Twin'}]) != ('unknown', None)
+
+First differing element 0:
+'live'
+'unknown'
+
+- ('live', [{'name': 'GPU'}, {'device_id': 'd', 'name': 'Twin'}])
++ ('unknown', None)
+
+======================================================================
+FAIL: test_rf01_malformed_gpu_does_not_break_snapshot (test_manager_telemetry.ManagerTelemetryCompatibility.test_rf01_malformed_gpu_does_not_break_snapshot) (bad={'device_id': ' ', 'name': 'Twin'}, first=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<WORKSPACE>\Client_Ultra_LLM\test_manager_telemetry.py", line 46, in test_rf01_malformed_gpu_does_not_break_snapshot
+    self.assertEqual((gpu['state'], gpu['value']), ('unknown', None))
+AssertionError: Tuples differ: ('live', [{'device_id': 'd', 'name': 'Twin'[34 chars]n'}]) != ('unknown', None)
+
+First differing element 0:
+'live'
+'unknown'
+
++ ('unknown', None)
+- ('live',
+-  [{'device_id': 'd', 'name': 'Twin'}, {'device_id': ' ', 'name': 'Twin'}])
+
+======================================================================
+FAIL: test_rf01_malformed_gpu_does_not_break_snapshot (test_manager_telemetry.ManagerTelemetryCompatibility.test_rf01_malformed_gpu_does_not_break_snapshot) (bad={'device_id': ' ', 'name': 'Twin'}, first=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<WORKSPACE>\Client_Ultra_LLM\test_manager_telemetry.py", line 46, in test_rf01_malformed_gpu_does_not_break_snapshot
+    self.assertEqual((gpu['state'], gpu['value']), ('unknown', None))
+AssertionError: Tuples differ: ('live', [{'device_id': ' ', 'name': 'Twin'[34 chars]n'}]) != ('unknown', None)
+
+First differing element 0:
+'live'
+'unknown'
+
++ ('unknown', None)
+- ('live',
+-  [{'device_id': ' ', 'name': 'Twin'}, {'device_id': 'd', 'name': 'Twin'}])
+
+======================================================================
+FAIL: test_rf01_malformed_gpu_does_not_break_snapshot (test_manager_telemetry.ManagerTelemetryCompatibility.test_rf01_malformed_gpu_does_not_break_snapshot) (bad={'device_id': 'd', 'name': ''}, first=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<WORKSPACE>\Client_Ultra_LLM\test_manager_telemetry.py", line 46, in test_rf01_malformed_gpu_does_not_break_snapshot
+    self.assertEqual((gpu['state'], gpu['value']), ('unknown', None))
+AssertionError: Tuples differ: ('live', [{'device_id': 'd', 'name': 'Twin'}, {'device_id': 'd', 'name': ''}]) != ('unknown', None)
+
+First differing element 0:
+'live'
+'unknown'
+
+- ('live', [{'device_id': 'd', 'name': 'Twin'}, {'device_id': 'd', 'name': ''}])
++ ('unknown', None)
+
+======================================================================
+FAIL: test_rf01_malformed_gpu_does_not_break_snapshot (test_manager_telemetry.ManagerTelemetryCompatibility.test_rf01_malformed_gpu_does_not_break_snapshot) (bad={'device_id': 'd', 'name': ''}, first=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<WORKSPACE>\Client_Ultra_LLM\test_manager_telemetry.py", line 46, in test_rf01_malformed_gpu_does_not_break_snapshot
+    self.assertEqual((gpu['state'], gpu['value']), ('unknown', None))
+AssertionError: Tuples differ: ('live', [{'device_id': 'd', 'name': ''}, {'device_id': 'd', 'name': 'Twin'}]) != ('unknown', None)
+
+First differing element 0:
+'live'
+'unknown'
+
+- ('live', [{'device_id': 'd', 'name': ''}, {'device_id': 'd', 'name': 'Twin'}])
++ ('unknown', None)
+
+======================================================================
+FAIL: test_rf01_malformed_gpu_does_not_break_snapshot (test_manager_telemetry.ManagerTelemetryCompatibility.test_rf01_malformed_gpu_does_not_break_snapshot)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<WORKSPACE>\Client_Ultra_LLM\test_manager_telemetry.py", line 47, in test_rf01_malformed_gpu_does_not_break_snapshot
+    self.assertEqual(self.gpu({})['state'], 'unknown')
+AssertionError: 'live' != 'unknown'
+- live
++ unknown
+
+
+======================================================================
+FAIL: test_rf01_sensor_states_and_invalid_metrics (test_manager_telemetry.ManagerTelemetryCompatibility.test_rf01_sensor_states_and_invalid_metrics)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<WORKSPACE>\Client_Ultra_LLM\test_manager_telemetry.py", line 55, in test_rf01_sensor_states_and_invalid_metrics
+    self.assertEqual(self.gpu([], sampled_at=None)['state'], 'unknown')
+AssertionError: 'stale' != 'unknown'
+- stale
++ unknown
+
+
+======================================================================
+FAIL: test_rf02_device_ids_are_scoped_by_manager (test_manager_telemetry.ManagerTelemetryCompatibility.test_rf02_device_ids_are_scoped_by_manager) (manager='first', rows=[{'device_id': 'a', 'name': 'Twin'}, {'device_id': 'a', 'name': 'Twin'}])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<WORKSPACE>\Client_Ultra_LLM\test_manager_telemetry.py", line 70, in test_rf02_device_ids_are_scoped_by_manager
+    self.assertEqual((gpu['state'],gpu['value']), ('unknown',None))
+AssertionError: Tuples differ: ('live', [{'device_id': 'a', 'name': 'Twin'[34 chars]n'}]) != ('unknown', None)
+
+First differing element 0:
+'live'
+'unknown'
+
++ ('unknown', None)
+- ('live',
+-  [{'device_id': 'a', 'name': 'Twin'}, {'device_id': 'a', 'name': 'Twin'}])
+
+======================================================================
+FAIL: test_rf02_device_ids_are_scoped_by_manager (test_manager_telemetry.ManagerTelemetryCompatibility.test_rf02_device_ids_are_scoped_by_manager) (manager='first', rows=[{'device_id': 'a', 'name': 'Twin'}, {'device_id': 'a', 'name': 'Twin'}])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<WORKSPACE>\Client_Ultra_LLM\test_manager_telemetry.py", line 70, in test_rf02_device_ids_are_scoped_by_manager
+    self.assertEqual((gpu['state'],gpu['value']), ('unknown',None))
+AssertionError: Tuples differ: ('live', [{'device_id': 'a', 'name': 'Twin'[34 chars]n'}]) != ('unknown', None)
+
+First differing element 0:
+'live'
+'unknown'
+
++ ('unknown', None)
+- ('live',
+-  [{'device_id': 'a', 'name': 'Twin'}, {'device_id': 'a', 'name': 'Twin'}])
+
+======================================================================
+FAIL: test_rf02_device_ids_are_scoped_by_manager (test_manager_telemetry.ManagerTelemetryCompatibility.test_rf02_device_ids_are_scoped_by_manager) (manager='first', rows=[{'device_id': 'a', 'name': 'Twin'}, {'device_id': 'a', 'name': 'Other', 'dedicated_total_bytes': 10}])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<WORKSPACE>\Client_Ultra_LLM\test_manager_telemetry.py", line 70, in test_rf02_device_ids_are_scoped_by_manager
+    self.assertEqual((gpu['state'],gpu['value']), ('unknown',None))
+AssertionError: Tuples differ: ('live', [{'device_id': 'a', 'name': 'Twin'[64 chars]10}]) != ('unknown', None)
+
+First differing element 0:
+'live'
+'unknown'
+
++ ('unknown', None)
+- ('live',
+-  [{'device_id': 'a', 'name': 'Twin'},
+-   {'dedicated_total_bytes': 10, 'device_id': 'a', 'name': 'Other'}])
+
+======================================================================
+FAIL: test_rf02_device_ids_are_scoped_by_manager (test_manager_telemetry.ManagerTelemetryCompatibility.test_rf02_device_ids_are_scoped_by_manager) (manager='first', rows=[{'device_id': 'a', 'name': 'Other', 'dedicated_total_bytes': 10}, {'device_id': 'a', 'name': 'Twin'}])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<WORKSPACE>\Client_Ultra_LLM\test_manager_telemetry.py", line 70, in test_rf02_device_ids_are_scoped_by_manager
+    self.assertEqual((gpu['state'],gpu['value']), ('unknown',None))
+AssertionError: Tuples differ: ('live', [{'device_id': 'a', 'name': 'Other[64 chars]n'}]) != ('unknown', None)
+
+First differing element 0:
+'live'
+'unknown'
+
++ ('unknown', None)
+- ('live',
+-  [{'dedicated_total_bytes': 10, 'device_id': 'a', 'name': 'Other'},
+-   {'device_id': 'a', 'name': 'Twin'}])
+
+======================================================================
+FAIL: test_rf02_device_ids_are_scoped_by_manager (test_manager_telemetry.ManagerTelemetryCompatibility.test_rf02_device_ids_are_scoped_by_manager) (manager='second', rows=[{'device_id': 'a', 'name': 'Twin'}, {'device_id': 'a', 'name': 'Twin'}])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<WORKSPACE>\Client_Ultra_LLM\test_manager_telemetry.py", line 70, in test_rf02_device_ids_are_scoped_by_manager
+    self.assertEqual((gpu['state'],gpu['value']), ('unknown',None))
+AssertionError: Tuples differ: ('live', [{'device_id': 'a', 'name': 'Twin'[34 chars]n'}]) != ('unknown', None)
+
+First differing element 0:
+'live'
+'unknown'
+
++ ('unknown', None)
+- ('live',
+-  [{'device_id': 'a', 'name': 'Twin'}, {'device_id': 'a', 'name': 'Twin'}])
+
+======================================================================
+FAIL: test_rf02_device_ids_are_scoped_by_manager (test_manager_telemetry.ManagerTelemetryCompatibility.test_rf02_device_ids_are_scoped_by_manager) (manager='second', rows=[{'device_id': 'a', 'name': 'Twin'}, {'device_id': 'a', 'name': 'Twin'}])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<WORKSPACE>\Client_Ultra_LLM\test_manager_telemetry.py", line 70, in test_rf02_device_ids_are_scoped_by_manager
+    self.assertEqual((gpu['state'],gpu['value']), ('unknown',None))
+AssertionError: Tuples differ: ('live', [{'device_id': 'a', 'name': 'Twin'[34 chars]n'}]) != ('unknown', None)
+
+First differing element 0:
+'live'
+'unknown'
+
++ ('unknown', None)
+- ('live',
+-  [{'device_id': 'a', 'name': 'Twin'}, {'device_id': 'a', 'name': 'Twin'}])
+
+======================================================================
+FAIL: test_rf02_device_ids_are_scoped_by_manager (test_manager_telemetry.ManagerTelemetryCompatibility.test_rf02_device_ids_are_scoped_by_manager) (manager='second', rows=[{'device_id': 'a', 'name': 'Twin'}, {'device_id': 'a', 'name': 'Other', 'dedicated_total_bytes': 10}])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<WORKSPACE>\Client_Ultra_LLM\test_manager_telemetry.py", line 70, in test_rf02_device_ids_are_scoped_by_manager
+    self.assertEqual((gpu['state'],gpu['value']), ('unknown',None))
+AssertionError: Tuples differ: ('live', [{'device_id': 'a', 'name': 'Twin'[64 chars]10}]) != ('unknown', None)
+
+First differing element 0:
+'live'
+'unknown'
+
++ ('unknown', None)
+- ('live',
+-  [{'device_id': 'a', 'name': 'Twin'},
+-   {'dedicated_total_bytes': 10, 'device_id': 'a', 'name': 'Other'}])
+
+======================================================================
+FAIL: test_rf02_device_ids_are_scoped_by_manager (test_manager_telemetry.ManagerTelemetryCompatibility.test_rf02_device_ids_are_scoped_by_manager) (manager='second', rows=[{'device_id': 'a', 'name': 'Other', 'dedicated_total_bytes': 10}, {'device_id': 'a', 'name': 'Twin'}])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<WORKSPACE>\Client_Ultra_LLM\test_manager_telemetry.py", line 70, in test_rf02_device_ids_are_scoped_by_manager
+    self.assertEqual((gpu['state'],gpu['value']), ('unknown',None))
+AssertionError: Tuples differ: ('live', [{'device_id': 'a', 'name': 'Other[64 chars]n'}]) != ('unknown', None)
+
+First differing element 0:
+'live'
+'unknown'
+
++ ('unknown', None)
+- ('live',
+-  [{'dedicated_total_bytes': 10, 'device_id': 'a', 'name': 'Other'},
+-   {'device_id': 'a', 'name': 'Twin'}])
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.007s
+
+FAILED (failures=28, errors=1)

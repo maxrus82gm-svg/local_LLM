@@ -1,0 +1,1 @@
+Mandatory Windows Chrome steps: 6. Dedicated source GPU step executes Node and returns its exit code. HOME stays separate.

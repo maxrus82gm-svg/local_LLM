@@ -102,7 +102,7 @@ test("v1 device and request metrics expire independently and require the observe
   s.telemetry={schema:"neuropolis.telemetry.v1",manager_id:"m",snapshot_utc:s.generated_at_utc,
     sampled_at:stamp,cpu:{state:"live",sampled_at:stamp-16,value:{model:"Expired"}},
     gpu:{state:"live",sampled_at:stamp,value:[
-      {device_id:"A",name:"Twin",vram_used_bytes:0,windows_luid:"000000000000000a"},
+      {device_id:"A",name:"Twin",vram_total_bytes:8,vram_used_bytes:0,vram_free_bytes:8,windows_luid:"000000000000000a"},
       {device_id:"B",name:"Twin",windows_luid:"000000000000000b"}]},
     engine:{slots:[{slot_id:"s1",instance_id:"other",request:{prompt_tokens:999}},
       {slot_id:"s1",instance_id:"i1",request:{prompt_tokens:9},gpu_nodes:{
@@ -117,4 +117,64 @@ test("v1 device and request metrics expire independently and require the observe
   assert.deepEqual(projectManager(s,identity,now).telemetry.details,[]);
   s.telemetry.manager_id="different";
   assert.equal(projectManager(s,identity,now).telemetry,undefined);
+});
+
+function gpuView(devices, source={}, manager="m") {
+  const s=sample();
+  s.manager_id=s.control.manager_id=manager;
+  s.telemetry={schema:"neuropolis.telemetry.v1",manager_id:manager,snapshot_utc:s.generated_at_utc,
+    sampled_at:now/1000,cpu:{state:"live",sampled_at:now/1000,value:{model:"Test CPU"}},
+    gpu:{state:"live",sampled_at:now/1000,value:devices,...source},
+    engine:{slots:[{slot_id:"s1",instance_id:"i1",gpu_nodes:{"000000000000000a/0":{dedicated_gib:0}}}]}};
+  return projectManager(s,{...identity,manager_id:manager},now).telemetry;
+}
+const card=(fields={})=>({device_id:"A",name:"Twin",...fields});
+test("RF-01 GPU malformed collection is unknown and other sources and nodes survive",()=>{
+  for(const bad of [null,"gpu",1,[],{},card({device_id:" "}),card({name:""}),{name:"GPU"},{device_id:"id"}]){
+    for (const list of [[bad,card()],[card(),bad]]) {
+      const v=gpuView(list);
+      assert.equal(v.gpuState,"unknown"); assert.equal(v.devices,null);
+      assert.equal(v.cpu.model,"Test CPU"); assert.equal(v.details[0].nodes[0].id,"000000000000000a/0");
+    }
+  }
+  assert.equal(gpuView({}).gpuState,"unknown");
+  assert.deepEqual(gpuView([]).devices,[]);
+});
+test("RF-01 GPU source states and sensor bounds",()=>{
+  for(const state of ["stale","unknown","unavailable"]){
+    const v=gpuView([card()],{state});assert.equal(v.gpuState,state);assert.equal(v.devices,null);
+  }
+  assert.equal(gpuView([card()],{sampled_at:now/1000-16}).gpuState,"stale");
+  assert.equal(gpuView([card()],{sampled_at:null}).gpuState,"unknown");
+  const [g]=gpuView([card({utilization_pct:101,temperature_c:"5",dedicated_used_bytes:-1,shared_used_bytes:Infinity})]).devices;
+  assert.deepEqual([g.load,g.temp,g.dedicated,g.shared],[null,null,null,null]);
+});
+test("RF-02 GPU ids are unique per snapshot, independent of name and Manager",()=>{
+  for(const m of ["m","second"]){
+    assert.deepEqual(gpuView([card(),card({device_id:"B"})],{},m).devices.map(d=>d.id),["A","B"]);
+    for(const duplicate of [card(),card({name:"Different",vram_total_bytes:100})]){
+      for(const rows of [[card(),duplicate],[duplicate,card()]]){
+        const v=gpuView(rows,{},m);assert.equal(v.gpuState,"unknown");assert.equal(v.devices,null);
+      }
+    }
+  }
+});
+test("RF-03 VRAM uses one complete bounded tuple and retains separate WDDM counters",()=>{
+  const nv={vram_total_bytes:8,vram_used_bytes:2,vram_free_bytes:6};
+  const wd={dedicated_total_bytes:10,dedicated_used_bytes:6,dedicated_free_bytes:4,shared_used_bytes:3};
+  function memory(fields){
+    const [g]=gpuView([card(fields)]).devices;
+    return [g.memory_source,g.total,g.used,g.free];
+  }
+  assert.deepEqual(memory({...wd,...nv}),["NVML",8,2,6]);
+  assert.deepEqual(memory(wd),["WDDM",10,6,4]);
+  for (const invalid of [null,-1,Infinity,NaN,true,"2",9,2.5]){
+    assert.deepEqual(memory({...wd,...nv,vram_used_bytes:invalid}),["WDDM",10,6,4]);
+  }
+  assert.deepEqual(memory({...nv,vram_used_bytes:7,...wd}),["WDDM",10,6,4]);
+  assert.deepEqual(memory({...wd,...nv,vram_free_bytes:9}),["WDDM",10,6,4]);
+  assert.deepEqual(memory({vram_total_bytes:8,dedicated_used_bytes:6}),["unknown",null,null,null]);
+  assert.deepEqual(memory({...nv,vram_used_bytes:0,vram_free_bytes:8}),["NVML",8,0,8]);
+  const [g]=gpuView([card({...wd,...nv})]).devices;
+  assert.deepEqual([g.dedicated,g.shared],[6,3]);
 });

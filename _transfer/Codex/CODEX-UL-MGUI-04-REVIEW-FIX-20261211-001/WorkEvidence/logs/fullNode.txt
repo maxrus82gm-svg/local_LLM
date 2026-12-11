@@ -1,0 +1,238 @@
+TAP version 13
+# Subtest: catalog distinguishes missing, empty and observed markers without declaring readiness
+ok 1 - catalog distinguishes missing, empty and observed markers without declaring readiness
+  ---
+  duration_ms: 2.8058
+  type: 'test'
+  ...
+# Subtest: authorized slot details and catalogue expose only projected fields
+ok 2 - authorized slot details and catalogue expose only projected fields
+  ---
+  duration_ms: 0.8802
+  type: 'test'
+  ...
+# Subtest: CPU deltas, genuine zero, reset and unknown
+ok 3 - CPU deltas, genuine zero, reset and unknown
+  ---
+  duration_ms: 0.3565
+  type: 'test'
+  ...
+# Subtest: local hardware uses injected OS source; failure not zero
+ok 4 - local hardware uses injected OS source; failure not zero
+  ---
+  duration_ms: 0.4696
+  type: 'test'
+  ...
+# Subtest: shared snapshot projects exact instance and per-device VRAM
+ok 5 - shared snapshot projects exact instance and per-device VRAM
+  ---
+  duration_ms: 0.2781
+  type: 'test'
+  ...
+# Subtest: foreign identity, contract mismatch and stale snapshot fail closed
+ok 6 - foreign identity, contract mismatch and stale snapshot fail closed
+  ---
+  duration_ms: 0.2072
+  type: 'test'
+  ...
+# Subtest: denied slots and missing legacy authorization do not expose identity
+ok 7 - denied slots and missing legacy authorization do not expose identity
+  ---
+  duration_ms: 0.3212
+  type: 'test'
+  ...
+# Subtest: stale instance never READY; stopped, busy and transitional states
+ok 8 - stale instance never READY; stopped, busy and transitional states
+  ---
+  duration_ms: 0.1826
+  type: 'test'
+  ...
+# Subtest: GPU stale, invalid, duplicate, GPU0 fallback; unknown RAM
+ok 9 - GPU stale, invalid, duplicate, GPU0 fallback; unknown RAM
+  ---
+  duration_ms: 0.3314
+  type: 'test'
+  ...
+# Subtest: v1 device and request metrics expire independently and require the observed instance
+ok 10 - v1 device and request metrics expire independently and require the observed instance
+  ---
+  duration_ms: 0.9243
+  type: 'test'
+  ...
+# Subtest: RF-01 GPU malformed collection is unknown and other sources and nodes survive
+ok 11 - RF-01 GPU malformed collection is unknown and other sources and nodes survive
+  ---
+  duration_ms: 0.9637
+  type: 'test'
+  ...
+# Subtest: RF-01 GPU source states and sensor bounds
+ok 12 - RF-01 GPU source states and sensor bounds
+  ---
+  duration_ms: 0.2836
+  type: 'test'
+  ...
+# Subtest: RF-02 GPU ids are unique per snapshot, independent of name and Manager
+ok 13 - RF-02 GPU ids are unique per snapshot, independent of name and Manager
+  ---
+  duration_ms: 0.2784
+  type: 'test'
+  ...
+# Subtest: RF-03 VRAM uses one complete bounded tuple and retains separate WDDM counters
+ok 14 - RF-03 VRAM uses one complete bounded tuple and retains separate WDDM counters
+  ---
+  duration_ms: 0.5587
+  type: 'test'
+  ...
+# Subtest: clean profile reads unconfigured without creating files
+ok 15 - clean profile reads unconfigured without creating files
+  ---
+  duration_ms: 4.6677
+  type: 'test'
+  ...
+# Subtest: missing profile directory stays absent until explicit save
+ok 16 - missing profile directory stays absent until explicit save
+  ---
+  duration_ms: 79.5041
+  type: 'test'
+  ...
+# Subtest: explicit save, readback after store recreation, then edit
+ok 17 - explicit save, readback after store recreation, then edit
+  ---
+  duration_ms: 131.9655
+  type: 'test'
+  ...
+# Subtest: invalid draft does not create profile file
+ok 18 - invalid draft does not create profile file
+  ---
+  duration_ms: 2.0917
+  type: 'test'
+  ...
+# Subtest: reject missing, extra and secret or control fields
+ok 19 - reject missing, extra and secret or control fields
+  ---
+  duration_ms: 0.5414
+  type: 'test'
+  ...
+# Subtest: identity/name match core bounds; no hidden defaults
+ok 20 - identity/name match core bounds; no hidden defaults
+  ---
+  duration_ms: 0.7662
+  type: 'test'
+  ...
+# Subtest: reject relative, UNC, traversal, device paths and invalid characters
+ok 21 - reject relative, UNC, traversal, device paths and invalid characters
+  ---
+  duration_ms: 0.6992
+  type: 'test'
+  ...
+# Subtest: invalid edit preserves previous file
+ok 22 - invalid edit preserves previous file
+  ---
+  duration_ms: 63.1578
+  type: 'test'
+  ...
+# Subtest: corrupt and unknown schema fail closed and remain unchanged
+ok 23 - corrupt and unknown schema fail closed and remain unchanged
+  ---
+  duration_ms: 71.2716
+  type: 'test'
+  ...
+# Subtest: separate profiles never share drafts
+ok 24 - separate profiles never share drafts
+  ---
+  duration_ms: 61.4007
+  type: 'test'
+  ...
+# Subtest: hard-linked draft is refused
+ok 25 - hard-linked draft is refused
+  ---
+  duration_ms: 67.4406
+  type: 'test'
+  ...
+# Subtest: models checks only selected directory and ancestors, closes handle, no scan
+ok 26 - models checks only selected directory and ancestors, closes handle, no scan
+  ---
+  duration_ms: 3.7245
+  type: 'test'
+  ...
+# Subtest: Colibri markers match existing runner structure; no contents read
+ok 27 - Colibri markers match existing runner structure; no contents read
+  ---
+  duration_ms: 1.0131
+  type: 'test'
+  ...
+# Subtest: each missing Colibri marker fails layout evidence
+ok 28 - each missing Colibri marker fails layout evidence
+  ---
+  duration_ms: 1.6158
+  type: 'test'
+  ...
+# Subtest: wrong marker file type does not pass
+ok 29 - wrong marker file type does not pass
+  ---
+  duration_ms: 0.2833
+  type: 'test'
+  ...
+# Subtest: missing and non-directory selections are distinguished
+ok 30 - missing and non-directory selections are distinguished
+  ---
+  duration_ms: 0.3959
+  type: 'test'
+  ...
+# Subtest: access failure is sanitized
+ok 31 - access failure is sanitized
+  ---
+  duration_ms: 0.281
+  type: 'test'
+  ...
+# Subtest: linked ancestor or Colibri marker fails closed
+ok 32 - linked ancestor or Colibri marker fails closed
+  ---
+  duration_ms: 0.6844
+  type: 'test'
+  ...
+# Subtest: reject UNC, traversal, device aliases and relative paths before I/O
+ok 33 - reject UNC, traversal, device aliases and relative paths before I/O
+  ---
+  duration_ms: 0.2858
+  type: 'test'
+  ...
+# Subtest: unknown kind never opens chooser
+ok 34 - unknown kind never opens chooser
+  ---
+  duration_ms: 0.8305
+  type: 'test'
+  ...
+# Subtest: cancel does not inspect even if a path is present
+ok 35 - cancel does not inspect even if a path is present
+  ---
+  duration_ms: 0.3829
+  type: 'test'
+  ...
+# Subtest: invalid chooser output never triggers inspection
+ok 36 - invalid chooser output never triggers inspection
+  ---
+  duration_ms: 0.2525
+  type: 'test'
+  ...
+# Subtest: selected path comes only from chooser; explicit failure remains visible
+ok 37 - selected path comes only from chooser; explicit failure remains visible
+  ---
+  duration_ms: 0.3337
+  type: 'test'
+  ...
+# Subtest: dialog and inspection errors return fixed safe reason
+ok 38 - dialog and inspection errors return fixed safe reason
+  ---
+  duration_ms: 0.2427
+  type: 'test'
+  ...
+1..38
+# tests 38
+# suites 0
+# pass 38
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 569.8148

@@ -75,23 +75,98 @@ def connection_diagnostic(error):
     return "profile_or_response"
 
 
+def _gpu_bytes(value):
+    # Counts cross a JSON/JavaScript boundary. Preserve only exactly representable bytes.
+    if type(value) not in (int, float) or not 0 <= value <= 2**53-1:
+        return None
+    return int(value) if int(value) == value else None
+
+
+def _gpu_device(row, identity, name):
+    device = {"device_id": identity, "name": name}
+    for key in ("windows_luid", "id_scope", "utilization_source"):
+        value = row.get(key)
+        device[key] = value if isinstance(value, str) and len(value)<=128 else None
+    for key in ("vram_total_bytes", "vram_used_bytes", "vram_free_bytes",
+                "dedicated_total_bytes", "dedicated_used_bytes", "dedicated_free_bytes",
+                "shared_limit_bytes", "shared_used_bytes"):
+        device[key] = _gpu_bytes(row.get(key))
+    load = row.get("utilization_pct")
+    device["utilization_pct"] = load if type(load) in (int,float) and 0 <= load <= 100 else None
+    temp = row.get("temperature_c")
+    device["temperature_c"] = temp if type(temp) in (int,float) and 0 <= temp <= sys.float_info.max else None
+
+    device["memory_source"] = "unknown"
+    for prefix, source in (("vram", "NVML"), ("dedicated", "WDDM")):
+        total, used, free = (device[f"{prefix}_{field}_bytes"] for field in ("total","used","free"))
+        if total is not None:
+            for field, value in (("used",used),("free",free)):
+                if value is not None and value > total:
+                    device[f"{prefix}_{field}_bytes"] = None
+        if (device["memory_source"] == "unknown" and None not in (total,used,free)
+                and used <= total - free):
+            device["memory_source"] = source
+    used, limit = device["shared_used_bytes"], device["shared_limit_bytes"]
+    if used is not None and limit is not None and used > limit:
+        device["shared_used_bytes"] = None
+    return device
+
+
+def _read_gpu(source, now):
+    if source is None:
+        return None
+    result = dict(source) if isinstance(source, dict) else {}
+    result["value"] = None
+    stamp = result.get("sampled_at")
+    if type(stamp) not in (int,float) or not 0 <= stamp <= sys.float_info.max:
+        stamp = result["sampled_at"] = None
+    state = result.get("state")
+    if state != "live":
+        result["state"] = state if state in ("stale","unavailable") else "unknown"
+        return result
+    result["state"] = "unknown"
+    if stamp is None or stamp > now + 5:
+        return result
+    if stamp < now - 15:
+        result["state"] = "stale"
+        return result
+    values = source.get("value")
+    if not isinstance(values, list):
+        return result
+    ids, devices = set(), []
+    for row in values:
+        if not isinstance(row, dict):
+            return result
+        identity, name = row.get("device_id"), row.get("name")
+        if not all(isinstance(s, str) and len(s)<=128 and s.strip() for s in (identity,name)):
+            return result
+        identity = identity.strip()
+        if identity in ids:
+            return result
+        ids.add(identity)
+        devices.append(_gpu_device(row,identity,name.strip()))
+    result.update(state="live", value=devices)
+    return result
+
+
 def read_telemetry(payload, now):
     """Optional v1 extension. Keep old Managers readable and expire sources separately."""
     ext = payload.get("telemetry")
     if not isinstance(ext, dict) or ext.get("schema") != "neuropolis.telemetry.v1":
         return None
     def fresh(stamp, ttl):
-        return type(stamp) in (float, int) and -5 <= now-stamp <= ttl
+        return type(stamp) in (float, int) and now-ttl <= stamp <= now+5
     if (ext.get("manager_id") != payload.get("manager_id") or
             ext.get("snapshot_utc") != payload.get("generated_at_utc") or not fresh(ext.get("sampled_at"), 30)):
         return None
     if not isinstance(payload.get("control"),dict) or not isinstance(payload["control"].get("slots"),list):
         return None
     result = dict(ext)
-    for name in ("cpu", "gpu"):
-        source = ext.get(name)
-        if isinstance(source, dict) and (source.get("state") != "live" or not fresh(source.get("sampled_at"),15)):
-            result[name] = dict(source, value=None, state="stale" if source.get("state")=="live" else source.get("state"))
+    cpu = ext.get("cpu")
+    if isinstance(cpu, dict) and (cpu.get("state") != "live" or not fresh(cpu.get("sampled_at"),15)):
+        result["cpu"] = dict(cpu, value=None, state="stale" if cpu.get("state")=="live" else cpu.get("state"))
+    if "gpu" in ext:
+        result["gpu"] = _read_gpu(ext["gpu"], now)
     control = payload.get("control") or {}
     allowed = {s.get("slot_id") for s in control.get("slots",[]) if isinstance(s,dict) and isinstance(s.get("slot_id"),str) and s.get("authorized") is True}
     visible = {(s.get("slot_id"),s.get("instance_id")) for s in payload["slots"]

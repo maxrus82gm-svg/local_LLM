@@ -1,0 +1,28 @@
+{
+  "status": "PASS",
+  "scope": "Chrome headless (separate temporary profile)",
+  "tests": [
+    "PASS: two Manager identities, duplicate model IDs, one model list per Manager",
+    "PASS: CPU/disabled CUDA reason, STARTING, correct Manager identity",
+    "PASS: STOPPING and stable owned instance_id",
+    "PASS: pending newer GET cannot discard completed usable status; newer failure wins; late failure cannot invalidate newer success",
+    "PASS: offline, old backend, external replacement, out-of-order snapshots",
+    "PASS: selected instance READY/STOPPING/STARTING/ERROR/STOPPED, stale fail-closed; header outside scroll",
+    "PASS: visible real HTTP fragments before completion, browser_first_fragment_ms=62 (fake model)",
+    "PASS: ordinary chat and explicit thinking off",
+    "PASS: Restart confirmations, ERROR/timeout, stages, exact rebind, 3s success and no duplicate POST",
+    "PASS: automatic top-to-bottom free slot assignment, full capacity draft, manual override",
+    "PASS: distinct runtime IDs share one display name; slot/mode distinguish duplicates; idle Manager visible",
+    "PASS: explicitly empty Manager choice remains a draft after F5; direct submit blocked",
+    "PASS: open-chat refresh cadence 2 GETs in 4.3s, one shared poller",
+    "PASS: dependent Manager/model lists, no silent switch, per-chat F5 persistence"
+  ],
+  "result_fields": [
+    "status",
+    "browser",
+    "tests",
+    "phase_trace",
+    "console_errors"
+  ],
+  "console_errors": []
+}

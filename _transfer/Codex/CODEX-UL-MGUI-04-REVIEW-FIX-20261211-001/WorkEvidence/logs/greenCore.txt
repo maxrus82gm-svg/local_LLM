@@ -1,0 +1,12 @@
+test_instance_binding_grants_and_units (test_engine_telemetry.TelemetryContract.test_instance_binding_grants_and_units) ... ok
+test_rf02_ambiguous_hardware_identity_invalidates_gpu_only (test_engine_telemetry.TelemetryContract.test_rf02_ambiguous_hardware_identity_invalidates_gpu_only) ... ok
+test_rf03_native_partial_nvml_stays_separate_from_wddm (test_engine_telemetry.TelemetryContract.test_rf03_native_partial_nvml_stays_separate_from_wddm) ... ok
+test_slow_driver_does_not_block_cpu_or_duplicate_readers (test_engine_telemetry.TelemetryContract.test_slow_driver_does_not_block_cpu_or_duplicate_readers) ... ok
+test_stale_and_driver_failure_have_no_live_values (test_engine_telemetry.TelemetryContract.test_stale_and_driver_failure_have_no_live_values) ... ok
+test_two_cards_same_name_keep_ids_and_unknowns (test_engine_telemetry.TelemetryContract.test_two_cards_same_name_keep_ids_and_unknowns) ... ok
+test_zero_devices_and_indirect_display (test_engine_telemetry.TelemetryContract.test_zero_devices_and_indirect_display) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.015s
+
+OK

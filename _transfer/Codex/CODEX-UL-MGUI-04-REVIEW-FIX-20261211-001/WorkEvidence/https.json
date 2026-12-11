@@ -1,0 +1,91 @@
+{
+  "status": "PASS",
+  "scope": "synthetic loopback; real GET handler, mocked hardware/control; no installed runtime",
+  "cases": [
+    {
+      "id": "DESKTOP-REAL-HANDLER",
+      "status": "PASS"
+    },
+    {
+      "id": "AUTHORIZED-EXACT-SLOT",
+      "status": "PASS"
+    },
+    {
+      "id": "GPU-RAM-PROJECTION",
+      "status": "PASS"
+    },
+    {
+      "id": "CLIENT-SAME-AUTHORITATIVE-STATE",
+      "status": "PASS"
+    },
+    {
+      "id": "BAD-TOKEN",
+      "status": "PASS"
+    },
+    {
+      "id": "WRONG-MANAGER",
+      "status": "PASS"
+    },
+    {
+      "id": "WRONG-VIEWER",
+      "status": "PASS"
+    },
+    {
+      "id": "WRONG-CA",
+      "status": "PASS"
+    },
+    {
+      "id": "WRONG-TLS-SAN",
+      "status": "PASS"
+    },
+    {
+      "id": "PROFILE-REJECTION-NO-REQUEST",
+      "status": "PASS"
+    },
+    {
+      "id": "GRANT-RELOAD-REDACTION",
+      "status": "PASS"
+    },
+    {
+      "id": "SOURCE-ALLOWLIST",
+      "status": "PASS"
+    },
+    {
+      "id": "REDIRECT-NOT-FOLLOWED",
+      "status": "PASS"
+    },
+    {
+      "id": "REJECT-OVERSIZE",
+      "status": "PASS"
+    },
+    {
+      "id": "REJECT-MALFORMED",
+      "status": "PASS"
+    },
+    {
+      "id": "REJECT-INVALID_UTF8",
+      "status": "PASS"
+    },
+    {
+      "id": "REJECT-WRONG_TYPE",
+      "status": "PASS"
+    },
+    {
+      "id": "REJECT-TRUNCATED",
+      "status": "PASS"
+    },
+    {
+      "id": "WALL-DEADLINE",
+      "status": "PASS"
+    },
+    {
+      "id": "RECOVERY-NEXT-SAMPLE",
+      "status": "PASS"
+    },
+    {
+      "id": "EPHEMERAL-TEST-DIRECTORY-REMOVED",
+      "status": "PASS"
+    }
+  ],
+  "count": 21
+}

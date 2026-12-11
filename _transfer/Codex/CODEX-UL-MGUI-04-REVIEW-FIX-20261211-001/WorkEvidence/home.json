@@ -1,0 +1,60 @@
+[
+  {
+    "event": "multi-manager",
+    "manager_count": 2,
+    "cpu": {
+      "model": "12th Gen Intel(R) Core(TM) i5-12400F",
+      "physical_cores": 6,
+      "logical_threads": 12,
+      "utilization_pct": 29.08
+    },
+    "ram": {
+      "total_gib": 31.83,
+      "available_gib": 10.09,
+      "used_gib": 21.74
+    },
+    "gpu": [
+      {
+        "name": "NVIDIA GeForce RTX 3070 Ti",
+        "id_scope": "hardware",
+        "utilization_source": "NVML",
+        "vram_total_bytes": 8589934592,
+        "vram_used_bytes": 4252282880,
+        "vram_free_bytes": 4337651712,
+        "dedicated_total_bytes": 8406433792,
+        "dedicated_used_bytes": 4081504256,
+        "dedicated_free_bytes": 4324929536,
+        "shared_limit_bytes": 17087787008,
+        "shared_used_bytes": 235974656,
+        "utilization_pct": 20,
+        "temperature_c": 39,
+        "memory_source": "NVML"
+      }
+    ],
+    "sample_times": [
+      null,
+      1797006971.459009,
+      1797006974.4667785,
+      1797006977.4880805
+    ]
+  },
+  {
+    "event": "system-reference",
+    "threads": 12,
+    "available_gib": 10.012397766113281,
+    "ram_gib": 31.82848358154297,
+    "cores": 6,
+    "load_pct": 36,
+    "nvidia_smi": [
+      {
+        "total_mib": 8192.0,
+        "used_mib": 3842.0,
+        "load_pct": 15.0,
+        "temp_c": 39.0
+      }
+    ]
+  },
+  {
+    "event": "fast-read-and-revocation"
+  }
+]

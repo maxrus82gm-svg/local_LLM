@@ -1,0 +1,57 @@
+{
+  "status": "PASS",
+  "physical_hosts": 1,
+  "managers": [
+    {
+      "manager": "instrument-0",
+      "online": true,
+      "matched_manager": true,
+      "cpu": "12th Gen Intel(R) Core(TM) i5-12400F",
+      "cpu_readback": true,
+      "ram_total_gib": 31.83,
+      "ram_installed_gib": 32,
+      "ram_readback": true,
+      "source_age_s": 8.255509614944458,
+      "gpu": [
+        {
+          "name": "NVIDIA GeForce RTX 3070 Ti",
+          "matched_device": true,
+          "source": "NVML",
+          "bytes": [
+            8589934592,
+            4186296320,
+            4403638272
+          ],
+          "tuple_readback": true,
+          "identity_readback": true
+        }
+      ]
+    },
+    {
+      "manager": "instrument-1",
+      "online": true,
+      "matched_manager": true,
+      "cpu": "12th Gen Intel(R) Core(TM) i5-12400F",
+      "cpu_readback": true,
+      "ram_total_gib": 31.83,
+      "ram_installed_gib": 32,
+      "ram_readback": true,
+      "source_age_s": 8.252841711044312,
+      "gpu": [
+        {
+          "name": "NVIDIA GeForce RTX 3070 Ti",
+          "matched_device": true,
+          "source": "NVML",
+          "bytes": [
+            8589934592,
+            4186296320,
+            4403638272
+          ],
+          "tuple_readback": true,
+          "identity_readback": true
+        }
+      ]
+    }
+  ],
+  "exceptions": []
+}

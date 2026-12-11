@@ -1,0 +1,213 @@
+{
+  "observedExpanded": "false",
+  "trace": [
+    {
+      "ms": 3180,
+      "event": "initial",
+      "width": 1304,
+      "narrow": false,
+      "expanded": "true",
+      "collapsed": false
+    },
+    {
+      "ms": 3203.300000011921,
+      "event": "resize",
+      "width": 1120,
+      "narrow": false,
+      "expanded": "true",
+      "collapsed": false
+    },
+    {
+      "ms": 3364.100000023842,
+      "event": "before-click",
+      "width": 1120,
+      "narrow": false,
+      "expanded": "true",
+      "collapsed": false
+    },
+    {
+      "ms": 3364.100000023842,
+      "event": "after-click",
+      "width": 1120,
+      "narrow": false,
+      "expanded": "false",
+      "collapsed": true
+    },
+    {
+      "ms": 3364.2000000476837,
+      "event": "aria-mutation",
+      "width": 1120,
+      "narrow": false,
+      "expanded": "false",
+      "collapsed": true
+    },
+    {
+      "ms": 3411.800000011921,
+      "event": "before-click",
+      "width": 1120,
+      "narrow": false,
+      "expanded": "false",
+      "collapsed": true
+    },
+    {
+      "ms": 3411.800000011921,
+      "event": "after-click",
+      "width": 1120,
+      "narrow": false,
+      "expanded": "true",
+      "collapsed": false
+    },
+    {
+      "ms": 3411.900000035763,
+      "event": "aria-mutation",
+      "width": 1120,
+      "narrow": false,
+      "expanded": "true",
+      "collapsed": false
+    },
+    {
+      "ms": 3652.100000023842,
+      "event": "resize",
+      "width": 840,
+      "narrow": false,
+      "expanded": "true",
+      "collapsed": false
+    },
+    {
+      "ms": 3805,
+      "event": "resize",
+      "width": 720,
+      "narrow": true,
+      "expanded": "true",
+      "collapsed": false
+    },
+    {
+      "ms": 3805.100000023842,
+      "event": "aria-mutation",
+      "width": 720,
+      "narrow": true,
+      "expanded": "false",
+      "collapsed": true
+    },
+    {
+      "ms": 3805.100000023842,
+      "event": "media-change",
+      "width": 720,
+      "narrow": true,
+      "expanded": "false",
+      "collapsed": true
+    },
+    {
+      "ms": 3961.2000000476837,
+      "event": "resize",
+      "width": 840,
+      "narrow": false,
+      "expanded": "false",
+      "collapsed": true
+    },
+    {
+      "ms": 3961.2000000476837,
+      "event": "aria-mutation",
+      "width": 840,
+      "narrow": false,
+      "expanded": "true",
+      "collapsed": false
+    },
+    {
+      "ms": 3961.2000000476837,
+      "event": "media-change",
+      "width": 840,
+      "narrow": false,
+      "expanded": "true",
+      "collapsed": false
+    },
+    {
+      "ms": 3967.5,
+      "event": "resize",
+      "width": 560,
+      "narrow": true,
+      "expanded": "true",
+      "collapsed": false
+    },
+    {
+      "ms": 4008,
+      "event": "aria-mutation",
+      "width": 560,
+      "narrow": true,
+      "expanded": "false",
+      "collapsed": true
+    },
+    {
+      "ms": 4114.100000023842,
+      "event": "resize",
+      "width": 533,
+      "narrow": true,
+      "expanded": "false",
+      "collapsed": true
+    },
+    {
+      "ms": 4117.700000047684,
+      "event": "resize",
+      "width": 400,
+      "narrow": true,
+      "expanded": "false",
+      "collapsed": true
+    },
+    {
+      "ms": 4255.5,
+      "event": "resize",
+      "width": 800,
+      "narrow": false,
+      "expanded": "false",
+      "collapsed": true
+    },
+    {
+      "ms": 4259.700000047684,
+      "event": "before-click",
+      "width": 720,
+      "narrow": true,
+      "expanded": "false",
+      "collapsed": true
+    },
+    {
+      "ms": 4259.700000047684,
+      "event": "after-click",
+      "width": 720,
+      "narrow": true,
+      "expanded": "true",
+      "collapsed": false
+    },
+    {
+      "ms": 4259.800000011921,
+      "event": "aria-mutation",
+      "width": 720,
+      "narrow": true,
+      "expanded": "true",
+      "collapsed": false
+    },
+    {
+      "ms": 4268.300000011921,
+      "event": "resize",
+      "width": 720,
+      "narrow": true,
+      "expanded": "true",
+      "collapsed": false
+    },
+    {
+      "ms": 4268.300000011921,
+      "event": "aria-mutation",
+      "width": 720,
+      "narrow": true,
+      "expanded": "false",
+      "collapsed": true
+    },
+    {
+      "ms": 4268.300000011921,
+      "event": "media-change",
+      "width": 720,
+      "narrow": true,
+      "expanded": "false",
+      "collapsed": true
+    }
+  ]
+}

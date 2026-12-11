@@ -1,0 +1,13 @@
+historical child exit 0 private_acl False frame lines []
+historical descriptor directory True owner_literal_match True owner_admin_group False protected True aces 2 literal_user_ace True
+historical descriptor directory False owner_literal_match True owner_admin_group False protected False aces 2 literal_user_ace True
+historical descriptor directory False owner_literal_match True owner_admin_group False protected False aces 2 literal_user_ace True
+historical descriptor directory False owner_literal_match True owner_admin_group False protected False aces 2 literal_user_ace True
+historical descriptor directory True owner_literal_match True owner_admin_group False protected True aces 2 literal_user_ace True
+historical descriptor directory False owner_literal_match True owner_admin_group False protected False aces 2 literal_user_ace True
+baseline native profile read/lock/write/reopen PASS
+elevated False
+baseline ordinary allowed True expected True
+baseline system_alias allowed False expected True
+baseline administrator_rid allowed True expected True
+baseline other_owner allowed False expected False

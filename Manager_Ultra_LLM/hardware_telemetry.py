@@ -188,12 +188,18 @@ def graphics():
                 counter = engines.setdefault(lid,{})
                 counter[engine] = counter.get(engine,0.)+value
     rows = []
+    device_ids = set()
     for luid,name,total,shared_limit in devices:
         pci, kind = properties(luid)
         if kind is not None and (kind & 0x44 or not kind & (1|0x800)):
             continue  # WDDM software, indirect display or non-rendering adapter
         nv = vendor.get(pci,{})
-        row = dict(windows_luid=f'{luid:016x}',device_id=nv.get('uuid') or ('pci-%02x:%02x.%x' % pci if pci else f'luid-{luid:016x}'), id_scope='hardware' if nv.get('uuid') else ('bus_location' if pci else 'windows_session'),
+        device_id = nv.get('uuid') or ('pci-%02x:%02x.%x' % pci if pci else f'luid-{luid:016x}')
+        if device_id in device_ids or not name.strip():
+            # A partial list would undercount the Manager total.
+            return None
+        device_ids.add(device_id)
+        row = dict(windows_luid=f'{luid:016x}',device_id=device_id, id_scope='hardware' if nv.get('uuid') else ('bus_location' if pci else 'windows_session'),
                    name=name, dedicated_total_bytes=total, shared_limit_bytes=shared_limit,
                    utilization_pct=nv.get('utilization_pct'), temperature_c=nv.get('temperature_c'))
         for key in paths:
@@ -226,7 +232,7 @@ class Source:
     def collect(self, start, stamp):
         try:
             data = self.reader()
-            state = 'live'
+            state = 'unknown' if data is None else 'live'
         except Exception:
             data, state = None, 'unavailable'
         with self.lock:

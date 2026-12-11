@@ -1,0 +1,30 @@
+{
+  "head": "44c064f4e735319ae3d402a83711a43869728ce8",
+  "branch": "GPT_2_local",
+  "parents": [
+    "326a9ad651572f3be7ee49b04d52a7739045b543",
+    "9322076ab04edfbcd71d9cb7a6ec28d6dcf982ae"
+  ],
+  "dirty": [
+    " M Documents/05_Реестр_задач.md",
+    " M \"Documents/07_Задачи Codex.md\"",
+    " M Documents/09_История_задач.md",
+    " M Documents/13_Тактический_контекст.md",
+    " M \"Documents/25_Реестр программных тестов.md\"",
+    " M \"Documents/26.1_Рабочий план графического Manager.md\"",
+    " M \"Documents/26_Графический интерфейс Нейрополис Manager.md\""
+  ],
+  "utc": "2026-12-11T16:27:21.050751+00:00",
+  "docs": {
+    "Documents/000_Задачи для агента.md": "73e31af076dea5022478d54eca13c83a7a3a0a358dc5cd9bec50cdfb34cabc05",
+    "Documents/00_Старт.md": "9c3d454f04e5a54da19621110e6c53aac0cedc6b198a9309982f65911c5ebff0",
+    "Documents/05_Реестр_задач.md": "68c7ed5c46cf4d1c640540f87d1703a1f6b0823962743295bb46b30c78737fa6",
+    "Documents/07_Задачи Codex.md": "a59f6ad327b1bc7675547d58135db1b5c206be9c78f2f38c6f53ce1a6dae72bb",
+    "Documents/09_История_задач.md": "71a49d3f5db410db7b2c3ae6e5ec99584b166a56772bd005b47cce8629956615",
+    "Documents/13_Тактический_контекст.md": "092876f56ef16a247544e75c7428caed606873be8cc818bfc8716d9dfdd02edd",
+    "Documents/25_Реестр программных тестов.md": "7f7ea2b16a1d62fc7cd482fbaa0375c497b2500421634a2283b69626661d2281",
+    "Documents/26.1_Рабочий план графического Manager.md": "af4a65b5e82f311f039d5aed06f00a9dfae4bbf5e88153eda8bcd49e3bb01ffd",
+    "Documents/26_Графический интерфейс Нейрополис Manager.md": "081cb54b16fd306128ffa3c8e3857b5e1bafadd1de19e281fdad61da83afb2b2",
+    "Documents/27_Блокировка.md": "d7c909b1045e1c1cf4a23de20827fa3296aecef48e41a2cee19a1a3410d5658a"
+  }
+}

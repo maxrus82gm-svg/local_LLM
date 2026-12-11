@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "<WORKSPACE>\Test\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/check-workflow.py", line 16, in <module>
+    step_for('test_browser_'+test)
+  File "<WORKSPACE>\Test\CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/check-workflow.py", line 12, in step_for
+    assert len(matched)==1,script+' requires one executable step with propagated exit'
+           ^^^^^^^^^^^^^^^
+AssertionError: test_browser_telemetry_source requires one executable step with propagated exit

@@ -1,0 +1,10 @@
+{"phase_trace":[{"stage":"fixture_listening","ms":1797006961583},{"stage":"chrome_spawned","ms":1797006961590},{"stage":"devtools_port_ready","ms":1797006963051},{"stage":"cdp_connected","ms":1797006963071},{"stage":"runtime_enabled","ms":1797006963423}],"chrome_exit":null,"js_errors":[]}
+file:///<WORKSPACE>/Test/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/source/Client_Ultra_LLM/test_browser_control_stream.mjs:139
+    throw Error('DOM deadline: '+description+' '+JSON.stringify({elapsed_ms:Math.round(performance.now()-started),
+          ^
+
+Error: DOM deadline: document.querySelectorAll(".manager").length===2 {"elapsed_ms":12036,"diagnostic":{"ready":"complete","manager_cards":0,"chat_cards":0,"ready_chat_models":[],"asset_js":false},"chrome_exit":null,"js_errors":[]}
+    at until (file:///<WORKSPACE>/Test/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/source/Client_Ultra_LLM/test_browser_control_stream.mjs:139:11)
+    at async file:///<WORKSPACE>/Test/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/source/Client_Ultra_LLM/test_browser_control_stream.mjs:142:3
+
+Node.js v22.20.0

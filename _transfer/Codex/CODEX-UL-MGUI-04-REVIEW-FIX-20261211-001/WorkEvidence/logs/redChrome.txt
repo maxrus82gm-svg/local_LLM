@@ -1,0 +1,10 @@
+file:///<WORKSPACE>/Client_Ultra_LLM/browser_qa_helpers.mjs:43
+      if(r.exceptionDetails)throw Error(JSON.stringify(r.exceptionDetails));return r.result.value;};
+                                  ^
+
+Error: {"exceptionId":1,"text":"Uncaught (in promise) TypeError: Cannot read properties of null (reading 'name')","lineNumber":437,"columnNumber":59,"scriptId":"4","stackTrace":{"callFrames":[{"functionName":"","scriptId":"4","url":"http://127.0.0.1:57639/client.js","lineNumber":436,"columnNumber":58},{"functionName":"makeManager","scriptId":"4","url":"http://127.0.0.1:57639/client.js","lineNumber":436,"columnNumber":49},{"functionName":"render","scriptId":"4","url":"http://127.0.0.1:57639/client.js","lineNumber":524,"columnNumber":16},{"functionName":"readStatus","scriptId":"4","url":"http://127.0.0.1:57639/client.js","lineNumber":570,"columnNumber":6}]},"exception":{"type":"object","subtype":"error","className":"TypeError","description":"TypeError: Cannot read properties of null (reading 'name')\n    at http://127.0.0.1:57639/client.js:437:59\n    at Array.map (<anonymous>)\n    at makeManager (http://127.0.0.1:57639/client.js:437:50)\n    at render (http://127.0.0.1:57639/client.js:525:17)\n    at readStatus (http://127.0.0.1:57639/client.js:571:7)","objectId":"-7954374843578793050.2.1"}}
+    at Object.evaluate (file:///<WORKSPACE>/Client_Ultra_LLM/browser_qa_helpers.mjs:43:35)
+    at async phase (file:///<WORKSPACE>/Client_Ultra_LLM/test_browser_telemetry_source.mjs:64:5)
+    at async file:///<WORKSPACE>/Client_Ultra_LLM/test_browser_telemetry_source.mjs:70:13
+
+Node.js v22.20.0

@@ -408,6 +408,63 @@ function modelList(container, slots, disk, manager) {
   wrapper.append(note);
   container.append(wrapper);
 }
+const gpuByteCount = n => Number.isSafeInteger(n) && n >= 0;
+const gpuStateText = {unknown:"GPU · нет достоверных данных", stale:"GPU · данные устарели",
+  unavailable:"GPU · источник недоступен"};
+function displayGpuMemory(device) {
+  // Current Client supplies provenance. Older telemetry rows can carry just the raw counters.
+  const permitted = device.memory_source===undefined ? ["NVML","WDDM"] : [device.memory_source];
+  for (const source of permitted) {
+    if (source!=="NVML" && source!=="WDDM") continue;
+    const prefix=source==="NVML"?"vram":"dedicated";
+    const [total,used,free]=["total","used","free"].map(k=>device[prefix+"_"+k+"_bytes"]);
+    if ([total,used,free].every(gpuByteCount) && used<=total-free) {
+      return "VRAM "+source+" "+formatNumber(used/2**30)+" / "+formatNumber(total/2**30)+
+        " GiB · свободно "+formatNumber(free/2**30)+" GiB";
+    }
+  }
+  return "VRAM —";
+}
+function gpuTelemetrySummary(source) {
+  const group=node("span","manager-memory-summary");
+  function absent(state) {
+    group.dataset.gpuState=state;
+    group.textContent=gpuStateText[state];
+    return group;
+  }
+  if (source?.state!=="live") return absent(["unavailable","stale"].includes(source?.state)?source.state:"unknown");
+  const now=Date.now()/1000, stamp=source.sampled_at;
+  if (!Number.isFinite(stamp) || stamp<0 || stamp>now+5) return absent("unknown");
+  if (now-stamp>15) return absent("stale");
+  if (!Array.isArray(source.value)) return absent("unknown");
+  const ids=new Set();
+  for (const device of source.value) {
+    if (!device || typeof device!=="object" || Array.isArray(device)) return absent("unknown");
+    const {device_id,name}=device;
+    if (![device_id,name].every(v=>typeof v==="string" && v.length<=128 && v.trim())) return absent("unknown");
+    const id=device_id.trim();
+    if (ids.has(id)) return absent("unknown");
+    ids.add(id);
+    const load=device.utilization_pct;
+    const fields=[name.trim()+" ("+id+")", "GPU "+(Number.isFinite(load)&&load>=0&&load<=100?load:"—")+"%",
+      displayGpuMemory(device)];
+    for (const [label,key,limit] of [["WDDM dedicated","dedicated_used_bytes","dedicated_total_bytes"],
+                                     ["shared","shared_used_bytes","shared_limit_bytes"]]) {
+      const value=device[key];
+      if (gpuByteCount(value) && (!gpuByteCount(device[limit]) || value<=device[limit])) {
+        fields.push(label+" "+formatNumber(value/2**30)+" GiB");
+      }
+    }
+    const item=node("span","",fields.join(" · "));
+    item.dataset.deviceId=id;
+    if (group.childNodes.length) group.append(" / ");
+    group.append(item);
+  }
+  group.dataset.gpuState="live";
+  group.dataset.telemetryExpiry=String((stamp+15)*1000);
+  if (!ids.size) group.textContent="GPU · устройства не обнаружены";
+  return group;
+}
 function makeManager(row) {
   const online = row.status === "online";
   const card = node("article", "manager");
@@ -431,17 +488,15 @@ function makeManager(row) {
   if(online&&row.data?.scope==="hardware_only")top.append(node("span","manager-memory-summary","Доступны только показатели оборудования"));
   const telemetry=online?row.data?.telemetry:null;
   if(telemetry?.schema==="neuropolis.telemetry.v1"&&telemetry.manager_id===row.manager_id){
-    for(const source of [telemetry.cpu,telemetry.gpu]){
-      if(source?.state!=="live"||Date.now()/1000-source.sampled_at>15)continue;
-      const label=source===telemetry.cpu ? source.value?.model+" · CPU "+(source.value?.utilization_pct??"—")+"%" :
-        Array.isArray(source.value)?source.value.map(g=>g.name+" · GPU "+(g.utilization_pct??"—")+"% · VRAM "+
-          (Number.isFinite(g.dedicated_used_bytes)?formatNumber(g.dedicated_used_bytes/2**30):"—")+" GiB").join(" / "):"";
-      if(label){
-        const line=node("span","manager-memory-summary",label);
-        line.dataset.telemetryExpiry=String((source.sampled_at+15)*1000);
-        top.append(line);
-      }
+    const cpu=telemetry.cpu, now=Date.now()/1000;
+    if(cpu?.state==="live" && cpu.value && Number.isFinite(cpu.sampled_at) &&
+       cpu.sampled_at>=now-15 && cpu.sampled_at<=now+5){
+      const label=node("span","manager-memory-summary",(cpu.value.model||"CPU")+" · CPU "+
+        (cpu.value.utilization_pct??"—")+"%");
+      label.dataset.telemetryExpiry=String((cpu.sampled_at+15)*1000);
+      top.append(label);
     }
+    if(telemetry.gpu!=null) top.append(gpuTelemetrySummary(telemetry.gpu));
   }
   top.append(node("span", "status-pill" + (online ? "" : " offline"), online ? "● ONLINE" : "● OFFLINE"));
   card.append(top);
@@ -808,7 +863,12 @@ setInterval(() => {
     renderModelPerformance();
   }
   for(const item of document.querySelectorAll("[data-telemetry-expiry]")){
-    if(Date.now()>Number(item.dataset.telemetryExpiry))item.remove();
+    if(Date.now()<=Number(item.dataset.telemetryExpiry))continue;
+    if(item.dataset.gpuState==="live"){
+      item.dataset.gpuState="stale";
+      item.textContent=gpuStateText.stale;
+      delete item.dataset.telemetryExpiry;
+    }else item.remove();
   }
   if (!statusSampleTime || performance.now()-statusSampleTime>7000) {
     for(const label of document.querySelectorAll(".slot-performance.model-performance-live")) {

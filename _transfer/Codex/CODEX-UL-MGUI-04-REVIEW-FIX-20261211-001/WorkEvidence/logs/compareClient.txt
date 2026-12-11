@@ -1,0 +1,1 @@
+{"status": "PASS", "members": 76, "assets": 4, "bytecode": ["live_client", "web_client"], "zip_sha256": "8b78205ecb5593b030046b3cc43473dde35f72b64d24e9877e49eee18478bd40", "bytes": 10973404}

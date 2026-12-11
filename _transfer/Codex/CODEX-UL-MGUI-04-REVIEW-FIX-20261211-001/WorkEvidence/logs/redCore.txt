@@ -1,0 +1,20 @@
+test_instance_binding_grants_and_units (test_engine_telemetry.TelemetryContract.test_instance_binding_grants_and_units) ... ok
+test_rf02_ambiguous_hardware_identity_invalidates_gpu_only (test_engine_telemetry.TelemetryContract.test_rf02_ambiguous_hardware_identity_invalidates_gpu_only) ... FAIL
+test_rf03_native_partial_nvml_stays_separate_from_wddm (test_engine_telemetry.TelemetryContract.test_rf03_native_partial_nvml_stays_separate_from_wddm) ... ok
+test_slow_driver_does_not_block_cpu_or_duplicate_readers (test_engine_telemetry.TelemetryContract.test_slow_driver_does_not_block_cpu_or_duplicate_readers) ... ok
+test_stale_and_driver_failure_have_no_live_values (test_engine_telemetry.TelemetryContract.test_stale_and_driver_failure_have_no_live_values) ... ok
+test_two_cards_same_name_keep_ids_and_unknowns (test_engine_telemetry.TelemetryContract.test_two_cards_same_name_keep_ids_and_unknowns) ... ok
+test_zero_devices_and_indirect_display (test_engine_telemetry.TelemetryContract.test_zero_devices_and_indirect_display) ... ok
+
+======================================================================
+FAIL: test_rf02_ambiguous_hardware_identity_invalidates_gpu_only (test_engine_telemetry.TelemetryContract.test_rf02_ambiguous_hardware_identity_invalidates_gpu_only)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<WORKSPACE>\Manager_Ultra_LLM\test_engine_telemetry.py", line 65, in test_rf02_ambiguous_hardware_identity_invalidates_gpu_only
+    self.assertIsNone(graphics())
+AssertionError: [{'windows_luid': '0000000000000001', 'device_id': 'same', 'id_scope': 'hardware', 'name': 'Twin', 'dedicated_total_bytes': 8, 'shared_limit_bytes': 20, 'utilization_pct': None, 'temperature_c': None, 'dedicated_used_bytes': None, 'shared_used_bytes': None, 'utilization_source': None, 'dedicated_free_bytes': None, 'vram_total_bytes': None, 'vram_used_bytes': None, 'vram_free_bytes': None}, {'windows_luid': '0000000000000002', 'device_id': 'same', 'id_scope': 'hardware', 'name': 'Twin', 'dedicated_total_bytes': 10, 'shared_limit_bytes': 20, 'utilization_pct': None, 'temperature_c': None, 'dedicated_used_bytes': None, 'shared_used_bytes': None, 'utilization_source': None, 'dedicated_free_bytes': None, 'vram_total_bytes': None, 'vram_used_bytes': None, 'vram_free_bytes': None}] is not None
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.016s
+
+FAILED (failures=1)

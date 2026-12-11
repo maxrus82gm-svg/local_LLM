@@ -1,0 +1,1042 @@
+[
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/archive-negative.json",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "5e08ff0f8a267817ac4655bda942f6a1f255e58569a759c096236008f01cd46d",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/armQA-package.json",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "f31a828c8867cd57a5059931c89cce0f9445b92b4cb77b097597978ddd9cb007",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/client-package.json",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "96dbb3dd9afafb7ef0bea3a37c9815f6e285774e3e70fda2ab40c10f5897f601",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/client-regression.json",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "65264f6ec421b2bfbb6e4dfb22a75a13323857b40e240894323265ff1024495f",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/entry.json",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "e67ca90cd4216b3e0dd7d92f88f17452678643c33ee25c9efdece731d9fa8d05",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/handoff.json",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "64be4c5968c5d2ebf6f7f6aef2ca3a3485b62a40d789bec949c06c6aa03fee99",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/home.json",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "4d9fd8abc16cd694b46e0415f2857de73539c798a21e56a24b09486d88a7b9b9",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/home2.json",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "391e8548e977918e925a18bb5c6240def192e3f4f4cb53fe9f5383160293b208",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/hosted.json",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "d570f01587ecba61c5a58a179d4315e34bf8ee6596b5ea4cde3edfa47db75794",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/https.json",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "75c17b1bdac271b4e797da83c187c29b9b8486d6515c1b05a1dfcfeaa62b0396",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/log-index.json",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "54385883bf1e13b7128560cc085c0aa4ec330cd16e2edc86fed2c456b0effd68",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/logs/armStatic.txt",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/logs/baseClient.txt",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "0f54202a217e4fccfae035fb08c2d745ccf7b7d65d956fc5f4d85e34aded19e7",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/logs/baseCore.txt",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "5e75880d0e14b3260974bcb38a881b93622630dd1da87283814867dfb1f10aea",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/logs/baseNode.txt",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "938c4bfcd1928a708ffe38a813843b3f1aa67981ec9a9d9a7ed9173906c232f3",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/logs/browserSyntax.txt",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/logs/buildArm.txt",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "a17ab9b7423f4ac791eeaeff24573f78a332ade66f8b48dbd080a299dbff95da",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/logs/buildClient.txt",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "0c545014cecd2f39cdd418236ff18b9b3d976d15dd75cb1d62368255e3edacaf",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/logs/buildX64.txt",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "ec2fa54c5fef94f1ee757b9abbe2bd489ad0e4bae0fa9106a4c3ca3cbdc6d360",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/logs/chromeControl2.txt",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "e23f766ebad60ae2795b44ae8b260ce0489b2d21fad022aa053ab8b58eb41fd3",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/logs/chromeControlMirrorRepeat.txt",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "6e8be1e81ba1850fd5966e3b22b6e21e7f4c16eac4e32cca9b724bf641e72932",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/logs/chromecontrolstream.txt",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "94d8c32a923ee4097ee07b2b04f28312fe6f17fee16b4989609d4f3ebd770587",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/logs/chromeFinal.txt",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "af23df7c37b5d9774dc82d91dc710320f2ceb09516060c24532f2d091cb48106",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/logs/chromeindependentchats.txt",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "be490b668eaeb92918f950234988b409bba0bf1492e51ffceec145d5a4db66f1",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/logs/chromeSlotsRepeat.txt",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "5ec8cfe2e1615a7c0fff8e863a7d0762289f21b1467ec9c6e43d1afa281ab8fe",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/logs/chromeslotssource.txt",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "5ec8cfe2e1615a7c0fff8e863a7d0762289f21b1467ec9c6e43d1afa281ab8fe",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/logs/chromestreamsource.txt",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "f0bdf8e43fd4bb2c5d728eeb69a783f9817be29ce6473810933af88838572be1",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/logs/chromestudiobridge.txt",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "a13521913c3721df96c4b1d597c1c3aa0ba16814d037199c881e1300e264c4f1",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/logs/chromeTelemetryRepeat.txt",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "af23df7c37b5d9774dc82d91dc710320f2ceb09516060c24532f2d091cb48106",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/logs/compareClient.txt",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "bb54b09801b5862c4549a2d785119e038f78974d480b48cd62e74a57a1e3feed",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/logs/compareManager.txt",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "0408fb1ad153e44517ad0aadb2a9961255b47bc2d843e8c18ffc9b08329a0163",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/logs/corePreflight.txt",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "4f861107d05bd397fb11b690efaa16332c63a16222e142fb39f456067430f85c",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/logs/desktopSyntax.txt",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "2b60b3bd51e23ebed5c0795400786cfd092235f29f38fd72a3a2b7309bd8dcab",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/logs/electronBase.txt",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "6ac4270af6f94ba324703c9859d26ff1158b98dfda0dd126664ab13d066393a8",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/logs/electronUI.txt",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "f09a84d20708f46a776f3c053bc8a2d52ee7884b6444010c4c5c08d34c54bea0",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/logs/electronUI2.txt",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "90adbbabd8b179436a5e20a254c717f2364f61a1fc13c8b7d1a99c5016248510",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/logs/electronUI3.txt",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "beb9940e808edde075217c9d1c4c7951fa302b9ae06fc6179d65efdc4ece9271",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/logs/electronUI4.txt",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "f95bb48497356379cb5226a0402db24e07bba475243f085d5d106c225f364023",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/logs/fullClient.txt",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "2ac954c28c5b769f2760ad515ba14ed23020ef1abe8cf07aaa7a5c63845b4202",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/logs/fullGate.txt",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "a1aec79e891a13c95332351be3af6fc523ebbf672c470a79102746752089467c",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/logs/fullHttps.txt",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "43c09df3eae51964f9452dd5e1c3b8f2113fc6284800c603c2742d9759e78cd1",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/logs/fullManager.txt",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "103fdde851efeb2ce1039283b8808e29afd909ea7f0240d9c0560663045de314",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/logs/fullNode.txt",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "323b49fa60e79f0c52e875d00591151d36e0a190b483f3746783f3ba6f922c9c",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/logs/greenChrome.txt",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "6f14b9d93deea06f049a08df19b1834220dbeee293deb191b5a415531e6be63d",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/logs/greenChrome2.txt",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "af23df7c37b5d9774dc82d91dc710320f2ceb09516060c24532f2d091cb48106",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/logs/greenClient.txt",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "477bb3aae91ac18f548d9e91ca2061aae08660d553d403281eb4c215a6388e02",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/logs/greenCore.txt",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "d6c2e2472e2a3e1337d9abf2871109edd80eae18d29fccb132b825ede0f48a46",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/logs/greenNode.txt",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "3fbb016617db181d1ebb12f86ef8c16fa58a77cb2d36d90566854fa1d0a40787",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/logs/greenWorkflow.txt",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "b5b1d7f49212703fa83a04d17ee7e3499388712eb5e5c6ddb4b35e54f05789f8",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/logs/historic.txt",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "912f459fbdb5b6237008fb51cc83cde3e13a00bac4081993d8a85a4285ac6271",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/logs/homeDom.txt",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "91a290c3dc9191eb909810a88ee152cd84788cd36c475cbb21f9ecb51db169cf",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/logs/homeDom2.txt",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "939f688f9a0dbe24b52b5d056d2699ac3f62a0a7d9c26ea04210e945e2d10dd0",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/logs/homeDom3.txt",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "ac65ad104a4a82ee7eb4d90b939df129cb08b81930a9b9a2003ad78087549cdb",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/logs/homePair.txt",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "dfe2f44362c03202c40ff5a23a90b64065b406d150b5a74d3853f4e1426112a5",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/logs/homeRepeat.txt",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "c313c23328a758c3f8f4f80fefeb369742498a730d5c85a63adb2d0e0c4cad61",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/logs/httpsRepeat.txt",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "659214718fcf6db14d8a455a31910915f0907fe7061a279ffe2761c62076dd71",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/logs/negativeControls.txt",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/logs/packagedCore.txt",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "1b1f2644d3dd1750e3b0dbc072085b7766bb77e36409e5e47c3db09337b281a5",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/logs/psParser.txt",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/logs/redChrome.txt",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "b3b2f6ae3419e192d3d4432042df16e23df7205bbc8061690370d23a58f5bff5",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/logs/redChromeFinal.txt",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "d98282a319267db343e6bae1571e057b01d13a14c626390d5583c642c4d4aeb4",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/logs/redClient.txt",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "2f8cc2a8ab794c7f358ef326fca11c13f354a125ebda3b7cb880c8c5d6009858",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/logs/redCore.txt",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "9f494e8f5b0507d0bcfa900c0dcae71556781d1ee09c96ca554dcc0e708f2beb",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/logs/redNode.txt",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "2b7a4a448711ed9c166a0c3f6c97b6d191677e35b1a6ac1c65199162a2a0d88f",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/logs/redWorkflow.txt",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "79a5c3e480d7350239a64da0b7dec171540bc94b48b40acbb5cebaae2567d17d",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/logs/replayBase.txt",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "162aa5b644bbd40ee05642db03bdb0b99ada77dcd274f923f873394991166d53",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/logs/stabilityProposal1.txt",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "be41baf0267af0e444af2e404b742a7bcf0bc65376f4a3d417f90c2607b645ff",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/logs/stabilityProposal2.txt",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "eca8a922e1fd0bb06ba1cb4c1c3b6fbdc04a5a321e30e11600172b13e919d3f2",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/logs/stabilityProposal3.txt",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "a9c382dad6958aa445488e885ef21f43826c048a2d6d73865120208fd3210322",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/logs/syntax.txt",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "3d59246a0ed13882b6880d385506ec2cbff8554234e343a59a5bf0e5e237f81b",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/logs/tamper.txt",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/logs/uiTraceBase.txt",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "cf48a1e73ffe8fe92768bb518127cce248c8523c8851e49f980b8d9b74512370",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/logs/uiTraceCandidate.txt",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "ea473be0d9cdb190739e6815ab87dc14902d92ce8d2356b66f3510311a993501",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/manager-packages.json",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "04c6f03b937c07a95fe903d64d52c76126062046a2f81faa0afdc4114241f766",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/manager-regression.json",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "cf13b1716a676882a47ab4bf065b27c6c5158f2175923b576c80adf49f78392c",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/negative-controls.json",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "6f0ffc1245c1fe67468cc287bf1738780489e15e64e4de6544921948fe0f691b",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/packaged-dom.json",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "4a37b27abe6be56c27f356e9ded63561f41ec22a7d17bb7bdc22a90d015ac6d0",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/proposed1-package.json",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "5be6420409912c48d1c44944641079c6a737281bf52155cb802e76229cab6d4b",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/proposed1-ui.json",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "20ecd978c25ae39d9e2a772389827ba4b307ab8f8aba02c973d383c300899888",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/proposed2-package.json",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "5be6420409912c48d1c44944641079c6a737281bf52155cb802e76229cab6d4b",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/proposed2-ui.json",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "ac17266b58a6d2e54607286fce85f7545f4634a86f4dc9cb650cdd8c0e32931c",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/proposed3-package.json",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "f2d533e8adf23a288de8eecb9bfd079ed79379e0751ad1346ea1281d75a87c9f",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/proposed3-ui.json",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "29520026d32e476d3955f43e8ef538c3810ab538c2a002b1a40f78cd999d7b0b",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/registry-append.md",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "05de31e4e66458f17a999fc0923a24692463a978f4e0179ad33961590c681810",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/registry-compatibility.json",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "5c3d52bfbfbd48a1a61c1d8cafbd39c7d6265827c929975c97e5f8f81c53b002",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/registry-proof.json",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "d07214b1e918c30dff68b010050811bdd6c5bce465e40fe3d481bfbc07eff4cf",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/remote-handoff.json",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "7dc0451c8c3f940646c48478e7eff5198f4607fc5752a75b922ad25712743e74",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/resize-base.json",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "781e487416de19c30150c683b6b73a4b7e2ddff21fc0f392d95adca1453a2207",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/resize-candidate.json",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "525b828e0257e47c70fb815d0cdcf98d0d0ce8df102a8e75ad436cb43af90f18",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/retention.json",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "dd04deae4c18c92664f3116f5f716bb07ed2a9030a831bd855d9c57d07e55069",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/traceBase-package.json",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "f086d1418f216763a1a9446b3b1d176447825047b37dc0cd2502a910708cee7c",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/traceBase-ui.json",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "2dc63229a7280c8755ee3f8086d19eb81b4c4eb6b094d55a022d07d2d14a2273",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/traceCandidate-package.json",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "f2d533e8adf23a288de8eecb9bfd079ed79379e0751ad1346ea1281d75a87c9f",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/traceCandidate-ui.json",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "f55bd80a8fdb94a0f00e78a57d576739f1488540276da9ca06b1761a7318cc35",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/ui2-package.json",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "f086d1418f216763a1a9446b3b1d176447825047b37dc0cd2502a910708cee7c",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/ui2-ui.json",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "56ff72f014f877d7c40c1932a76b97b5938ec8691a6c619bd68ad848042ed320",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/ui3-package.json",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "f2d533e8adf23a288de8eecb9bfd079ed79379e0751ad1346ea1281d75a87c9f",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/ui3-ui.json",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "38cfc50f7685203e9c4035dccd59d43dd865e6341f38eaf011c6011a75b332fb",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/ui4-package.json",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "f086d1418f216763a1a9446b3b1d176447825047b37dc0cd2502a910708cee7c",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/ui4-ui.json",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "8e5d92813ca1c5098e9dc1d8e5d2cb321a2d988eb5a1b6913175945f207af7ab",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/uiBase-package.json",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "f2d533e8adf23a288de8eecb9bfd079ed79379e0751ad1346ea1281d75a87c9f",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/uiBase-ui.json",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "0b1d4930349151690fa8a633d72ed84f3caf1dc4a974733b459ddebda81baef9",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/uiFinal-package.json",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "afdf27ce112c7d00ac50614cdc5a87335154eb5856e5616860cb29abfe7afa58",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  },
+  {
+    "task_id": "CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001",
+    "relative_local_path": "_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/WorkEvidence/uiFinal-ui.json",
+    "created_utc": "2026-12-11T17:05:51.167994+00:00",
+    "kind": "test evidence",
+    "sha256": "7a2faf88c650df8eaf7456ca7d9e426b4ba647c24afb3d4e3c773b6f8c1d2bb3",
+    "sanitized": true,
+    "publish_status": "LOCAL ONLY",
+    "cleanup_state": "CLEANUP PENDING"
+  }
+]
