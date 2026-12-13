@@ -104,7 +104,7 @@ Codex работает **на компьютере владельца**, поэ�
 
 ### БЛОК 2 — ПОСЛЕДНИЕ ПЯТЬ ЗАДАЧ (КОРОТКИЙ ИНДЕКС)
 
-- **CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001 · 13.12.** HOME x64, три полных прохода одного ZIP. SUBMITTED / REVIEW PENDING. БЛОК 1.1, №25.
+- **CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001 · 13.12.** №220 TECHNICAL PASS. HOME x64, три полных прохода одного ZIP. Windows Core и Desktop SUCCESS. БЛОКИ 1.1 и 4, №25.
 - **CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001 · 12.12.** RF-01…04 TECHNICAL PASS. Общий статус PARTIAL. Оригинал в №218, строки 71–237, итоги в №09/25.
 - **CODEX-UL-MGUI-04-20261211-001 · 11.12.** Первичная проверка REVISE. Последующая коррекция принята по четырём замечаниям. Оригинал с AMENDMENT 01 в №218, №09.
 - **CODEX-UL-MGUI-PACKAGED-CORE-CI-20261210-001 · 10.12.** Исправление №213 принято технически. Core и Desktop SUCCESS. №09/25.
@@ -114,7 +114,7 @@ Codex работает **на компьютере владельца**, поэ�
 
 ### БЛОК 3 — OPEN / NEXT
 
-**Текущий шаг** — CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001 сдана. Владелец публикует изменения. Координатор сверяет пакет и Windows Core/Desktop на опубликованном SHA, отдельно оценивает стабильность Electron. MGUI-04 PARTIAL, OWNER UX PENDING, RELEASE HOLD. MGUI-05A ожидает решения по MGUI-04 и команды владельца.
+**Текущий шаг** — проверка Electron завершена. Новая задача не назначена. MGUI-04 PARTIAL, OWNER UX PENDING, RELEASE HOLD. До MGUI-05A нужны решение владельца и свежая сверка общего плана. Статус SUBMITTED в 1.1 отражает момент сдачи.
 
 Проверка №213 и hosted CI завершена, см. БЛОК 4. Остаются OWNER UX, полный независимый цикл запуска и остановки, причины прежних тайм-аутов Chrome / первого фрагмента. Далее сохранены отдельные более ранние вопросы.
 
@@ -169,6 +169,15 @@ OWNER benchmark checkpoint: №18 HOME/Server77 compact tables. Verify Colibri a
 - **История/согласование:** №05/07.00/09/13/18 и №00 обновлены одним doc-only №57 в `GPT_2_local`, `main` меняет только владелец. §5.3 publication guard / test protocol продолжают действовать, новых UI изменений нет, OWNER UX NOT REQUIRED.
 
 ### БЛОК 4 — НЕЗАВИСИМАЯ ПРОВЕРКА (ТОЛЬКО КООРДИНАТОР)
+
+## 13.12.2026 — DOC-UL-MGUI-ELECTRON-RESIZE-REVIEW-20261213-001
+
+**CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001 · TECHNICAL PASS.** [№220](https://github.com/maxrus82gm-svg/local_LLM/commit/51d02beea2822bbf80bc8770e30c42869421fca7) 51d02beea2822bbf80bc8770e30c42869421fca7, [Core 49075566330](https://github.com/maxrus82gm-svg/local_LLM/actions/runs/49075566330) и [Desktop 49075566311](https://github.com/maxrus82gm-svg/local_LLM/actions/runs/49075566311) SUCCESS. Изменился только тестовый runner в программном дереве. Из 104 путей отдельно замечен workspace.json Obsidian с изменением активной вкладки и истории. Рабочий UI, Client и Bridge сохранены.
+
+- [Пакет](https://github.com/maxrus82gm-svg/local_LLM/blob/51d02beea2822bbf80bc8770e30c42869421fca7/_transfer/Codex/CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001/README.md) проверен по 100 файлам, исходники и документы 95/95. Оба патча восстановлены на базе №219. Оригинал задания в 1.1 сохранён. Все штатные ID и проверки масштаба остались.
+- AUTHOR REAL HOME x64 PASS. Исходный отказ на шестой проверке подтверждён, в отдельной трассе потеря открытия через 11,6 мс. На одном ZIP три подряд 10/10 UI и 10/10 упаковки. Матрица 13/13, все шесть отрицательных случаев обнаружены.
+- Координатор подтвердил результаты по логам и отдельно проверил поведение функции в модели Node, 16/16. Наблюдение начинается после возврата click. Ограничение синхронного случая описано в №18. Повтор на физическом HOME координатором NOT RUN. Подробности и сохранённые первичные отказы в №09/25.
+- RF-01…RF-04 и стабильность проверки меню технически приняты. OWNER UX PENDING, MGUI-04 PARTIAL, RELEASE HOLD. Новая задача не выдана. LOCAL-PLAN-01 требует повторного чтения на HOME. BLOCK-READ 51d02beea2822bbf80bc8770e30c42869421fca7 / №27 4c0524ef78029ac439837665d91bc3fe6aca3b2c / LEGACY-LIVE-01 и LEGACY-CAPACITY-01 REMOVE PENDING. №000 §5.1.4 проверен. Новых ограничений нет.
 
 ## 12.12.2026 — DOC-UL-MGUI-04-REACCEPT-20261212-001 / CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001
 
