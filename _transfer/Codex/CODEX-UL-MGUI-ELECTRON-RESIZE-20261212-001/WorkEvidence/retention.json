@@ -1,0 +1,9 @@
+{
+  "path": "Test/CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001/retained.json",
+  "bytes": 489544,
+  "sha256": "17b1e893ef47626b25d0001fc23b6672c482bf248739c5df0fa9b04d8bfb1b1c",
+  "cleanup_state": "CLEANUP PENDING",
+  "scope": "local only, private inventory; do not publish raw data",
+  "retained_files": 2455,
+  "retained_bytes": 4176554894
+}

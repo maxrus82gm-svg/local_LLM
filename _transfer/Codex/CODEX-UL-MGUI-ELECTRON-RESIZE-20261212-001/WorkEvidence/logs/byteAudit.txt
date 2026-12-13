@@ -1,0 +1,5 @@
+baseline FAIL 6 UI, 7 package; 885fa55d3ef6e3d8d8ace0351e1e7f144ce0b5ca714ac8e06b31cde8168c58bc fixture byte check PASS
+green1 PASS 10 UI, 10 package; f917abab8f8c81f97f334943d0f1bacb33232724ed13baa73803619baf16c5f5 fixture byte check PASS
+green2 PASS 10 UI, 10 package; f917abab8f8c81f97f334943d0f1bacb33232724ed13baa73803619baf16c5f5 fixture byte check PASS
+green3 PASS 10 UI, 10 package; f917abab8f8c81f97f334943d0f1bacb33232724ed13baa73803619baf16c5f5 fixture byte check PASS
+Trace proof {'late_after_click_ms': 11.6, 'early_before_click_ms': -1.1, 'pointer_open_to_navigation_ms': 101.4, 'controls': 13, 'verified_positives': 7, 'verified_negatives': 6}

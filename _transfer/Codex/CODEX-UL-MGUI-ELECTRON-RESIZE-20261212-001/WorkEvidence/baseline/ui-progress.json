@@ -1,0 +1,1 @@
+{"pid":35040,"active":"MGUI-RESIZE-AND-ZOOM","stages":[{"phase":"main","utc":"2026-12-12T20:41:05.266Z"},{"phase":"electron-ready","utc":"2026-12-12T20:41:05.321Z"},{"phase":"window","utc":"2026-12-12T20:41:05.896Z"}],"completed":["MGUI-NATIVE-SHELL","MGUI-NORMAL-FAIL-CLOSED","MGUI-SECURITY-NEGATIVE","MGUI-NAVIGATION","MGUI-PREVIEW-ISOLATION"],"visible":true,"minimized":false}

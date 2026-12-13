@@ -1,0 +1,69 @@
+{
+  "status": "FAIL",
+  "results": [
+    {
+      "id": "MGUI-NATIVE-SHELL",
+      "status": "PASS",
+      "ms": 3,
+      "detail": {
+        "electron": "45.5.0",
+        "platform": "win32",
+        "arch": "x64",
+        "bounds": {
+          "x": 620,
+          "y": 266,
+          "width": 1320,
+          "height": 860
+        },
+        "icon": {
+          "width": 256,
+          "height": 256
+        }
+      }
+    },
+    {
+      "id": "MGUI-NORMAL-FAIL-CLOSED",
+      "status": "PASS",
+      "ms": 1,
+      "detail": {
+        "disabledOperations": 12
+      }
+    },
+    {
+      "id": "MGUI-SECURITY-NEGATIVE",
+      "status": "PASS",
+      "ms": 218,
+      "detail": {
+        "rendererNode": false,
+        "remoteNavigation": "denied",
+        "popup": "denied",
+        "network": "denied"
+      }
+    },
+    {
+      "id": "MGUI-NAVIGATION",
+      "status": "PASS",
+      "ms": 294,
+      "detail": {
+        "pages": 5
+      }
+    },
+    {
+      "id": "MGUI-PREVIEW-ISOLATION",
+      "status": "PASS",
+      "ms": 189,
+      "detail": {
+        "sampleSelection": "PASS",
+        "sampleModes": "PASS",
+        "noPersistentData": true
+      }
+    },
+    {
+      "id": "MGUI-RESIZE-AND-ZOOM",
+      "status": "FAIL",
+      "ms": 1115,
+      "error": "Expected values to be strictly equal:\n\n'false' !== 'true'\n"
+    }
+  ],
+  "error": "Expected values to be strictly equal:\n\n'false' !== 'true'\n"
+}

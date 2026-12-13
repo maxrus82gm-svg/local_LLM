@@ -1,0 +1,156 @@
+{
+  "utc": "2026-12-12T20:58:23.317535+00:00",
+  "task": "CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001",
+  "results": {
+    "baseline": {
+      "package_status": "FAIL",
+      "ui_status": "FAIL",
+      "ui_count": 6,
+      "package_count": 7,
+      "ui_fixture_sha256": "885fa55d3ef6e3d8d8ace0351e1e7f144ce0b5ca714ac8e06b31cde8168c58bc",
+      "zip_sha256": "43ab045b0d9e4037c3bf28ced5e5f03b61402acc2c8ef93832466c7973b6295e",
+      "rechecked_distribution_files": 151,
+      "rechecked_matching_fixture_files": 150,
+      "only_fixture_exceptions": [
+        "resources/app/qa.cjs",
+        "resources/app/package.json:main"
+      ],
+      "seconds": 17.281,
+      "elapsed": {
+        "exit": 1,
+        "former_total_90s_met": true,
+        "elapsed_ms": 3175
+      },
+      "resize_ms": 1115,
+      "navigation": null,
+      "screens": {
+        "desktop-failure.png": "5424acf7190462f309036080af6b78503adbafe25affdd7c5df088b239dbfcda"
+      }
+    },
+    "green1": {
+      "package_status": "PASS",
+      "ui_status": "PASS",
+      "ui_count": 10,
+      "package_count": 10,
+      "ui_fixture_sha256": "f917abab8f8c81f97f334943d0f1bacb33232724ed13baa73803619baf16c5f5",
+      "zip_sha256": "43ab045b0d9e4037c3bf28ced5e5f03b61402acc2c8ef93832466c7973b6295e",
+      "rechecked_distribution_files": 151,
+      "rechecked_matching_fixture_files": 150,
+      "only_fixture_exceptions": [
+        "resources/app/qa.cjs",
+        "resources/app/package.json:main"
+      ],
+      "seconds": 57.057,
+      "elapsed": {
+        "former_total_90s_met": true,
+        "elapsed_ms": 41015,
+        "exit": 0
+      },
+      "resize_ms": 2593,
+      "navigation": {
+        "width": 720,
+        "readyMs": 29.299999997019768,
+        "stableFrames": 2,
+        "openMs": 45.899999998509884,
+        "openFrames": 3
+      },
+      "screens": {
+        "desktop-compact.png": "42c16a3f2f3f3f9c95dca436dd3674eed35e2d6a5af62718da4685d96581d5bd",
+        "desktop-models.png": "f5e8eae09ebdda53ffca4c868e13920c4577b686bac7c4e4c2fc842dd23d92aa",
+        "desktop-observation-synthetic.png": "36ea98e93359bd19953ce00f1041f9c99270d8530f8b8693da0a11ad2a6273a6",
+        "desktop-overview.png": "9e74b253dacb9b4746b2896179bf8cd4d67b3f8b74822e97313e71dc21743129"
+      }
+    },
+    "green2": {
+      "package_status": "PASS",
+      "ui_status": "PASS",
+      "ui_count": 10,
+      "package_count": 10,
+      "ui_fixture_sha256": "f917abab8f8c81f97f334943d0f1bacb33232724ed13baa73803619baf16c5f5",
+      "zip_sha256": "43ab045b0d9e4037c3bf28ced5e5f03b61402acc2c8ef93832466c7973b6295e",
+      "rechecked_distribution_files": 151,
+      "rechecked_matching_fixture_files": 150,
+      "only_fixture_exceptions": [
+        "resources/app/qa.cjs",
+        "resources/app/package.json:main"
+      ],
+      "seconds": 33.351,
+      "elapsed": {
+        "former_total_90s_met": true,
+        "exit": 0,
+        "elapsed_ms": 17418
+      },
+      "resize_ms": 1914,
+      "navigation": {
+        "width": 720,
+        "readyMs": 32.599999994039536,
+        "stableFrames": 2,
+        "openMs": 48.900000005960464,
+        "openFrames": 3
+      },
+      "screens": {
+        "desktop-compact.png": "42c16a3f2f3f3f9c95dca436dd3674eed35e2d6a5af62718da4685d96581d5bd",
+        "desktop-models.png": "f5e8eae09ebdda53ffca4c868e13920c4577b686bac7c4e4c2fc842dd23d92aa",
+        "desktop-observation-synthetic.png": "64e66d36d07931325bc4383e11ab23475a37efa2afcba16a3c1e1030db3a098f",
+        "desktop-overview.png": "9e74b253dacb9b4746b2896179bf8cd4d67b3f8b74822e97313e71dc21743129"
+      }
+    },
+    "green3": {
+      "package_status": "PASS",
+      "ui_status": "PASS",
+      "ui_count": 10,
+      "package_count": 10,
+      "ui_fixture_sha256": "f917abab8f8c81f97f334943d0f1bacb33232724ed13baa73803619baf16c5f5",
+      "zip_sha256": "43ab045b0d9e4037c3bf28ced5e5f03b61402acc2c8ef93832466c7973b6295e",
+      "rechecked_distribution_files": 151,
+      "rechecked_matching_fixture_files": 150,
+      "only_fixture_exceptions": [
+        "resources/app/qa.cjs",
+        "resources/app/package.json:main"
+      ],
+      "seconds": 39.782,
+      "elapsed": {
+        "former_total_90s_met": true,
+        "exit": 0,
+        "elapsed_ms": 22304
+      },
+      "resize_ms": 1992,
+      "navigation": {
+        "width": 720,
+        "readyMs": 19.400000005960464,
+        "stableFrames": 2,
+        "openMs": 45.80000000447035,
+        "openFrames": 3
+      },
+      "screens": {
+        "desktop-compact.png": "42c16a3f2f3f3f9c95dca436dd3674eed35e2d6a5af62718da4685d96581d5bd",
+        "desktop-models.png": "f5e8eae09ebdda53ffca4c868e13920c4577b686bac7c4e4c2fc842dd23d92aa",
+        "desktop-observation-synthetic.png": "64e66d36d07931325bc4383e11ab23475a37efa2afcba16a3c1e1030db3a098f",
+        "desktop-overview.png": "9e74b253dacb9b4746b2896179bf8cd4d67b3f8b74822e97313e71dc21743129"
+      }
+    }
+  },
+  "trace_proof": {
+    "late_after_click_ms": 11.6,
+    "early_before_click_ms": -1.1,
+    "pointer_open_to_navigation_ms": 101.4,
+    "controls": 13,
+    "verified_positives": 7,
+    "verified_negatives": 6
+  },
+  "base_runner": "885fa55d3ef6e3d8d8ace0351e1e7f144ce0b5ca714ac8e06b31cde8168c58bc",
+  "tested_runner": "f917abab8f8c81f97f334943d0f1bacb33232724ed13baa73803619baf16c5f5",
+  "ids": [
+    "MGUI-NATIVE-SHELL",
+    "MGUI-NORMAL-FAIL-CLOSED",
+    "MGUI-SECURITY-NEGATIVE",
+    "MGUI-NAVIGATION",
+    "MGUI-PREVIEW-ISOLATION",
+    "MGUI-RESIZE-AND-ZOOM",
+    "MGUI-OBSERVATION-READ-ONLY",
+    "MGUI-SETUP-DRAFT-IPC",
+    "MGUI-SETUP-FOLDER-PICKER",
+    "MGUI-SHORTCUT-INDEPENDENT-READBACK"
+  ],
+  "checks": "PASS"
+}

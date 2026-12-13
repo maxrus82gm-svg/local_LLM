@@ -1,0 +1,56 @@
+{
+  "status": "PASS",
+  "scope": "Windows x64; actual ZIP and synthetic UI; production NOT RUN",
+  "checks": [
+    {
+      "status": "PASS",
+      "id": "MGUI-EXACT-ZIP",
+      "detail": "151 files; extracted to a Unicode path with spaces; verified all SHA256 hashes."
+    },
+    {
+      "status": "PASS",
+      "id": "MGUI-PE-ARCH",
+      "detail": "PE machine=0x8664"
+    },
+    {
+      "status": "PASS",
+      "id": "MGUI-PYTHON-PE",
+      "detail": "Bundled interpreter PE matches Electron architecture"
+    },
+    {
+      "status": "PASS",
+      "id": "MGUI-PYTHON-CORE",
+      "detail": "Isolated CPython imports TLS, SQLite and real Manager"
+    },
+    {
+      "status": "PASS",
+      "id": "MGUI-PACKAGED-EXE",
+      "detail": "Real relocated executable launched expected native window and closed normally."
+    },
+    {
+      "status": "PASS",
+      "id": "MGUI-SHORTCUT-WINDOWS-POWERSHELL",
+      "detail": "legacy link existence and idempotence: Windows PowerShell -File created and rechecked the link; independent properties verified by separate gate."
+    },
+    {
+      "status": "PASS",
+      "id": "MGUI-SHORTCUT-NEGATIVE",
+      "detail": "Both positive host creation/idempotence gates plus wrong icon/target/arguments and malformed link refusal, byte preservation and temp cleanup; separate independent properties gate required."
+    },
+    {
+      "status": "PASS",
+      "id": "MGUI-UI-FIXTURE",
+      "detail": "All ten required Electron checks passed individually, including setup draft, folder selection and independent shortcut readback; actual screenshots in evidence."
+    },
+    {
+      "status": "PASS",
+      "id": "MGUI-SHORTCUT-INDEPENDENT-READBACK",
+      "detail": "Electron shell.readShortcutLink verified all five real links and rejected malformed link."
+    },
+    {
+      "status": "PASS",
+      "id": "MGUI-SHORTCUT-LAUNCH",
+      "detail": "Windows Shell opened the verified .lnk and the owned native window closed normally."
+    }
+  ]
+}

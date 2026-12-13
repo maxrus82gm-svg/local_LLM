@@ -1,0 +1,14 @@
+candidate native profile read/lock/write/reopen PASS
+elevated False
+candidate ordinary allowed True expected True
+candidate system_alias allowed True expected True
+candidate administrator_rid allowed True expected True
+candidate other_owner allowed False expected False
+null rejected
+empty rejected
+unprotected rejected
+extra rejected
+deny rejected
+inherit_only rejected
+partial rejected
+no_user rejected

@@ -1,0 +1,27 @@
+--- a/Manager_Ultra_LLM/Desktop/qa/runner.cjs
++++ b/Manager_Ultra_LLM/Desktop/qa/runner.cjs
+@@ -174,10 +174,20 @@
+     if(win.isMinimized())win.restore();
+     win.webContents.setZoomFactor(1);
+     win.setContentSize(720,520);
+-    for(let i=0;i<20;i++){
+-      if(await js("matchMedia('(max-width:760px)').matches && document.getElementById('toggle-nav').getAttribute('aria-expanded')==='false'"))break;
+-      await wait(50);
+-    }
++    const compactSettled=await js(()=>new Promise(resolve=>{
++      const deadline=setTimeout(()=>resolve(false),1000);
++      let compactFrames=0;
++      function frame(){
++        const compact=matchMedia("(max-width:760px)").matches &&
++          document.getElementById("toggle-nav").getAttribute("aria-expanded")==="false";
++        compactFrames=compact?compactFrames+1:0;
++        if(compactFrames===2){clearTimeout(deadline);resolve(true);}
++        else if(performance.now()-start<1000)requestAnimationFrame(frame);
++      }
++      const start=performance.now();
++      requestAnimationFrame(frame);
++    }));
++    assert.equal(compactSettled,true,"Compact layout did not settle");
+     assert.equal(await js("document.getElementById('toggle-nav').getAttribute('aria-expanded')"),"false");
+     await click("#toggle-nav");
+     assert.equal(await js("document.getElementById('toggle-nav').getAttribute('aria-expanded')"),"true");

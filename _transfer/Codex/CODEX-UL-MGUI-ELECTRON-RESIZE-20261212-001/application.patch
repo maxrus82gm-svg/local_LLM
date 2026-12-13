@@ -1,0 +1,110 @@
+diff --git a/Manager_Ultra_LLM/Desktop/qa/runner.cjs b/Manager_Ultra_LLM/Desktop/qa/runner.cjs
+index 9bc4ff5..bdccf01 100644
+--- a/Manager_Ultra_LLM/Desktop/qa/runner.cjs
++++ b/Manager_Ultra_LLM/Desktop/qa/runner.cjs
+@@ -41,6 +41,72 @@ async function click(selector){
+   await js("document.querySelector("+JSON.stringify(selector)+").click()");
+   await wait(35);
+ }
++// Runs in the renderer. The old zoom can also look narrow and collapsed.
++async function exerciseCompactMenu(targetWidth){
++  const narrow=matchMedia("(max-width:760px)");
++  const toggle=document.getElementById("toggle-nav");
++  const shell=document.getElementById("shell");
++  const models=document.getElementById("nav-models");
++  const atTarget=()=>narrow.matches && innerWidth===targetWidth;
++  const menuIs=open=>toggle.getAttribute("aria-expanded")===String(open) &&
++    shell.classList.contains("collapsed")===!open;
++  const start=performance.now();
++  let stableFrames=0;
++  let frame, timer;
++  let opened;
++  const reset=()=>{stableFrames=0;};
++  function nextFrame(){
++    return new Promise(resolve=>{frame=requestAnimationFrame(resolve);});
++  }
++  let closedEarly=false;
++  const changes=new MutationObserver(records=>{
++    // A false old value catches even a close/reopen within a single frame.
++    if(!menuIs(true) || records.some(r=>r.oldValue==="false"))closedEarly=true;
++  });
++  const timeoutMessage="Compact layout did not settle within 1000 ms";
++  const deadline=new Promise((_,reject)=>{
++    timer=setTimeout(()=>reject(Error(opened===undefined ? timeoutMessage :
++      "Compact menu did not finish its stability check within 1000 ms")),1000);
++  });
++  window.addEventListener("resize",reset);
++  narrow.addEventListener("change",reset);
++  try{
++    // Resize and media callbacks can still be queued after the DOM first matches.
++    while(stableFrames<2){
++      await Promise.race([nextFrame(),deadline]);
++      if(performance.now()-start>=1000)throw Error(timeoutMessage);
++      stableFrames=atTarget() && menuIs(false) ? stableFrames+1 : 0;
++    }
++    const ready={width:innerWidth,readyMs:performance.now()-start,stableFrames};
++    toggle.click();
++    if(!menuIs(true))throw Error("Compact menu did not open on one click");
++    changes.observe(toggle,{attributeFilter:["aria-expanded"],attributeOldValue:true});
++    opened=performance.now();
++    // Keep at least the original 35 ms observation interval. Fail on the
++    // first lost opening rather than waiting for the menu to become open again.
++    let openFrames=0;
++    do{
++      await Promise.race([nextFrame(),deadline]);
++      if(closedEarly || !atTarget() || !menuIs(true)){
++        throw Error("Compact menu closed before Models navigation");
++      }
++      openFrames++;
++    }while(openFrames<2 || performance.now()-opened<35);
++    const openMs=performance.now()-opened;
++    models.click();
++    if(!menuIs(false) || document.getElementById("page-models").hidden ||
++        models.getAttribute("aria-current")!=="page"){
++      throw Error("Models navigation did not close the compact menu");
++    }
++    return {...ready,openMs,openFrames};
++  }finally{
++    clearTimeout(timer);
++    cancelAnimationFrame(frame);
++    window.removeEventListener("resize",reset);
++    narrow.removeEventListener("change",reset);
++    changes.disconnect();
++  }
++}
+ async function screenshot(name){
+   const image=await win.webContents.capturePage();
+   assert.ok(!image.isEmpty(),"Empty screenshot");
+@@ -172,24 +238,22 @@ async function run(){
+       measurements.push({requested:[width,height],zoom,...m});
+     }
+     if(win.isMinimized())win.restore();
++    await click("#nav-overview");
++    assert.equal(await js("document.getElementById('page-models').hidden"),true);
++    const compactWidth=720;
+     win.webContents.setZoomFactor(1);
+-    win.setContentSize(720,520);
+-    for(let i=0;i<20;i++){
+-      if(await js("matchMedia('(max-width:760px)').matches && document.getElementById('toggle-nav').getAttribute('aria-expanded')==='false'"))break;
+-      await wait(50);
+-    }
+-    assert.equal(await js("document.getElementById('toggle-nav').getAttribute('aria-expanded')"),"false");
+-    await click("#toggle-nav");
+-    assert.equal(await js("document.getElementById('toggle-nav').getAttribute('aria-expanded')"),"true");
+-    await click("#nav-models");
++    win.setContentSize(compactWidth,520);
++    const navigation=await js("("+exerciseCompactMenu.toString()+")("+compactWidth+")");
++    await wait(35);
+     assert.equal(await js("document.getElementById('toggle-nav').getAttribute('aria-expanded')"),"false");
++    assert.equal(await js("document.getElementById('page-models').hidden"),false);
+     win.setContentSize(800,560);await wait(180);
+     const compact=await screenshot("desktop-compact.png");
+     win.setContentSize(1320,800);await wait(180);
+     const wide=await screenshot("desktop-models.png");
+     await click("#nav-overview");
+     const overview=await screenshot("desktop-overview.png");
+-    return {measurements,compact,wide,overview,physicalDpi:"NOT RUN — Chromium zoom simulation"};
++    return {measurements,navigation,compact,wide,overview,physicalDpi:"NOT RUN — Chromium zoom simulation"};
+   });
+   await check("MGUI-OBSERVATION-READ-ONLY",async()=>{
+     const waitFor=async expression=>{

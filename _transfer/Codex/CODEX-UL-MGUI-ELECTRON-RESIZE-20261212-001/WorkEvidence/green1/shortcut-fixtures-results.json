@@ -1,0 +1,112 @@
+{
+  "fixtures": [
+    {
+      "cwd": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\green1\\Проверка переноса с пробелами\\NeuropolisManager-win-x64",
+      "id": "windows-powershell",
+      "args": "",
+      "target": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\green1\\Проверка переноса с пробелами\\NeuropolisManager-win-x64\\NeuropolisManager.exe",
+      "valid": true,
+      "iconIndex": 0,
+      "icon": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\green1\\Проверка переноса с пробелами\\NeuropolisManager-win-x64\\resources\\app\\neuropolis.ico",
+      "path": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\green1\\Windows PowerShell ярлык\\Нейрополис Manager.lnk"
+    },
+    {
+      "cwd": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\green1\\Проверка переноса с пробелами\\NeuropolisManager-win-x64",
+      "id": "pwsh",
+      "args": "",
+      "target": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\green1\\Проверка переноса с пробелами\\NeuropolisManager-win-x64\\NeuropolisManager.exe",
+      "valid": true,
+      "iconIndex": 0,
+      "icon": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\green1\\Проверка переноса с пробелами\\NeuropolisManager-win-x64\\resources\\app\\neuropolis.ico",
+      "path": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\green1\\Desktop fixture\\Нейрополис Manager.lnk"
+    },
+    {
+      "cwd": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\green1\\Проверка переноса с пробелами\\NeuropolisManager-win-x64",
+      "id": "wrong-icon",
+      "args": "",
+      "target": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\green1\\Проверка переноса с пробелами\\NeuropolisManager-win-x64\\NeuropolisManager.exe",
+      "valid": true,
+      "iconIndex": 1,
+      "icon": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\green1\\Проверка переноса с пробелами\\NeuropolisManager-win-x64\\resources\\app\\neuropolis.ico",
+      "path": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\green1\\wrong-icon\\Нейрополис Manager.lnk"
+    },
+    {
+      "cwd": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\green1\\Проверка переноса с пробелами\\NeuropolisManager-win-x64",
+      "id": "wrong-target",
+      "args": "",
+      "target": "C:\\WINDOWS\\System32\\cmd.exe",
+      "valid": true,
+      "iconIndex": 0,
+      "icon": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\green1\\Проверка переноса с пробелами\\NeuropolisManager-win-x64\\resources\\app\\neuropolis.ico",
+      "path": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\green1\\wrong-target\\Нейрополис Manager.lnk"
+    },
+    {
+      "cwd": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\green1\\Проверка переноса с пробелами\\NeuropolisManager-win-x64",
+      "id": "wrong-arguments",
+      "args": "--fixture-only",
+      "target": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\green1\\Проверка переноса с пробелами\\NeuropolisManager-win-x64\\NeuropolisManager.exe",
+      "valid": true,
+      "iconIndex": 0,
+      "icon": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\green1\\Проверка переноса с пробелами\\NeuropolisManager-win-x64\\resources\\app\\neuropolis.ico",
+      "path": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\green1\\wrong-arguments\\Нейрополис Manager.lnk"
+    },
+    {
+      "cwd": "",
+      "id": "malformed",
+      "args": "",
+      "target": "",
+      "valid": false,
+      "iconIndex": 0,
+      "icon": "",
+      "path": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\green1\\malformed-link\\Нейрополис Manager.lnk"
+    }
+  ],
+  "scope": "isolated fixture; legacy WScript readback diagnostic only",
+  "legacyReadback": [
+    {
+      "targetMatches": true,
+      "id": "windows-powershell",
+      "iconMatches": true,
+      "status": "PASS",
+      "argsMatch": true,
+      "iconIndexMatches": true,
+      "cwdMatches": true
+    },
+    {
+      "targetMatches": true,
+      "id": "pwsh",
+      "iconMatches": true,
+      "status": "PASS",
+      "argsMatch": true,
+      "iconIndexMatches": true,
+      "cwdMatches": true
+    },
+    {
+      "targetMatches": true,
+      "id": "wrong-icon",
+      "iconMatches": true,
+      "status": "PASS",
+      "argsMatch": true,
+      "iconIndexMatches": true,
+      "cwdMatches": true
+    },
+    {
+      "targetMatches": true,
+      "id": "wrong-target",
+      "iconMatches": true,
+      "status": "PASS",
+      "argsMatch": true,
+      "iconIndexMatches": true,
+      "cwdMatches": true
+    },
+    {
+      "targetMatches": true,
+      "id": "wrong-arguments",
+      "iconMatches": true,
+      "status": "PASS",
+      "argsMatch": true,
+      "iconIndexMatches": true,
+      "cwdMatches": true
+    }
+  ]
+}

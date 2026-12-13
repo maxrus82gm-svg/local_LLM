@@ -1,0 +1,233 @@
+diff --git a/Documents/07_Задачи Codex.md b/Documents/07_Задачи Codex.md
+index f27c7da..97bff73 100644
+--- a/Documents/07_Задачи Codex.md	
++++ b/Documents/07_Задачи Codex.md	
+@@ -68,6 +68,12 @@ Codex работает **на компьютере владельца**, поэ
+ 
+ ### БЛОК 1 — ТЕКУЩАЯ ЗАДАЧА
+ 
++Свободен. Готов к получению следующей задачи от владельца.
++
++### БЛОК 1.1 — ПОСЛЕДНЯЯ СДАННАЯ ЗАДАЧА (ДОСЛОВНЫЙ ОРИГИНАЛ)
++
++**13.12.2026 · SUBMITTED / REVIEW PENDING.** На HOME x64 исходный отказ воспроизведён. После исправления только QA три раза подряд прошли 10/10 Electron и 10/10 проверок упаковки. Варианты порядка событий и отказы — 13/13 ожидаемых исходов. [Пакет исполнителя](../_transfer/Codex/CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001/README.md). BLOCK-READ на №219, оба ID из №27 REMOVE PENDING. Статус подготовки ниже относится к исходной выдаче. Прежняя постановка [CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001](https://github.com/maxrus82gm-svg/local_LLM/blob/651a809e75e41bea10670e12f309e4ad623c4b43/Documents/07_%D0%97%D0%B0%D0%B4%D0%B0%D1%87%D0%B8%20Codex.md#L71-L237) закреплена в №05/09.
++
+ # CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001
+ 
+ **12.12.2026 · Codex / Astra · ПОДГОТОВЛЕНО, НЕ ЗАПУЩЕНО.** Начать только после принятия документации в main, сверки координатором и передачи владельцем. Цель — сделать проверку MGUI-RESIZE-AND-ZOOM воспроизводимой на HOME x64 и сохранить чувствительность к реальным дефектам меню.
+@@ -96,191 +102,19 @@ Codex работает **на компьютере владельца**, поэ
+ - Передать DONE / CHANGED / DIFF / PROBLEMS / QUESTIONS, точные SHA, RED/GREEN, команды, exit codes, все результаты, SKIP/NOT RUN, безопасные логи, diff, source.json и manifest.json с размером и SHA-256 каждого файла пакета кроме самого manifest. Сообщить его SHA-256 отдельно. №25 — только добавить фактически проверенные селекторы. №07 — штатная сдача и ротация по №000 с сохранением прежнего оригинала по адресу №05/09, БЛОК 4 оставляет за собой координатор.
+ - Результат исполнителя — SUBMITTED / REVIEW PENDING или PARTIAL с причиной. Владелец публикует. Координатор проверяет Core и Desktop на опубликованном SHA, затем выносит отдельный вердикт. MGUI-05A, выпуск и перенос установок сюда не входят.
+ 
+-### БЛОК 1.1 — ПОСЛЕДНЯЯ СДАННАЯ ЗАДАЧА (ДОСЛОВНЫЙ ОРИГИНАЛ)
+-
+-**Сдано 11.12, повторная проверка 12.12.** [CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001](https://github.com/maxrus82gm-svg/local_LLM/blob/651a809e75e41bea10670e12f309e4ad623c4b43/_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/README.md) · RF-01…04 PASS, MGUI-04 PARTIAL. Строка NOT STARTED ниже принадлежит исходной выдаче. Прежний оригинал [CODEX-UL-MGUI-04-20261211-001 + AMENDMENT 01](https://github.com/maxrus82gm-svg/local_LLM/blob/651a809e75e41bea10670e12f309e4ad623c4b43/Documents/07_%D0%97%D0%B0%D0%B4%D0%B0%D1%87%D0%B8%20Codex.md#L241-L529) закреплён в №05/09.
+-
+-**OWNER ASSIGNED / READY FOR CODEX HANDOFF; CODEX NOT STARTED.** Подготовлено для Astra после независимой проверки MGUI-04. Исполнение начинается только после явной передачи владельцем.
+-
+-# CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001
+-
+-**Название:** Адресное исправление и повторная приёмка GPU-телеметрии Manager/Client после независимого review MGUI-04.
+-
+-**Исполнитель:** Astra / Codex после назначения владельцем.
+-**Дата:** 11.12.2026.
+-**Репозиторий:** maxrus82gm-svg/local_LLM.
+-**Базовый merge SHA:** 44c064f4e735319ae3d402a83711a43869728ce8.
+-**Код MGUI-04:** 326a9ad651572f3be7ee49b04d52a7739045b543.
+-**Документный родитель:** 9322076ab04edfbcd71d9cb7a6ec28d6dcf982ae.
+-**Тип:** узкая корректирующая задача; без расширения функционального scope.
+-
+-## 1. Статус и исходная проверка
+-
+-MGUI-04 / AMENDMENT 01 имеет независимый вердикт **PARTIAL / REVISE**. Основная реализация и реальный путь Manager → Client → Chrome подтверждены авторским evidence; четыре дополнительных дефекта воспроизведены координатором на объединённом исходном коде.
+-
+-После merge:
+-- main HEAD: 44c064f4e735319ae3d402a83711a43869728ce8.
+-- GitHub Actions на merge commit: core run 48818839405 SUCCESS.
+-- На кодовом родителе 326a9ad: Desktop run 48756363228 SUCCESS, core run 48756362982 SUCCESS.
+-- LOCAL-PLAN-01 прочитан на HOME, exit 0; SHA256 плана e153cd3519b6f52619485fb08d354f328903baf399337b25b64a22844ccb8954. Общий интеграционный план не изменять.
+-
+-Независимые текущие baseline-повторы на HOME:
+-- node --test Manager_Ultra_LLM/Desktop/qa/observation.test.cjs — 10/10 PASS.
+-- python -B -m unittest discover -s Manager_Ultra_LLM -p test_engine_telemetry.py -v — 5/5 PASS.
+-- python -B -m unittest discover -s Client_Ultra_LLM -p test_manager_telemetry.py -v — 2/2 PASS.
+-
+-Эти PASS не закрывают отрицательные сценарии ниже.
+-
+-## 2. Обязательные исправления
+-
+-### RF-01 — повреждённая запись GPU не должна обрушать UI
+-
+-Затронутые границы:
+-- Manager Desktop: Manager_Ultra_LLM/Desktop/observation.cjs, проекция telemetry.devices.
+-- Client transport normalization: Client_Ultra_LLM/live_client.py, read_telemetry.
+-- Client browser: Client_Ultra_LLM/web_assets/client.js, отображение telemetry.gpu.value.
+-
+-Координатор воспроизвёл:
+-- projectManager() получает массив GPU с null и выбрасывает TypeError: Cannot read properties of null (reading 'device_id').
+-- Client read_telemetry() передаёт null-элемент дальше без валидации.
+-- Browser renderer обращается к g.name при обходе массива, поэтому тот же дефект может обрушить обновление карточек.
+-
+-Требуется:
+-1. Валидировать каждый GPU-элемент до чтения его полей.
+-2. Безопасно обрабатывать null, примитивы, массивы вместо объектов, отсутствующие/пустые identity-поля и некорректные числовые показатели.
+-3. Не допускать исключения в Manager GUI, Client fetch/normalization и браузерном рендерере.
+-4. Выбрать и документировать fail-closed поведение: изолировать некорректную запись и сохранить валидные соседние устройства, либо признать весь источник неизвестным, если нарушена целостность коллекции. Не подменять неизвестные показатели нулями.
+-5. Сохранить явное различение live / stale / unavailable / unknown.
+-
+-Добавить постоянные тесты как минимум для null, string/number, array, объекта без ID/name, некорректных метрик и смеси валидной записи с повреждённой. Проверить Manager и Client отдельно.
+-
+-### RF-02 — уникальность идентификаторов GPU в одном Manager snapshot
+-
+-Координатор воспроизвёл: два элемента telemetry.gpu.value с одинаковым device_id проходят в проекцию как два устройства. В Client нормализатор также пропускает оба элемента.
+-
+-Требуется:
+-1. Обеспечить уникальность device_id в пределах одного Manager и одного снимка.
+-2. Не объединять разные физические устройства только по одинаковому имени: две карты с одинаковым name, но разными ID, должны оставаться двумя устройствами.
+-3. Повтор одного device_id не должен отображаться или учитываться дважды. Для неоднозначных/конфликтующих строк предпочтительно fail-closed для GPU-коллекции; не выбирать произвольную строку молча.
+-4. Namespace разных Manager независим: одинаковый локальный ID на двух разных Manager не является дублем.
+-5. Сохранить существующие проверки дублирования в legacy control.gpu.devices; новый telemetry v1 путь должен иметь собственные проверки.
+-
+-Добавить тесты: одинаковые имена с разными ID сохраняются; дублирующийся ID не даёт две карточки/двойной учёт; конфликтующие значения одного ID не приводят к произвольному результату; одинаковый ID у разных Manager допустим.
+-
+-### RF-03 — не смешивать NVML и WDDM в одном VRAM tuple
+-
+-Затронутая проекция: Manager_Ultra_LLM/Desktop/observation.cjs, выбор total / used / free из vram_* и dedicated_*.
+-
+-Координатор воспроизвёл синтетический partial sample:
+-- NVML total = 8 GiB, NVML used/free = null.
+-- WDDM dedicated total = 10 GiB, used = 6 GiB, free = 4 GiB.
+-- Текущий per-field fallback выдал UI tuple 8 / 6 / 4 GiB, то есть total из NVML и used/free из WDDM.
+-
+-Это проверка неполного источника; она не утверждает, что штатный NVML вызов в текущем физическом сборщике обычно возвращает частичный tuple.
+-
+-Требуется:
+-1. Total/used/free для одной отображаемой ёмкости должны происходить из одного согласованного источника.
+-2. Приоритет: полный валидный NVML tuple; если он неполон/невалиден — полный валидный WDDM tuple; если ни один источник не даёт полного tuple — значения неизвестны.
+-3. Не выполнять независимый fallback каждого поля через ??, если он смешивает источники.
+-4. Явно сохранить provenance (например, memory_source = NVML / WDDM / unknown) в нормализованной проекции.
+-5. Dedicated/shared usage оставить отдельными измерениями со своей семантикой; не складывать и не выдавать за физическую VRAM без подтверждённого контракта.
+-6. Сохранить корректный ноль как валидное значение и отклонять отрицательные, бесконечные и превышающие total значения.
+-
+-Добавить тесты полного NVML, полного WDDM, частичного NVML с fallback на целый WDDM tuple, двух неполных источников, нулевых значений и невалидных границ. Проверить, что ни один результат не смешивает total из одного источника с used/free из другого.
+-
+-### RF-04 — обязательный детерминированный browser telemetry test в CI
+-
+-Существующий Client_Ultra_LLM/test_browser_manager_telemetry.mjs — HOME integration test: ему передаются URL/profile, два тестовых Manager и собранный Client. Он не подключён к hosted CI и не должен запускаться в CI как тест реальных Manager/профилей.
+-
+-Требуется:
+-1. Добавить отдельный детерминированный Chrome/source/fixture test для браузерного отображения telemetry.
+-2. Переиспользовать существующие browser_qa_helpers.mjs и fixture harness (offline_stream_host.py или другой уже существующий тестовый механизм), избегать второго параллельного harness без причины.
+-3. Проверить не менее двух Manager, отдельные identity, одинаковые имена разных GPU с разными ID, malformed rows, duplicate IDs, source-coherent VRAM tuple, unknown/stale/unavailable и удаление просроченных показателей.
+-4. Убедиться, что браузер не получает JS exceptions, корректно отображает доступные значения и не превращает unknown в 0.
+-5. Добавить фактический запуск этого deterministic test в .github/workflows/ultra-offline-ci.yml как обязательный Chrome step. Одного node --check недостаточно.
+-6. Сохранить test_browser_manager_telemetry.mjs как отдельную HOME packaged integration проверку; не подключать его к hosted CI и не заменять им deterministic test.
+-
+-Новый browser test должен иметь oracle, который падает на исходном коде при воспроизведённых дефектах и проходит после исправления.
+-
+-## 3. Обязательная тестовая матрица
+-
+-- RED/GREEN для каждого RF-01…RF-04.
+-- Существующие Manager_Ultra_LLM/Desktop/qa/observation.test.cjs, Manager_Ultra_LLM/test_engine_telemetry.py и Client_Ultra_LLM/test_manager_telemetry.py сохранить и расширить; не удалять проверки и не ослаблять assertions.
+-- Новые тесты Client normalization и Manager projection должны покрывать одинаковые malformed/duplicate cases.
+-- Новый deterministic Chrome test реально выполняется в ultra-offline-ci.yml.
+-- Полные штатные regression gates Manager, Client, Node, HTTPS, Electron/Desktop, packaged-core и Chrome — без уменьшения существующих порогов и без необъяснённых SKIP. Сравнить с MGUI-04 baseline: Manager 496, Client 120, Node 34, UI gate 28, HTTPS 21, packaged-core 13, Electron UI 10, Chrome 5; записать фактические новые counts.
+-- Запустить hosted core и Desktop CI на финальном SHA. Указать exact SHA и все job conclusions.
+-- На HOME после сборки повторить packaged x64 интеграцию: два disposable Manager → собранный Client EXE → Chrome. Проверить реальное отображение валидных CPU/RAM/GPU и отсутствие ошибок. Использовать только изолированные тестовые профили/порты и временные тестовые Manager.
+-- Не запускать рабочие модели ради этих проверок. Не трогать активные установки, профили и процессы.
+-- Physical multi-GPU, native ARM64 и WORK/Server77 не выдавать за PASS, если они недоступны; честно отмечать NOT RUN с причиной.
+-
+-## 4. Read matrix
+-
+-Обязательно прочитать:
+-- Documents/000_Задачи для агента.md: TEST-REGISTRY-01, TEST-EVIDENCE-EXCHANGE-01, NATIVE-TELEMETRY-01, TEST-FULL-CYCLE-01, правила Git/ветки.
+-- Documents/07_Задачи Codex.md: эта TASK, оригинал MGUI-04 в БЛОКЕ 1.1, правила сдачи.
+-- Documents/25_Реестр программных тестов.md: MGUI04-CORE / MGUI04-CLIENT / MGUI04-GUI / MGUI04-HOME.
+-- Documents/26_Графический интерфейс Нейрополис Manager.md и Documents/26.1_Рабочий план графического Manager.md.
+-- Documents/27_Блокировка.md — только read; не добавлять новых блокировок.
+-- _transfer/Codex/CODEX-UL-MGUI-04-20261211-001/README.md, manifest.json, source.json и application.patch.
+-- Точные исходники и тесты, перечисленные в RF-01…RF-04; .github/workflows/ultra-offline-ci.yml; существующий browser harness.
+-
+-## 5. Write scope и ограничения
+-
+-Разрешённый source/test scope:
+-- Manager_Ultra_LLM/Desktop/observation.cjs
+-- Manager_Ultra_LLM/Desktop/qa/observation.test.cjs
+-- Manager_Ultra_LLM/hardware_telemetry.py и Manager_Ultra_LLM/test_engine_telemetry.py — только если нужен обоснованный фикс источника/контракта
+-- Client_Ultra_LLM/live_client.py
+-- Client_Ultra_LLM/test_manager_telemetry.py
+-- Client_Ultra_LLM/web_assets/client.js
+-- новый deterministic browser telemetry test и минимально необходимые существующие fixture/helper файлы
+-- .github/workflows/ultra-offline-ci.yml
+-- Documents/25_Реестр программных тестов.md — append-only запись реальных новых тестов и selectors
+-- task-local Test/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/ и _transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/ в пределах Workspace.
+-
+-Не расширять список файлов без объяснения в отчёте и подтверждения координатора.
+-
+-Запрещено:
+-- любые git add/commit/push/merge/rebase/force-push и GitHub write;
+-- изменения Bridge v1.0.0, Studio, WEB-контракта и Studio telemetry projection;
+-- изменения TLS/auth/grants/ACL/admission/прав и протокола snapshot вне необходимого совместимого telemetry validation;
+-- изменения production Manager/Client, рабочих установок, моделей/весов, Colibri runtime, Server77/WORK, портов и сетевой инфраструктуры;
+-- Clarification: the prohibition above applies to deployed/installed production instances and runtime state, not source edits; source edits are allowed only in the explicit Write scope above and only for RF-01?RF-04.
+-- любые скрытые установки/загрузки/замены runtime или моделей;
+-- создание искусственных ограничений штатной генерации из-за отсутствия необязательной телеметрии;
+-- реализация MGUI-05A/CLEAN-ENGINE-01 или MGUI-05B в этой задаче.
+-
+-Bridge v1.0.0 остаётся неизменным. Studio projection — отдельная согласованная WEB-задача после сохранения совместимости Manager → Client.
+-
+-## 6. Сдача
+-
+-Подготовить санитизированный пакет:
+-_transfer/Codex/CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001/
+-
+-Включить README, manifest.json, source.json, точные SHA базовых/изменённых исходников и тестов, application.patch, команды, raw safe logs, результаты RED/GREEN, CI job links/conclusions, packaged HOME evidence, NOT RUN, OPEN/NEXT и перечень файлов.
+-
+-Обновить №25 только после появления реальных тестов. Не переписывать и не удалять предыдущий пакет MGUI-04. Git публикацию выполняет владелец. Astra не пишет БЛОК 4 и не объявляет independent PASS.
+-
+-## 7. Граница завершения
+-
+-Задача считается DONE только когда все четыре finding закрыты постоянными тестами, deterministic browser test включён и проходит в обязательном CI, HOME packaged Client integration проходит, полные регрессии не ослаблены, пакет доказательств целостен.
+-
+-После сдачи статус MGUI-04 остаётся PARTIAL / REVISE до отдельной независимой приёмки координатора. MGUI-05A / CLEAN-ENGINE-01 не начинать до этой приёмки.
+-
+ ### БЛОК 2 — ПОСЛЕДНИЕ ПЯТЬ ЗАДАЧ (КОРОТКИЙ ИНДЕКС)
+ 
+-- **CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001 · 12.12.** RF-01…04 TECHNICAL PASS. Общий статус PARTIAL, стабильность Electron открыта. БЛОК 1.1, №09/25.
++- **CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001 · 13.12.** HOME x64, три полных прохода одного ZIP. SUBMITTED / REVIEW PENDING. БЛОК 1.1, №25.
++- **CODEX-UL-MGUI-04-REVIEW-FIX-20261211-001 · 12.12.** RF-01…04 TECHNICAL PASS. Общий статус PARTIAL. Оригинал в №218, строки 71–237, итоги в №09/25.
+ - **CODEX-UL-MGUI-04-20261211-001 · 11.12.** Первичная проверка REVISE. Последующая коррекция принята по четырём замечаниям. Оригинал с AMENDMENT 01 в №218, №09.
+ - **CODEX-UL-MGUI-PACKAGED-CORE-CI-20261210-001 · 10.12.** Исправление №213 принято технически. Core и Desktop SUCCESS. №09/25.
+ - **CODEX-UL-MGUI-03B2-03C-20261210-001 · 10.12.** Сдача №212 и исправление №213. Проверка владельцем и полный независимый цикл открыты.
+-- **FIX-UL-HOME-RELEASE-DRIFT-20261124-001 · 24–25.11.** HOME №127, установлено 23/23, CPU принят владельцем. Остаток и источник в №05/09 и Documents/Reports/FIX-UL-HOME-RELEASE-DRIFT-20261124-001/.
+ 
+ **Дополнительные OPEN вне завершённой пятёрки:** `CODEX-UL-MANAGER-R5-SAFE-CUTOVER-20261113-001` — A/B SUBMITTED, Stage B Gate2, C/D NOT RUN/OWNER GO absent; полная задача и AMENDMENT immutable №54. F3 backup provenance pin; F4 Chrome first-run; versioned R5 release/re-stage после source fixes. Все ранние задачи остаются в №09/immutable Git.
+ 
+ ### БЛОК 3 — OPEN / NEXT
+ 
+-**Текущий шаг** — CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001. Код телеметрии и работающие приложения не менять. По результатам HOME и проверок опубликованного кандидата координатор отдельно оценивает стабильность. Следующий функциональный этап MGUI-05A ожидает решения по MGUI-04 и команды владельца.
++**Текущий шаг** — CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001 сдана. Владелец публикует изменения. Координатор сверяет пакет и Windows Core/Desktop на опубликованном SHA, отдельно оценивает стабильность Electron. MGUI-04 PARTIAL, OWNER UX PENDING, RELEASE HOLD. MGUI-05A ожидает решения по MGUI-04 и команды владельца.
+ 
+ Проверка №213 и hosted CI завершена, см. БЛОК 4. Остаются OWNER UX, полный независимый цикл запуска и остановки, причины прежних тайм-аутов Chrome / первого фрагмента. Далее сохранены отдельные более ранние вопросы.
+ 
+diff --git a/Documents/25_Реестр программных тестов.md b/Documents/25_Реестр программных тестов.md
+index b9d2dc5..c999b50 100644
+--- a/Documents/25_Реестр программных тестов.md	
++++ b/Documents/25_Реестр программных тестов.md	
+@@ -388,3 +388,16 @@ TASK CHATGPT-UL-MGUI-03B-20261203-001 / first increment. Test ID MGUI-SETUP-PREF
+ | MGUI04-RF-REGRESSION | Штатные Manager/Client suite, Node, HTTPS, packaged-core, Desktop gate, Chrome | Manager 498/498, Client 124/124, Node 38, HTTPS 21, packaged-core 13, UI gate 28 и 6 Chrome-сценариев прошли. Штатный Electron x64 нестабилен: один прогон 10/10, три FAIL в MGUI-RESIZE-AND-ZOOM. На базе воспроизведено позднее событие matchMedia после клика. Отдельная диагностическая поправка к ожиданию прошла 3/3 в task-local копиях; в исходный runner не включена. |
+ 
+ Физические multi-GPU, ARM64 и WORK/Server77 — NOT RUN. ARM64 ZIP/PE проверены статически. Hosted core/Desktop по исправленному SHA, независимый повтор и решение о стабильности Electron остаются открытыми. Состояние MGUI-04 — PARTIAL / REVISE.
++
++## 13.12.2026 — CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001
++
++Astra / Codex, AUTHOR TESTED на HOME x64, Electron 45.5.0, Node 22.20.0. База №219 07adcfc32d74356d3cbf497228b8a3934923bf32. Изменён только тест qa/runner.cjs, SHA-256 испытанных байтов f917abab8f8c81f97f334943d0f1bacb33232724ed13baa73803619baf16c5f5. В таблице D означает Manager_Ultra_LLM/Desktop, T — Test/CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001, G — отдельный каталог green1, green2 или green3 в T. Полные argv, окружение, исходные FAIL, времена и хеши — [commands.json](../_transfer/Codex/CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001/commands.json) и [отчёт](../_transfer/Codex/CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001/README.md).
++
++| Проверка | Выполненный селектор | Оракул и результат |
++|---|---|---|
++| MGUI-RESIZE-AND-ZOOM, штатный шестой ID | `pwsh.exe -NoProfile -ExecutionPolicy RemoteSigned -File D/Test-Desktop.ps1 -BuildDirectory T/bin -EvidenceDirectory T/G -Architecture x64` | На исходном runner FAIL. На одном ZIP 43ab045b0d9e4037c3bf28ced5e5f03b61402acc2c8ef93832466c7973b6295e три подряд по 10/10 Electron и 10/10 упаковки. Два кадра в 720 CSS px, один клик, непрерывное открытие, переход в «Модели» с закрытием. Предел 1000 мс, исходные пять замеров и 10 ID сохранены. Штатный EXE запускался отдельно. В ZIP нет qa.cjs, в каждой QA-копии хеш совпал. |
++| MGUI-RESIZE-AND-ZOOM, диагностика в копии | `T/lab/NeuropolisManager.exe candidate candidateMatrix` | На исходном фрагменте change через 11,6 мс закрыл меню. Финальная матрица 13/13, включая 6 обязательных отказов. Проверены оба порядка, zoom 2, повторный resize, 759/760/761 px, пропуск открытия, закрытие, повторное открытие и отказ навигации. Отдельная проверка ввода мыши через Electron прошла. |
++| MGUI-UI-RESULT-GATE | `pwsh.exe -NoProfile -File D/qa/Test-UiResultGate.ps1` | 28/28. Отсутствие или FAIL каждого ID отвергнуты. Blobs gate 7998ed0b51981bf6978d6d90299b9b78470e095f и Test-Desktop.ps1 fd0723dc57539bfc240ac27286c05feacb4ce065 сохранены. |
++| MGUI04-RF-REGRESSION, затронутая часть Desktop | `node.exe --test D/qa/observation.test.cjs D/qa/setup-draft.test.cjs D/qa/setup-folders.test.cjs`, `python.exe -B D/qa/test_packaged_core.py T/bin/NeuropolisManager-win-x64 T/core-private`, `node.exe D/qa/worker-recovery.cjs T/bin/NeuropolisManager-win-x64/resources T/recovery` | 38/38 без SKIP после EPERM в песочнице, 13/13 packaged core, восстановление worker PASS. В отдельном checks.ps1 проверены 15 JS и 5 PS, отрицательные контроли синтаксиса и SHA-256. |
++
++Авторская проверка HOME пройдена. Windows CI этого кандидата NOT RUN до публикации владельцем. Независимая проверка координатором ожидается. Физический DPI и нативный ARM64 не проверялись.

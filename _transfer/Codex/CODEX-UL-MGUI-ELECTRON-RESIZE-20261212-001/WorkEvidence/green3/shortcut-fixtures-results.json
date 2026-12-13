@@ -1,0 +1,112 @@
+{
+  "legacyReadback": [
+    {
+      "status": "PASS",
+      "argsMatch": true,
+      "iconIndexMatches": true,
+      "id": "windows-powershell",
+      "cwdMatches": true,
+      "targetMatches": true,
+      "iconMatches": true
+    },
+    {
+      "status": "PASS",
+      "argsMatch": true,
+      "iconIndexMatches": true,
+      "id": "pwsh",
+      "cwdMatches": true,
+      "targetMatches": true,
+      "iconMatches": true
+    },
+    {
+      "status": "PASS",
+      "argsMatch": true,
+      "iconIndexMatches": true,
+      "id": "wrong-icon",
+      "cwdMatches": true,
+      "targetMatches": true,
+      "iconMatches": true
+    },
+    {
+      "status": "PASS",
+      "argsMatch": true,
+      "iconIndexMatches": true,
+      "id": "wrong-target",
+      "cwdMatches": true,
+      "targetMatches": true,
+      "iconMatches": true
+    },
+    {
+      "status": "PASS",
+      "argsMatch": true,
+      "iconIndexMatches": true,
+      "id": "wrong-arguments",
+      "cwdMatches": true,
+      "targetMatches": true,
+      "iconMatches": true
+    }
+  ],
+  "scope": "isolated fixture; legacy WScript readback diagnostic only",
+  "fixtures": [
+    {
+      "id": "windows-powershell",
+      "iconIndex": 0,
+      "args": "",
+      "target": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\green3\\Проверка переноса с пробелами\\NeuropolisManager-win-x64\\NeuropolisManager.exe",
+      "icon": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\green3\\Проверка переноса с пробелами\\NeuropolisManager-win-x64\\resources\\app\\neuropolis.ico",
+      "valid": true,
+      "cwd": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\green3\\Проверка переноса с пробелами\\NeuropolisManager-win-x64",
+      "path": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\green3\\Windows PowerShell ярлык\\Нейрополис Manager.lnk"
+    },
+    {
+      "id": "pwsh",
+      "iconIndex": 0,
+      "args": "",
+      "target": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\green3\\Проверка переноса с пробелами\\NeuropolisManager-win-x64\\NeuropolisManager.exe",
+      "icon": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\green3\\Проверка переноса с пробелами\\NeuropolisManager-win-x64\\resources\\app\\neuropolis.ico",
+      "valid": true,
+      "cwd": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\green3\\Проверка переноса с пробелами\\NeuropolisManager-win-x64",
+      "path": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\green3\\Desktop fixture\\Нейрополис Manager.lnk"
+    },
+    {
+      "id": "wrong-icon",
+      "iconIndex": 1,
+      "args": "",
+      "target": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\green3\\Проверка переноса с пробелами\\NeuropolisManager-win-x64\\NeuropolisManager.exe",
+      "icon": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\green3\\Проверка переноса с пробелами\\NeuropolisManager-win-x64\\resources\\app\\neuropolis.ico",
+      "valid": true,
+      "cwd": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\green3\\Проверка переноса с пробелами\\NeuropolisManager-win-x64",
+      "path": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\green3\\wrong-icon\\Нейрополис Manager.lnk"
+    },
+    {
+      "id": "wrong-target",
+      "iconIndex": 0,
+      "args": "",
+      "target": "C:\\WINDOWS\\System32\\cmd.exe",
+      "icon": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\green3\\Проверка переноса с пробелами\\NeuropolisManager-win-x64\\resources\\app\\neuropolis.ico",
+      "valid": true,
+      "cwd": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\green3\\Проверка переноса с пробелами\\NeuropolisManager-win-x64",
+      "path": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\green3\\wrong-target\\Нейрополис Manager.lnk"
+    },
+    {
+      "id": "wrong-arguments",
+      "iconIndex": 0,
+      "args": "--fixture-only",
+      "target": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\green3\\Проверка переноса с пробелами\\NeuropolisManager-win-x64\\NeuropolisManager.exe",
+      "icon": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\green3\\Проверка переноса с пробелами\\NeuropolisManager-win-x64\\resources\\app\\neuropolis.ico",
+      "valid": true,
+      "cwd": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\green3\\Проверка переноса с пробелами\\NeuropolisManager-win-x64",
+      "path": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\green3\\wrong-arguments\\Нейрополис Manager.lnk"
+    },
+    {
+      "id": "malformed",
+      "iconIndex": 0,
+      "args": "",
+      "target": "",
+      "icon": "",
+      "valid": false,
+      "cwd": "",
+      "path": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\green3\\malformed-link\\Нейрополис Manager.lnk"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "status": "FAIL",
+  "checks": [
+    {
+      "status": "PASS",
+      "id": "MGUI-EXACT-ZIP",
+      "detail": "151 files; extracted to a Unicode path with spaces; verified all SHA256 hashes."
+    },
+    {
+      "status": "PASS",
+      "id": "MGUI-PE-ARCH",
+      "detail": "PE machine=0x8664"
+    },
+    {
+      "status": "PASS",
+      "id": "MGUI-PYTHON-PE",
+      "detail": "Bundled interpreter PE matches Electron architecture"
+    },
+    {
+      "status": "PASS",
+      "id": "MGUI-PYTHON-CORE",
+      "detail": "Isolated CPython imports TLS, SQLite and real Manager"
+    },
+    {
+      "status": "PASS",
+      "id": "MGUI-PACKAGED-EXE",
+      "detail": "Real relocated executable launched expected native window and closed normally."
+    },
+    {
+      "status": "FAIL",
+      "id": "MGUI-SHORTCUT-WINDOWS-POWERSHELL",
+      "detail": "legacy host invocation: File <WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\baseline\\Проверка переноса с пробелами\\Neuropo\r\nlisManager-win-x64\\Create-DesktopShortcut.ps1 cannot be loaded because running scripts is disabled on this system. For \r\nmore information, see about_Execution_Policies at https:/go.microsoft.com/fwlink/?LinkID=135170.\r\n    + CategoryInfo          : SecurityError: (:) [], ParentContainsErrorRecordException\r\n    + FullyQualifiedErrorId : UnauthorizedAccess"
+    },
+    {
+      "status": "PASS",
+      "id": "MGUI-SHORTCUT-NEGATIVE",
+      "detail": "Both positive host creation/idempotence gates plus wrong icon/target/arguments and malformed link refusal, byte preservation and temp cleanup; separate independent properties gate required."
+    }
+  ],
+  "error": "Electron exited 1"
+}

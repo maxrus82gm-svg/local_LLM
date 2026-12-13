@@ -1,0 +1,93 @@
+{
+  "legacyReadback": [
+    {
+      "cwdMatches": true,
+      "iconIndexMatches": true,
+      "argsMatch": true,
+      "iconMatches": true,
+      "status": "PASS",
+      "id": "pwsh",
+      "targetMatches": true
+    },
+    {
+      "cwdMatches": true,
+      "iconIndexMatches": true,
+      "argsMatch": true,
+      "iconMatches": true,
+      "status": "PASS",
+      "id": "wrong-icon",
+      "targetMatches": true
+    },
+    {
+      "cwdMatches": true,
+      "iconIndexMatches": true,
+      "argsMatch": true,
+      "iconMatches": true,
+      "status": "PASS",
+      "id": "wrong-target",
+      "targetMatches": true
+    },
+    {
+      "cwdMatches": true,
+      "iconIndexMatches": true,
+      "argsMatch": true,
+      "iconMatches": true,
+      "status": "PASS",
+      "id": "wrong-arguments",
+      "targetMatches": true
+    }
+  ],
+  "scope": "isolated fixture; legacy WScript readback diagnostic only",
+  "fixtures": [
+    {
+      "icon": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\baseline\\Проверка переноса с пробелами\\NeuropolisManager-win-x64\\resources\\app\\neuropolis.ico",
+      "path": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\baseline\\Desktop fixture\\Нейрополис Manager.lnk",
+      "args": "",
+      "iconIndex": 0,
+      "id": "pwsh",
+      "target": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\baseline\\Проверка переноса с пробелами\\NeuropolisManager-win-x64\\NeuropolisManager.exe",
+      "cwd": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\baseline\\Проверка переноса с пробелами\\NeuropolisManager-win-x64",
+      "valid": true
+    },
+    {
+      "icon": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\baseline\\Проверка переноса с пробелами\\NeuropolisManager-win-x64\\resources\\app\\neuropolis.ico",
+      "path": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\baseline\\wrong-icon\\Нейрополис Manager.lnk",
+      "args": "",
+      "iconIndex": 1,
+      "id": "wrong-icon",
+      "target": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\baseline\\Проверка переноса с пробелами\\NeuropolisManager-win-x64\\NeuropolisManager.exe",
+      "cwd": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\baseline\\Проверка переноса с пробелами\\NeuropolisManager-win-x64",
+      "valid": true
+    },
+    {
+      "icon": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\baseline\\Проверка переноса с пробелами\\NeuropolisManager-win-x64\\resources\\app\\neuropolis.ico",
+      "path": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\baseline\\wrong-target\\Нейрополис Manager.lnk",
+      "args": "",
+      "iconIndex": 0,
+      "id": "wrong-target",
+      "target": "C:\\WINDOWS\\System32\\cmd.exe",
+      "cwd": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\baseline\\Проверка переноса с пробелами\\NeuropolisManager-win-x64",
+      "valid": true
+    },
+    {
+      "icon": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\baseline\\Проверка переноса с пробелами\\NeuropolisManager-win-x64\\resources\\app\\neuropolis.ico",
+      "path": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\baseline\\wrong-arguments\\Нейрополис Manager.lnk",
+      "args": "--fixture-only",
+      "iconIndex": 0,
+      "id": "wrong-arguments",
+      "target": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\baseline\\Проверка переноса с пробелами\\NeuropolisManager-win-x64\\NeuropolisManager.exe",
+      "cwd": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\baseline\\Проверка переноса с пробелами\\NeuropolisManager-win-x64",
+      "valid": true
+    },
+    {
+      "icon": "",
+      "path": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\baseline\\malformed-link\\Нейрополис Manager.lnk",
+      "args": "",
+      "iconIndex": 0,
+      "id": "malformed",
+      "target": "",
+      "cwd": "",
+      "valid": false
+    }
+  ]
+}

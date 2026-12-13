@@ -1,0 +1,70 @@
+{
+  "common": "Use the pinned #219 input files and a new isolated Test root. This is diagnostic code, never loaded by the shipped package.",
+  "rows": [
+    {
+      "ids": [
+        "stockTrace",
+        "proposalTrace"
+      ],
+      "probe": "versions/probe-initial.cjs",
+      "source": "preserved",
+      "candidate": null
+    },
+    {
+      "ids": [
+        "candidateTrace"
+      ],
+      "probe": "versions/probe-initial.cjs",
+      "candidate": "versions/candidate-initial.cjs",
+      "source": "initial candidate harness reconstructed from the recorded patch; original trace and log retained"
+    },
+    {
+      "ids": [
+        "candidateMatrix"
+      ],
+      "probe": "versions/probe-initial.cjs",
+      "candidate": "candidate-cases.cjs",
+      "source": "preserved"
+    },
+    {
+      "ids": [
+        "inputTrace"
+      ],
+      "probe": "versions/probe-interaction.cjs",
+      "source": "intermediate revision reconstructed by removing the later alignedCandidate branch",
+      "candidate": "interaction.cjs"
+    },
+    {
+      "ids": [
+        "alignedCandidate"
+      ],
+      "probe": "probe.cjs",
+      "source": "preserved",
+      "candidate": null
+    }
+  ],
+  "instructions": "The current probe.cjs includes all branches. For a historical variant copy the indicated files as tools/probe.cjs and tools/candidate-cases.cjs in the task scratch. The lab entry uses ../../../tools/probe.cjs. Run each label once. The result field observed is the raw outcome; oracle evaluates a prescribed negative or positive control.",
+  "inputs": {
+    "stock": {
+      "path": "Test/CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001/inputs/runner.cjs",
+      "bytes": 22230,
+      "sha256": "885fa55d3ef6e3d8d8ace0351e1e7f144ce0b5ca714ac8e06b31cde8168c58bc",
+      "lf_sha256": "0e7a7bd0da1740f48706a6ff0ef50ce55281db53564ce7498f4f9e324144d053",
+      "lf_blob": "9bc4ff581f04b381c543685b06559a358ec804e4"
+    },
+    "proposal": {
+      "path": "Test/CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001/inputs/proposal.cjs",
+      "bytes": 22714,
+      "sha256": "630e3cfb175ee25cdcafe582c5ef38aa0525a918b1259b625061246c63e1fdb6",
+      "lf_sha256": "e1bede5656d21a573e5f000b7565df138af7ce8add6a9028f85be34efae2a0c4",
+      "lf_blob": "028a455ec3eecccde739371c72776568e862f85e"
+    },
+    "candidate": {
+      "path": "Manager_Ultra_LLM/Desktop/qa/runner.cjs",
+      "bytes": 25070,
+      "sha256": "f917abab8f8c81f97f334943d0f1bacb33232724ed13baa73803619baf16c5f5",
+      "lf_sha256": "d2839345c7a741f027a81eec397a3019ad089385e8f935e5408e03436d958561",
+      "lf_blob": "bdccf01dd1894ef4525f85ac900a52d2750bda93"
+    }
+  }
+}

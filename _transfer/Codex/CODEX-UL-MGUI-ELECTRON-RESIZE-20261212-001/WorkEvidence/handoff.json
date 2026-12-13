@@ -1,0 +1,121 @@
+{
+  "task_id": "CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001",
+  "utc": "2026-12-12T21:07:52.153615+00:00",
+  "base_sha": "07adcfc32d74356d3cbf497228b8a3934923bf32",
+  "status": "SUBMITTED / REVIEW PENDING",
+  "author": "Astra / Codex",
+  "reviewer": "independent coordinator pending",
+  "branch": "main",
+  "local_refs_rechecked": {
+    "main": "07adcfc32d74356d3cbf497228b8a3934923bf32",
+    "GPT_2_local": "07adcfc32d74356d3cbf497228b8a3934923bf32",
+    "origin/main": "07adcfc32d74356d3cbf497228b8a3934923bf32",
+    "origin/GPT_2_local": "07adcfc32d74356d3cbf497228b8a3934923bf32"
+  },
+  "preflight": "WorkEvidence/entry.json",
+  "read_matrix": [
+    "AGENTS.md",
+    "00",
+    "000",
+    "13 NOW",
+    "07 blocks 1, 1.1 and 4",
+    "18 resize",
+    "24",
+    "25 MGUI",
+    "26 complete",
+    "26.1",
+    "27",
+    "05/09 archive links",
+    "Desktop sources, test scripts, workflow, previous evidence"
+  ],
+  "rules": [
+    "TEST-REGISTRY-01",
+    "TEMP-BLOCK-01",
+    "TEST-FULL-CYCLE-01",
+    "TEST-EVIDENCE-EXCHANGE-01"
+  ],
+  "head_blobs": {
+    "00": "e9afdb5f213d91f3384d4a9aff154b6231a762ea",
+    "000": "6346d4f8c8d1e597d2670d4bf9b14f74b421d323",
+    "05": "8d3b4d9789ba22e2242fda5d98d8d1a39c075d4c",
+    "07": "f27c7da77a63d65110546168286919eefe87b48a",
+    "09": "ed27202618fc349ca915ff6a0d2799223adb59b7",
+    "13": "db25f5655ec93bfd57aa2420c12094ceb30ef200",
+    "18": "a44fb619861cb1ca8f1949e10eec99192995a99a",
+    "24": "3c17d1dc5e44acdd97b4ccc93e26c939bb64e769",
+    "25": "b9d2dc53daac953867c0aae2deb4895f598d99fa",
+    "26": "02b98b4f98b548c659ea144ee274b04d34066f1e",
+    "26.1": "31b13b4364905e9d68043121a6bb2ffd315fa95f",
+    "27": "4c0524ef78029ac439837665d91bc3fe6aca3b2c"
+  },
+  "block_read": {
+    "signal": "BLOCK-READ",
+    "entry_and_handoff": [
+      "000 5.1.4",
+      "27"
+    ],
+    "head": "07adcfc32d74356d3cbf497228b8a3934923bf32",
+    "blob": "4c0524ef78029ac439837665d91bc3fe6aca3b2c",
+    "pending": [
+      "LEGACY-LIVE-01",
+      "LEGACY-CAPACITY-01"
+    ],
+    "owner": "Colibri + WEB44",
+    "new_restrictions": 0
+  },
+  "previous_card": {
+    "commit": "651a809e75e41bea10670e12f309e4ad623c4b43",
+    "lines": [
+      71,
+      237
+    ],
+    "sha256_lf_no_final_newline": "98b8f85a46d855835fa6b0e184e3718644888fbe72b28a1959122b142ac334c6",
+    "references": [
+      "05",
+      "09"
+    ],
+    "manifest_rechecked": "c17ef2b5a4051fb19837c70f5b35562c3367df012e71008a72d7f3e4fe08dcf6"
+  },
+  "rotation": {
+    "original_crlf_sha256_no_final_newline": "46e252331a9e42032bfefd642e16a0d507bbd77a6ef843f350c7720dd4c22c7a",
+    "original_verbatim": true,
+    "free_slot": true,
+    "block2_entries": 5,
+    "block4_unchanged": true,
+    "block4_sha256": "f34c9020cf636221b7282fcaaf0b87e6c8739b6d7ee5bcfe3aeb2efc6241f92c",
+    "registry_prefix_unchanged": true,
+    "registry_appended_bytes": 3570,
+    "guard_note": "Before any document write a duplicate check matched the prior OPEN reference in #25. The guard was corrected to require the OPEN entry and exclude a duplicate dated result."
+  },
+  "diff_check": "PASS",
+  "status_check": "First text comparison encountered Git-quoted filenames. NUL-delimited raw paths compared exactly.",
+  "changed_tracked_files": [
+    {
+      "path": "Documents/07_Задачи Codex.md",
+      "bytes": 69687,
+      "sha256": "0151b7a29eba643af7bfbae2e59745555d69a7a06749a534d274e5f6dcdd589a"
+    },
+    {
+      "path": "Documents/25_Реестр программных тестов.md",
+      "bytes": 102251,
+      "sha256": "a74332ade9772043e4b3e2601d16a7790ae53c983a2c311e37b508f5a8d185ad"
+    },
+    {
+      "path": "Manager_Ultra_LLM/Desktop/qa/runner.cjs",
+      "bytes": 25070,
+      "sha256": "f917abab8f8c81f97f334943d0f1bacb33232724ed13baa73803619baf16c5f5"
+    }
+  ],
+  "excluded_on_entry": [
+    " M Documents/.obsidian/workspace.json"
+  ],
+  "staged_files": [],
+  "new_folder": "_transfer/Codex/CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001",
+  "local_retention": "Test/CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001/retained.json",
+  "test_ignored": true,
+  "visible_process_images_in_task_directory": 0,
+  "automated_tests": "WorkEvidence/audit.json",
+  "hosted_ci": "NOT RUN",
+  "owner_ux": "PENDING",
+  "release": "HOLD"
+}

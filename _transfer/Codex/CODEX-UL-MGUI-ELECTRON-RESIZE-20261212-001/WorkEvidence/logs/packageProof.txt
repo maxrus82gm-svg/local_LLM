@@ -1,0 +1,2 @@
+Exact x64 ZIP: 151 members, no qa.cjs or runner.cjs, main.cjs and UI checked, SHA256 43ab045b0d9e4037c3bf28ced5e5f03b61402acc2c8ef93832466c7973b6295e
+Experimental harness in lab only. Input for the proposal reproduced from the pinned hunk.

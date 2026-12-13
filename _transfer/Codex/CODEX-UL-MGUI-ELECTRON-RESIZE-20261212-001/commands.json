@@ -1,0 +1,708 @@
+{
+  "substitutions": {
+    "<WORKSPACE>": "local_LLM root"
+  },
+  "commands": [
+    {
+      "name": "build",
+      "utc": "2026-12-12T20:40:15.287466+00:00",
+      "argv": [
+        "pwsh.exe",
+        "-NoProfile",
+        "-File",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/Build-Desktop.ps1",
+        "-Architecture",
+        "x64",
+        "-OutputDirectory",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001/bin",
+        "-ElectronArchive",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001\\assets/electron.zip",
+        "-PythonArchive",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001\\assets/python-amd64.zip"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 0,
+      "duration_s": 15.359,
+      "bytes": 118,
+      "sha256": "0bab70ab61e4c29290da86b1184fc7864e965c64b57f15f48c7c61b64165d8ef",
+      "format": "workspace root substituted",
+      "published": {
+        "path": "WorkEvidence/logs/build.txt",
+        "bytes": 110,
+        "sha256": "fc69ce08f6ef1e33f1174b5d2b3da4d249374be0200cdb755485b41e64c5a0e6"
+      }
+    },
+    {
+      "name": "baseline",
+      "utc": "2026-12-12T20:40:51.136726+00:00",
+      "argv": [
+        "pwsh.exe",
+        "-NoProfile",
+        "-File",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/Test-Desktop.ps1",
+        "-BuildDirectory",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001/bin",
+        "-EvidenceDirectory",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001/baseline",
+        "-Architecture",
+        "x64"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 1,
+      "duration_s": 17.281,
+      "bytes": 471,
+      "sha256": "6262cc304759be0d661347d9cb74fcbd93ab3428f18b42187153ba27759b1b5e",
+      "format": "workspace root substituted",
+      "published": {
+        "path": "WorkEvidence/logs/baseline.txt",
+        "bytes": 455,
+        "sha256": "e6db65a0c3c2b6749cdfcfd56b7b8482b1597c1e7689eb94f4de63e9d42b1b60"
+      }
+    },
+    {
+      "name": "packageProof",
+      "utc": "2026-12-12T20:42:26.783800+00:00",
+      "argv": [
+        "python.exe",
+        "-I",
+        "-B",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001/tools/prepare-lab.py"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 0,
+      "duration_s": 3.519,
+      "bytes": 242,
+      "sha256": "1835d5de7f796742916f281786dca1605c9e9d60f6b59e00c34b97e63f32f214",
+      "format": "original",
+      "published": {
+        "path": "WorkEvidence/logs/packageProof.txt",
+        "bytes": 242,
+        "sha256": "1835d5de7f796742916f281786dca1605c9e9d60f6b59e00c34b97e63f32f214"
+      }
+    },
+    {
+      "name": "stockTrace",
+      "utc": "2026-12-12T20:43:33.903231+00:00",
+      "argv": [
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001/lab/NeuropolisManager.exe",
+        "stock",
+        "stockTrace"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 0,
+      "duration_s": 2.178,
+      "bytes": 2,
+      "sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+      "format": "original",
+      "published": {
+        "path": "WorkEvidence/logs/stockTrace.txt",
+        "bytes": 2,
+        "sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+      }
+    },
+    {
+      "name": "proposalTrace",
+      "utc": "2026-12-12T20:43:50.074237+00:00",
+      "argv": [
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001/lab/NeuropolisManager.exe",
+        "proposal",
+        "proposalTrace"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 0,
+      "duration_s": 2.539,
+      "bytes": 2,
+      "sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+      "format": "original",
+      "published": {
+        "path": "WorkEvidence/logs/proposalTrace.txt",
+        "bytes": 2,
+        "sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+      }
+    },
+    {
+      "name": "candidateTrace",
+      "utc": "2026-12-12T20:46:54.909445+00:00",
+      "argv": [
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001/lab/NeuropolisManager.exe",
+        "candidate",
+        "candidateTrace"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 1,
+      "duration_s": 13.775,
+      "bytes": 2,
+      "sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+      "format": "original",
+      "published": {
+        "path": "WorkEvidence/logs/candidateTrace.txt",
+        "bytes": 2,
+        "sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+      }
+    },
+    {
+      "name": "candidateMatrix",
+      "utc": "2026-12-12T20:47:56.621615+00:00",
+      "argv": [
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001/lab/NeuropolisManager.exe",
+        "candidate",
+        "candidateMatrix"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 0,
+      "duration_s": 13.803,
+      "bytes": 2,
+      "sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+      "format": "original",
+      "published": {
+        "path": "WorkEvidence/logs/candidateMatrix.txt",
+        "bytes": 2,
+        "sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+      }
+    },
+    {
+      "name": "resultGate",
+      "utc": "2026-12-12T20:48:35.543346+00:00",
+      "argv": [
+        "pwsh.exe",
+        "-NoProfile",
+        "-File",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/qa/Test-UiResultGate.ps1"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 0,
+      "duration_s": 0.892,
+      "bytes": 1026,
+      "sha256": "a1aec79e891a13c95332351be3af6fc523ebbf672c470a79102746752089467c",
+      "format": "original",
+      "published": {
+        "path": "WorkEvidence/logs/resultGate.txt",
+        "bytes": 1026,
+        "sha256": "a1aec79e891a13c95332351be3af6fc523ebbf672c470a79102746752089467c"
+      }
+    },
+    {
+      "name": "syntaxAndTamper",
+      "utc": "2026-12-12T20:48:35.543664+00:00",
+      "argv": [
+        "pwsh.exe",
+        "-NoProfile",
+        "-File",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001/tools/checks.ps1"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 0,
+      "duration_s": 1.704,
+      "bytes": 122,
+      "sha256": "8a63620a0185da97f9980f853ff57adaa83f9a3de26cd5d880d3db3352e8fc81",
+      "format": "original",
+      "published": {
+        "path": "WorkEvidence/logs/syntaxAndTamper.txt",
+        "bytes": 122,
+        "sha256": "8a63620a0185da97f9980f853ff57adaa83f9a3de26cd5d880d3db3352e8fc81"
+      }
+    },
+    {
+      "name": "nodeDesktop",
+      "utc": "2026-12-12T20:48:35.570447+00:00",
+      "argv": [
+        "node.exe",
+        "--test",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/qa/observation.test.cjs",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/qa/setup-draft.test.cjs",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/qa/setup-folders.test.cjs"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 1,
+      "duration_s": 0.643,
+      "bytes": 7981,
+      "sha256": "65c6d96ad281845a293433559c28bfedc8adbbebac19c5ca3072ce2661ecf6df",
+      "format": "workspace root substituted",
+      "published": {
+        "path": "WorkEvidence/logs/nodeDesktop.txt",
+        "bytes": 7943,
+        "sha256": "7bddad28318c262b60c20479359ef40333a12f4d4dbe25ca258dac7a917abfd0"
+      }
+    },
+    {
+      "name": "nodeDesktopNative",
+      "utc": "2026-12-12T20:48:54.612727+00:00",
+      "argv": [
+        "node.exe",
+        "--test",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/qa/observation.test.cjs",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/qa/setup-draft.test.cjs",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/qa/setup-folders.test.cjs"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 0,
+      "duration_s": 0.605,
+      "bytes": 7030,
+      "sha256": "150cb357cb2f68a751b96e3717bb4a1fdab66164586ea7398789ccc8fc71427c",
+      "format": "original",
+      "published": {
+        "path": "WorkEvidence/logs/nodeDesktopNative.txt",
+        "bytes": 7030,
+        "sha256": "150cb357cb2f68a751b96e3717bb4a1fdab66164586ea7398789ccc8fc71427c"
+      }
+    },
+    {
+      "name": "green1",
+      "utc": "2026-12-12T20:49:29.603577+00:00",
+      "argv": [
+        "pwsh.exe",
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "RemoteSigned",
+        "-File",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/Test-Desktop.ps1",
+        "-BuildDirectory",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001/bin",
+        "-EvidenceDirectory",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001/green1",
+        "-Architecture",
+        "x64"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 0,
+      "duration_s": 57.057,
+      "bytes": 195,
+      "sha256": "2bd12c1d5329ffa79eb60416cd2e3a180aa1c28e3b72dcdd47ed4e512397dde5",
+      "format": "workspace root substituted",
+      "published": {
+        "path": "WorkEvidence/logs/green1.txt",
+        "bytes": 187,
+        "sha256": "c740bc86d54d118ecdc9e3a59983d754b64cdef06cec7f5b0e7f7eb7db5aa535"
+      }
+    },
+    {
+      "name": "green2",
+      "utc": "2026-12-12T20:50:42.827882+00:00",
+      "argv": [
+        "pwsh.exe",
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "RemoteSigned",
+        "-File",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/Test-Desktop.ps1",
+        "-BuildDirectory",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001/bin",
+        "-EvidenceDirectory",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001/green2",
+        "-Architecture",
+        "x64"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 0,
+      "duration_s": 33.351,
+      "bytes": 195,
+      "sha256": "bb76e7755855e8f0f049035e32ed1cb906712bad56a7c9d97ed91dfa7e56be88",
+      "format": "workspace root substituted",
+      "published": {
+        "path": "WorkEvidence/logs/green2.txt",
+        "bytes": 187,
+        "sha256": "0687ad68428c50a3477f3dce5c39ffa295d7f069561f733993a8b7573899d1ea"
+      }
+    },
+    {
+      "name": "green3",
+      "utc": "2026-12-12T20:51:29.837466+00:00",
+      "argv": [
+        "pwsh.exe",
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "RemoteSigned",
+        "-File",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/Test-Desktop.ps1",
+        "-BuildDirectory",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001/bin",
+        "-EvidenceDirectory",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001/green3",
+        "-Architecture",
+        "x64"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 0,
+      "duration_s": 39.782,
+      "bytes": 195,
+      "sha256": "55f99166a6fa38d92a6b5f03c7fba3e25e538f2441b4b66c1010af8f2f22f70b",
+      "format": "workspace root substituted",
+      "published": {
+        "path": "WorkEvidence/logs/green3.txt",
+        "bytes": 187,
+        "sha256": "da5f14b9ef42987e5200a10bceb4ab2e084d0fcf25b5190097b07047713ee913"
+      }
+    },
+    {
+      "name": "packagedCore",
+      "utc": "2026-12-12T20:52:22.633613+00:00",
+      "argv": [
+        "python.exe",
+        "-B",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/qa/test_packaged_core.py",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001/bin/NeuropolisManager-win-x64",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001/core-private"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 0,
+      "duration_s": 45.421,
+      "bytes": 1903,
+      "sha256": "458e028dc31612fd9ce677115a3e72c74b5dea03a01aabe9a990d9bb7eb58f5b",
+      "format": "original",
+      "published": {
+        "path": "WorkEvidence/logs/packagedCore.txt",
+        "bytes": 1903,
+        "sha256": "458e028dc31612fd9ce677115a3e72c74b5dea03a01aabe9a990d9bb7eb58f5b"
+      }
+    },
+    {
+      "name": "reference212",
+      "utc": "2026-12-12T20:52:43.019308+00:00",
+      "argv": [
+        "python.exe",
+        "-I",
+        "-B",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001/tools/historical-input.py"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 0,
+      "duration_s": 0.333,
+      "bytes": 684,
+      "sha256": "10ce1f2a37059bf39e758e678d1deb03f70aec5e534b82ede97a912c9dff255e",
+      "format": "original",
+      "published": {
+        "path": "WorkEvidence/logs/reference212.txt",
+        "bytes": 684,
+        "sha256": "10ce1f2a37059bf39e758e678d1deb03f70aec5e534b82ede97a912c9dff255e"
+      }
+    },
+    {
+      "name": "workerRecovery",
+      "utc": "2026-12-12T20:52:46.849545+00:00",
+      "argv": [
+        "node.exe",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/qa/worker-recovery.cjs",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001/bin/NeuropolisManager-win-x64/resources",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001/recovery"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 0,
+      "duration_s": 0.739,
+      "bytes": 71,
+      "sha256": "6394169b3db0eccc7ac3991e84c85c01523afaee0dfccb5098816bfc0f7c5b23",
+      "format": "original",
+      "published": {
+        "path": "WorkEvidence/logs/workerRecovery.txt",
+        "bytes": 71,
+        "sha256": "6394169b3db0eccc7ac3991e84c85c01523afaee0dfccb5098816bfc0f7c5b23"
+      }
+    },
+    {
+      "name": "profile212",
+      "utc": "2026-12-12T20:53:08.841101+00:00",
+      "argv": [
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001/bin/NeuropolisManager-win-x64/resources/python/python.exe",
+        "-I",
+        "-B",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/qa/profile_probe.py",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001/legacy-private",
+        "baseline",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001/inputs/ref212"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 0,
+      "duration_s": 0.675,
+      "bytes": 1124,
+      "sha256": "912f459fbdb5b6237008fb51cc83cde3e13a00bac4081993d8a85a4285ac6271",
+      "format": "original",
+      "published": {
+        "path": "WorkEvidence/logs/profile212.txt",
+        "bytes": 1124,
+        "sha256": "912f459fbdb5b6237008fb51cc83cde3e13a00bac4081993d8a85a4285ac6271"
+      }
+    },
+    {
+      "name": "profileCurrent",
+      "utc": "2026-12-12T20:53:23.452839+00:00",
+      "argv": [
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001/bin/NeuropolisManager-win-x64/resources/python/python.exe",
+        "-I",
+        "-B",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/qa/profile_probe.py",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001/current-private",
+        "candidate"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 0,
+      "duration_s": 0.318,
+      "bytes": 419,
+      "sha256": "4b1392e4c685b27e6fe7b4ac878c4750528a0ecde5e82a54a6f2d67791a43ddf",
+      "format": "original",
+      "published": {
+        "path": "WorkEvidence/logs/profileCurrent.txt",
+        "bytes": 419,
+        "sha256": "4b1392e4c685b27e6fe7b4ac878c4750528a0ecde5e82a54a6f2d67791a43ddf"
+      }
+    },
+    {
+      "name": "inputTrace",
+      "utc": "2026-12-12T20:55:22.905100+00:00",
+      "argv": [
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001/lab/NeuropolisManager.exe",
+        "interaction",
+        "inputTrace"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 0,
+      "duration_s": 4.458,
+      "bytes": 145,
+      "sha256": "67df53addb19cddedb392b4cc9ad3956e9dce0320aea221b026e242173965096",
+      "format": "original",
+      "published": {
+        "path": "WorkEvidence/logs/inputTrace.txt",
+        "bytes": 145,
+        "sha256": "67df53addb19cddedb392b4cc9ad3956e9dce0320aea221b026e242173965096"
+      }
+    },
+    {
+      "name": "alignedCandidate",
+      "utc": "2026-12-12T20:56:15.751479+00:00",
+      "argv": [
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001/lab/NeuropolisManager.exe",
+        "candidate",
+        "alignedCandidate"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 0,
+      "duration_s": 1.872,
+      "bytes": 2,
+      "sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+      "format": "original",
+      "published": {
+        "path": "WorkEvidence/logs/alignedCandidate.txt",
+        "bytes": 2,
+        "sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+      }
+    },
+    {
+      "name": "byteAudit",
+      "utc": "2026-12-12T20:57:48.414549+00:00",
+      "argv": [
+        "python.exe",
+        "-I",
+        "-B",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001/tools/audit.py"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 0,
+      "duration_s": 34.916,
+      "bytes": 664,
+      "sha256": "da5494fa7e4c8abdbe3b588543b3303301e6f114bfa246804798c11b3ac0bbe0",
+      "format": "original",
+      "published": {
+        "path": "WorkEvidence/logs/byteAudit.txt",
+        "bytes": 664,
+        "sha256": "da5494fa7e4c8abdbe3b588543b3303301e6f114bfa246804798c11b3ac0bbe0"
+      }
+    }
+  ],
+  "scope": "HOME x64. Logs combine stdout and stderr. The digest on each run covers raw bytes; published covers the safe copy."
+}

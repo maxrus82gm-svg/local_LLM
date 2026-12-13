@@ -1,0 +1,3 @@
+Node syntax PASS 15
+PowerShell parser PASS 5, invalid syntax rejected
+Tampered archive rejected before extraction PASS
