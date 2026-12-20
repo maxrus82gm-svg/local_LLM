@@ -1,0 +1,10 @@
+{
+  "architecture": "arm64",
+  "python_sha256": "7b58787a047b400edbfcb539aa3cdb4e2ed77bf0f22cae42b7c01cedd7dd6614",
+  "electron_sha256": "5b00f9a9fb4dff9ce448b7ff33eae14af9318b3207f7a66170254cd541becd48",
+  "scope": "MGUI-03B.2/03C portable Manager with independent Python core. No profile, models, installer or project signature.",
+  "electron": "45.5.0",
+  "zip_sha256": "351c947e96c7d1ba70560c8c85ab7da53b0a5ea1148703c5dfd3c9160725beff",
+  "python": "3.13.17",
+  "source_sha": "local-unattested"
+}

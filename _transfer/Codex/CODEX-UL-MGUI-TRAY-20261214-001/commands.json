@@ -1,0 +1,1695 @@
+{
+  "commands": [
+    {
+      "name": "base",
+      "utc": "2026-12-15T15:18:51.798977+00:00",
+      "argv": [
+        "pwsh.exe",
+        "-NoProfile",
+        "-File",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/Build-Desktop.ps1",
+        "-Architecture",
+        "x64",
+        "-OutputDirectory",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/base",
+        "-ElectronArchive",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001\\assets/electron.zip",
+        "-PythonArchive",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001\\assets/python-amd64.zip"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 0,
+      "duration_s": 14.784,
+      "bytes": 108,
+      "sha256": "91acf28757dce0a86e0eaa2d169d7382a90cbeeed38fb5a7982bd09e9b5121db",
+      "published": {
+        "path": "WorkEvidence/logs/base.txt",
+        "sha256": "c26867cc1cab7647ba559a28552b361a15ef6efae422b9bf0639c7ba6c93403a",
+        "bytes": 100
+      }
+    },
+    {
+      "name": "baseline",
+      "utc": "2026-12-15T15:21:03.768048+00:00",
+      "argv": [
+        "pwsh.exe",
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "RemoteSigned",
+        "-File",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/tools/baseline.ps1"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 1,
+      "duration_s": 4.184,
+      "bytes": 720,
+      "sha256": "800c260eab363c0f320dee29c1c794c039ca9e1ce3fab9f6e90524379aadb40c",
+      "published": {
+        "path": "WorkEvidence/logs/baseline.txt",
+        "sha256": "6f468c40f66128b9a6b84c244976369ddd6c37466253de2e346d3338c9009465",
+        "bytes": 704
+      }
+    },
+    {
+      "name": "try1",
+      "utc": "2026-12-15T15:23:05.159841+00:00",
+      "argv": [
+        "pwsh.exe",
+        "-NoProfile",
+        "-File",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/Build-Desktop.ps1",
+        "-Architecture",
+        "x64",
+        "-OutputDirectory",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/try1",
+        "-ElectronArchive",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001\\assets/electron.zip",
+        "-PythonArchive",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001\\assets/python-amd64.zip"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 0,
+      "duration_s": 19.886,
+      "bytes": 108,
+      "sha256": "69d445367fa0368362cd94daec19bba908c21e5dd4a6038031b805445c2e6107",
+      "published": {
+        "path": "WorkEvidence/logs/try1.txt",
+        "sha256": "fb2ff891534ec5079638c9917a6fa7130fca4922398968a161679fb890e65b1a",
+        "bytes": 100
+      }
+    },
+    {
+      "name": "trial1",
+      "utc": "2026-12-15T15:24:18.398711+00:00",
+      "argv": [
+        "python.exe",
+        "-B",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/tools/trial.py",
+        "try1",
+        "trial1"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 0,
+      "duration_s": 4.1,
+      "bytes": 1015,
+      "sha256": "eaa15f612fbdc961e774ac7e671ead0c0ee769b29dcaa39f1ada90fb5c783f2f",
+      "published": {
+        "path": "WorkEvidence/logs/trial1.txt",
+        "sha256": "eaa15f612fbdc961e774ac7e671ead0c0ee769b29dcaa39f1ada90fb5c783f2f",
+        "bytes": 1015
+      }
+    },
+    {
+      "name": "native1",
+      "utc": "2026-12-15T15:26:08.078782+00:00",
+      "argv": [
+        "pwsh.exe",
+        "-NoProfile",
+        "-File",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/tools/native.ps1",
+        "try1",
+        "native1"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 1,
+      "duration_s": 25.829,
+      "bytes": 1536,
+      "sha256": "887a71e29b4b05e3d576fd174c1350bc34ed032da80cb555a5e025808b10a0e3",
+      "published": {
+        "path": "WorkEvidence/logs/native1.txt",
+        "sha256": "a7b83ab1f3cffce2406e5d47857d076ae19769a729b6c031e99d0579d6bd94d9",
+        "bytes": 1496
+      }
+    },
+    {
+      "name": "inspect1",
+      "utc": "2026-12-15T15:27:27.967120+00:00",
+      "argv": [
+        "pwsh.exe",
+        "-NoProfile",
+        "-File",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/tools/inspect.ps1",
+        "try1",
+        "native1",
+        "diag1"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 0,
+      "duration_s": 2.492,
+      "bytes": 146,
+      "sha256": "772221de1bfaded992a72ab2dad43cb30294bae2c342a6eecbb365834e18609b",
+      "published": {
+        "path": "WorkEvidence/logs/inspect1.txt",
+        "sha256": "772221de1bfaded992a72ab2dad43cb30294bae2c342a6eecbb365834e18609b",
+        "bytes": 146
+      }
+    },
+    {
+      "name": "native2",
+      "utc": "2026-12-15T15:27:56.003953+00:00",
+      "argv": [
+        "pwsh.exe",
+        "-NoProfile",
+        "-File",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/tools/native.ps1",
+        "try1",
+        "native2"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 1,
+      "duration_s": 13.366,
+      "bytes": 1540,
+      "sha256": "f86667cabf3d6b8d6b4b1075a8bc6e7d25dee89bc17e1d598ab2d603807599a3",
+      "published": {
+        "path": "WorkEvidence/logs/native2.txt",
+        "sha256": "d7da7a18d264e82a72250ab8b066177746431139a56a565939ab23d2f0d048b7",
+        "bytes": 1500
+      }
+    },
+    {
+      "name": "menu1",
+      "utc": "2026-12-15T15:28:42.974414+00:00",
+      "argv": [
+        "pwsh.exe",
+        "-NoProfile",
+        "-File",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/tools/menu.ps1",
+        "try1",
+        "menu1",
+        "test"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 0,
+      "duration_s": 6.366,
+      "bytes": 69,
+      "sha256": "4734e9ce91fbc6b0b03dcce1fc87c878a1e6141f28ddf9ffe2979cc0ec390c06",
+      "published": {
+        "path": "WorkEvidence/logs/menu1.txt",
+        "sha256": "4734e9ce91fbc6b0b03dcce1fc87c878a1e6141f28ddf9ffe2979cc0ec390c06",
+        "bytes": 69
+      }
+    },
+    {
+      "name": "native3",
+      "utc": "2026-12-15T15:29:07.362110+00:00",
+      "argv": [
+        "pwsh.exe",
+        "-NoProfile",
+        "-File",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/tools/native.ps1",
+        "try1",
+        "native3"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 0,
+      "duration_s": 10.418,
+      "bytes": 1901,
+      "sha256": "e2904e75f8207d5c5cf643f3a5d49bf55f02f2d4f4bfd1be5f48ea0d43721b1c",
+      "published": {
+        "path": "WorkEvidence/logs/native3.txt",
+        "sha256": "24052b8440f0d3c80ea4cbafcada6cd7284a76b4f8dc7d33cfea9f30cdefc255",
+        "bytes": 1893
+      }
+    },
+    {
+      "name": "catalog",
+      "utc": "2026-12-15T15:30:57.997979+00:00",
+      "argv": [
+        "python.exe",
+        "-I",
+        "-B",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/tools/catalog.py"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 0,
+      "duration_s": 0.526,
+      "bytes": 76,
+      "sha256": "b52bf215634d82cc58cb828b17ab8190d0c6290a411b7a0673eb001ebee1bfbb",
+      "published": {
+        "path": "WorkEvidence/logs/catalog.txt",
+        "sha256": "b52bf215634d82cc58cb828b17ab8190d0c6290a411b7a0673eb001ebee1bfbb",
+        "bytes": 76
+      }
+    },
+    {
+      "name": "real1",
+      "utc": "2026-12-15T15:31:10.770793+00:00",
+      "argv": [
+        "node.exe",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/qa/real-manager.mjs",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/try1/NeuropolisManager-win-x64",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/real1",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/fixture/engine",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/fixture/catalog",
+        "C:\\Python313\\python.exe"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 1,
+      "duration_s": 17.91,
+      "bytes": 391,
+      "sha256": "2067d684a56d7d74d7aa6266ac8a00decd57982b8d3c95a531728d476e0197dc",
+      "published": {
+        "path": "WorkEvidence/logs/real1.txt",
+        "sha256": "2067d684a56d7d74d7aa6266ac8a00decd57982b8d3c95a531728d476e0197dc",
+        "bytes": 391
+      }
+    },
+    {
+      "name": "real2",
+      "utc": "2026-12-15T15:32:24.700471+00:00",
+      "argv": [
+        "node.exe",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/qa/real-manager.mjs",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/try1/NeuropolisManager-win-x64",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/real2",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/fixture/engine",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/fixture/catalog",
+        "C:\\Python313\\python.exe"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 1,
+      "duration_s": 41.517,
+      "bytes": 641,
+      "sha256": "a3196f015ae5f35969cbb3837fdebd5a561778e587301136fb56c9e624727d92",
+      "published": {
+        "path": "WorkEvidence/logs/real2.txt",
+        "sha256": "a3196f015ae5f35969cbb3837fdebd5a561778e587301136fb56c9e624727d92",
+        "bytes": 641
+      }
+    },
+    {
+      "name": "real3",
+      "utc": "2026-12-15T15:33:28.018472+00:00",
+      "argv": [
+        "node.exe",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/qa/real-manager.mjs",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/try1/NeuropolisManager-win-x64",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/real3",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/fixture/engine",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/fixture/catalog",
+        "C:\\Python313\\python.exe"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 0,
+      "duration_s": 16.213,
+      "bytes": 2018,
+      "sha256": "c87b3592f23100a63eb5acf856cfaf5d03c04b1b2ccafae43067f02fe30fe701",
+      "published": {
+        "path": "WorkEvidence/logs/real3.txt",
+        "sha256": "c87b3592f23100a63eb5acf856cfaf5d03c04b1b2ccafae43067f02fe30fe701",
+        "bytes": 2018
+      }
+    },
+    {
+      "name": "candidate",
+      "utc": "2026-12-15T15:34:54.237306+00:00",
+      "argv": [
+        "pwsh.exe",
+        "-NoProfile",
+        "-File",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/Build-Desktop.ps1",
+        "-Architecture",
+        "x64",
+        "-OutputDirectory",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/candidate",
+        "-ElectronArchive",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001\\assets/electron.zip",
+        "-PythonArchive",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001\\assets/python-amd64.zip"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 0,
+      "duration_s": 37.594,
+      "bytes": 113,
+      "sha256": "84fd2976a6731a1a7bbbccf9a3197931f1a378f3d2850ed78588a66e666c62d6",
+      "published": {
+        "path": "WorkEvidence/logs/candidate.txt",
+        "sha256": "c15ad49e9adf03592aa61a97ca79772e667c663be2a1a25e495dffa449e3fac3",
+        "bytes": 105
+      }
+    },
+    {
+      "name": "trayUnit1",
+      "utc": "2026-12-15T15:35:42.883361+00:00",
+      "argv": [
+        "node.exe",
+        "--test",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/qa/tray.test.cjs"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 0,
+      "duration_s": 0.16,
+      "bytes": 2046,
+      "sha256": "66c9e79b9238a7f0f8db0e14076d408b449a564e10a832caa90198bf2afa053a",
+      "published": {
+        "path": "WorkEvidence/logs/trayUnit1.txt",
+        "sha256": "66c9e79b9238a7f0f8db0e14076d408b449a564e10a832caa90198bf2afa053a",
+        "bytes": 2046
+      }
+    },
+    {
+      "name": "package1",
+      "utc": "2026-12-15T15:36:36.108078+00:00",
+      "argv": [
+        "pwsh.exe",
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "RemoteSigned",
+        "-File",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/Test-Desktop.ps1",
+        "-BuildDirectory",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/candidate",
+        "-EvidenceDirectory",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/package1",
+        "-Architecture",
+        "x64"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 1,
+      "duration_s": 40.545,
+      "bytes": 3439,
+      "sha256": "f3a2bd854f177aa329efd058b6248bd9a70986c63a8be395f53a86efcc7fa357",
+      "published": {
+        "path": "WorkEvidence/logs/package1.txt",
+        "sha256": "5043d9666aa0f6581f65cba472ea75baa796f6c3440c916b7a0b473b79837176",
+        "bytes": 3399
+      }
+    },
+    {
+      "name": "native4",
+      "utc": "2026-12-15T15:38:06.144524+00:00",
+      "argv": [
+        "pwsh.exe",
+        "-NoProfile",
+        "-File",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/tools/native.ps1",
+        "candidate",
+        "native4"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 0,
+      "duration_s": 10.344,
+      "bytes": 1968,
+      "sha256": "a7fe367468f0d0b9d7a91063279e92a9e49258494acef9da59c067effcbf677e",
+      "published": {
+        "path": "WorkEvidence/logs/native4.txt",
+        "sha256": "b00a683253cb020cc469ad002943912485e83f0408f61bd93e5c7b1e9883ed70",
+        "bytes": 1960
+      }
+    },
+    {
+      "name": "package2",
+      "utc": "2026-12-15T15:38:34.410424+00:00",
+      "argv": [
+        "pwsh.exe",
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "RemoteSigned",
+        "-File",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/Test-Desktop.ps1",
+        "-BuildDirectory",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/candidate",
+        "-EvidenceDirectory",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/package2",
+        "-Architecture",
+        "x64"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 0,
+      "duration_s": 79.264,
+      "bytes": 4383,
+      "sha256": "e731a899d45ba0accd2a09acbdb478b9a619cdf32c7ce6115c9f73efa526e668",
+      "published": {
+        "path": "WorkEvidence/logs/package2.txt",
+        "sha256": "38aea00c659573c9d6a8529f34785b0a706c558a53df763ecc78d7da7cb69e6c",
+        "bytes": 4375
+      }
+    },
+    {
+      "name": "arm",
+      "utc": "2026-12-15T15:38:56.263689+00:00",
+      "argv": [
+        "pwsh.exe",
+        "-NoProfile",
+        "-File",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/Build-Desktop.ps1",
+        "-Architecture",
+        "arm64",
+        "-OutputDirectory",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/arm",
+        "-ElectronArchive",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001\\assets/arm.zip",
+        "-PythonArchive",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001\\assets/python-arm64.zip"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 0,
+      "duration_s": 30.171,
+      "bytes": 109,
+      "sha256": "74c85d2d4c0151117d457016d5a76529cfdd66061025503912d2ea069e36d764",
+      "published": {
+        "path": "WorkEvidence/logs/arm.txt",
+        "sha256": "4e7e033e9c86821244cd3c5dcd573a4c2f2fab99a970f3a394647e3a6b3b654c",
+        "bytes": 101
+      }
+    },
+    {
+      "name": "armqa",
+      "utc": "2026-12-15T15:39:38.910736+00:00",
+      "argv": [
+        "pwsh.exe",
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "RemoteSigned",
+        "-File",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/Test-Desktop.ps1",
+        "-BuildDirectory",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/arm",
+        "-EvidenceDirectory",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/armqa",
+        "-Architecture",
+        "arm64"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 0,
+      "duration_s": 10.115,
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published": {
+        "path": "WorkEvidence/logs/armqa.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      }
+    },
+    {
+      "name": "HOME",
+      "utc": "2026-12-15T15:40:57.441217+00:00",
+      "argv": [
+        "pwsh.exe",
+        "-NoProfile",
+        "-File",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/tools/owner.ps1",
+        "candidate",
+        "HOME"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 1,
+      "duration_s": 8.848,
+      "bytes": 846,
+      "sha256": "4824354af99535820fc6e1f9ae8bd756c20681ca04ed52999a3b7d39b71f3c36",
+      "published": {
+        "path": "WorkEvidence/logs/HOME.txt",
+        "sha256": "1be9d8a5f438feed6a5cf1861c8e67de3c41614c67e6ab937a933bd5da9c866a",
+        "bytes": 814
+      }
+    },
+    {
+      "name": "gate1",
+      "utc": "2026-12-15T15:41:00.724049+00:00",
+      "argv": [
+        "pwsh.exe",
+        "-NoProfile",
+        "-File",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/qa/Test-UiResultGate.ps1"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 0,
+      "duration_s": 0.864,
+      "bytes": 1026,
+      "sha256": "a1aec79e891a13c95332351be3af6fc523ebbf672c470a79102746752089467c",
+      "published": {
+        "path": "WorkEvidence/logs/gate1.txt",
+        "sha256": "a1aec79e891a13c95332351be3af6fc523ebbf672c470a79102746752089467c",
+        "bytes": 1026
+      }
+    },
+    {
+      "name": "syntax1",
+      "utc": "2026-12-15T15:41:02.892438+00:00",
+      "argv": [
+        "pwsh.exe",
+        "-NoProfile",
+        "-File",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/tools/checks.ps1"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 0,
+      "duration_s": 2.348,
+      "bytes": 122,
+      "sha256": "d11e9610f3809a3898647c365702ed6bcd63114fecbe6d3865dca4d6adf9ce7a",
+      "published": {
+        "path": "WorkEvidence/logs/syntax1.txt",
+        "sha256": "d11e9610f3809a3898647c365702ed6bcd63114fecbe6d3865dca4d6adf9ce7a",
+        "bytes": 122
+      }
+    },
+    {
+      "name": "node1",
+      "utc": "2026-12-15T15:41:09.361058+00:00",
+      "argv": [
+        "node.exe",
+        "--test",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/qa/observation.test.cjs",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/qa/setup-draft.test.cjs",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/qa/setup-folders.test.cjs",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/qa/tray.test.cjs"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 0,
+      "duration_s": 1.175,
+      "bytes": 8973,
+      "sha256": "4ce887ed9dd195d0034a9a4fce0fde86d77e2e66d481517afb3441627ea610aa",
+      "published": {
+        "path": "WorkEvidence/logs/node1.txt",
+        "sha256": "4ce887ed9dd195d0034a9a4fce0fde86d77e2e66d481517afb3441627ea610aa",
+        "bytes": 8973
+      }
+    },
+    {
+      "name": "recovery1",
+      "utc": "2026-12-15T15:41:15.166338+00:00",
+      "argv": [
+        "node.exe",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/qa/worker-recovery.cjs",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/candidate/NeuropolisManager-win-x64/resources",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/recovery1"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 0,
+      "duration_s": 0.827,
+      "bytes": 71,
+      "sha256": "6394169b3db0eccc7ac3991e84c85c01523afaee0dfccb5098816bfc0f7c5b23",
+      "published": {
+        "path": "WorkEvidence/logs/recovery1.txt",
+        "sha256": "6394169b3db0eccc7ac3991e84c85c01523afaee0dfccb5098816bfc0f7c5b23",
+        "bytes": 71
+      }
+    },
+    {
+      "name": "packagedCore1",
+      "utc": "2026-12-15T15:41:19.769528+00:00",
+      "argv": [
+        "python.exe",
+        "-B",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/qa/test_packaged_core.py",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/candidate/NeuropolisManager-win-x64",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/core-private1"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 0,
+      "duration_s": 50.937,
+      "bytes": 1903,
+      "sha256": "990243de6a7490f15a973fa92185f02c48dadd48e7acf86dccca41c1476a6636",
+      "published": {
+        "path": "WorkEvidence/logs/packagedCore1.txt",
+        "sha256": "990243de6a7490f15a973fa92185f02c48dadd48e7acf86dccca41c1476a6636",
+        "bytes": 1903
+      }
+    },
+    {
+      "name": "Owner",
+      "utc": "2026-12-15T15:41:45.769014+00:00",
+      "argv": [
+        "pwsh.exe",
+        "-NoProfile",
+        "-File",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/tools/owner.ps1",
+        "candidate",
+        "Owner"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 1,
+      "duration_s": 12.519,
+      "bytes": 916,
+      "sha256": "92e2ed89046c0b2ff6fd95c2a97bac9131f3c5034c799739603778ddf0c4077e",
+      "published": {
+        "path": "WorkEvidence/logs/Owner.txt",
+        "sha256": "666ec17dfd1ff71ecc7fd3dcd7549ba88199b51f490e572349593d8a6dbb0ee9",
+        "bytes": 884
+      }
+    },
+    {
+      "name": "focus1",
+      "utc": "2026-12-15T15:42:45.249430+00:00",
+      "argv": [
+        "python.exe",
+        "-B",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/tools/focus.py",
+        "candidate",
+        "focus1"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 1,
+      "duration_s": 15.205,
+      "bytes": 1923,
+      "sha256": "e9d1d46a2fe28fc2ccb1acf3f82b91344c70fec563d6b4e5e947cbe0a5824d91",
+      "published": {
+        "path": "WorkEvidence/logs/focus1.txt",
+        "sha256": "22de90af611b5566375808ea4f60357ff16585cdc6604986dff77454448f3ba6",
+        "bytes": 1907
+      }
+    },
+    {
+      "name": "prep2",
+      "utc": "2026-12-15T15:43:37.454226+00:00",
+      "argv": [
+        "python.exe",
+        "-B",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/tools/lab.py",
+        "showFirst"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 0,
+      "duration_s": 0.504,
+      "bytes": 128,
+      "sha256": "76daa36e4b8e507ce569cef3abf53f9bb9a0b35bfde1e98edd5f2c13e0c47970",
+      "published": {
+        "path": "WorkEvidence/logs/prep2.txt",
+        "sha256": "76daa36e4b8e507ce569cef3abf53f9bb9a0b35bfde1e98edd5f2c13e0c47970",
+        "bytes": 128
+      }
+    },
+    {
+      "name": "focus2",
+      "utc": "2026-12-15T15:43:42.779496+00:00",
+      "argv": [
+        "python.exe",
+        "-B",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/tools/focus.py",
+        "showFirst",
+        "focus2"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 0,
+      "duration_s": 19.598,
+      "bytes": 1820,
+      "sha256": "e9703f2a13e03999ea71e70d4736516f5e8e2390c7e51c0f3d6de89ed4fafde1",
+      "published": {
+        "path": "WorkEvidence/logs/focus2.txt",
+        "sha256": "e9703f2a13e03999ea71e70d4736516f5e8e2390c7e51c0f3d6de89ed4fafde1",
+        "bytes": 1820
+      }
+    },
+    {
+      "name": "bin",
+      "utc": "2026-12-15T15:44:25.520502+00:00",
+      "argv": [
+        "pwsh.exe",
+        "-NoProfile",
+        "-File",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/Build-Desktop.ps1",
+        "-Architecture",
+        "x64",
+        "-OutputDirectory",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/bin",
+        "-ElectronArchive",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001\\assets/electron.zip",
+        "-PythonArchive",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001\\assets/python-amd64.zip"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 0,
+      "duration_s": 14.222,
+      "bytes": 107,
+      "sha256": "06d35a0bdaa60cc82ee3f2f36acdfdaca3e3b6422f1e1434fbaacc06ea1ecc1d",
+      "published": {
+        "path": "WorkEvidence/logs/bin.txt",
+        "sha256": "f0ab7b387cd61d35c6596ff21a4202fe10cd2b3db98d73d4bb4b99bbaba4957a",
+        "bytes": 99
+      }
+    },
+    {
+      "name": "realFinal",
+      "utc": "2026-12-15T15:44:58.805269+00:00",
+      "argv": [
+        "node.exe",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/qa/real-manager.mjs",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/bin/NeuropolisManager-win-x64",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/realFinal",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/fixture/engine",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/fixture/catalog",
+        "C:\\Python313\\python.exe"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 0,
+      "duration_s": 19.047,
+      "bytes": 2141,
+      "sha256": "1ea8a1d931f4ec38236dff3d5ded2c34445153c328243dfdc464ac247f22afc2",
+      "published": {
+        "path": "WorkEvidence/logs/realFinal.txt",
+        "sha256": "1ea8a1d931f4ec38236dff3d5ded2c34445153c328243dfdc464ac247f22afc2",
+        "bytes": 2141
+      }
+    },
+    {
+      "name": "armFinal",
+      "utc": "2026-12-15T15:45:01.528565+00:00",
+      "argv": [
+        "pwsh.exe",
+        "-NoProfile",
+        "-File",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/Build-Desktop.ps1",
+        "-Architecture",
+        "arm64",
+        "-OutputDirectory",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/armFinal",
+        "-ElectronArchive",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001\\assets/arm.zip",
+        "-PythonArchive",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-03B2-03C-20261210-001\\assets/python-arm64.zip"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 0,
+      "duration_s": 16.199,
+      "bytes": 114,
+      "sha256": "c280235320fa2f244849c53e875e475f5bde8199e6c4a3ce54cb20eec817e29f",
+      "published": {
+        "path": "WorkEvidence/logs/armFinal.txt",
+        "sha256": "b4f3dfe2a0101af8a123daa87e64ad5ee47a3b0fddaf9aed0a287c7e14e8395a",
+        "bytes": 106
+      }
+    },
+    {
+      "name": "redFocus",
+      "utc": "2026-12-15T15:45:10.417133+00:00",
+      "argv": [
+        "node.exe",
+        "--test",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/negativeFocus/qa/tray.test.cjs"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 1,
+      "duration_s": 0.169,
+      "bytes": 3333,
+      "sha256": "90aec61b8480123b1ed8d3a57ee14c242b720f4b50a12d2a93cb1f9a7e8ef148",
+      "published": {
+        "path": "WorkEvidence/logs/redFocus.txt",
+        "sha256": "76a1ca794f58d6e46aca539cd2de44af9209d7006b9d84c2e7235b76a9b0193c",
+        "bytes": 3299
+      }
+    },
+    {
+      "name": "focusFinal",
+      "utc": "2026-12-15T15:45:36.921469+00:00",
+      "argv": [
+        "python.exe",
+        "-B",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/tools/focus.py",
+        "bin",
+        "focusFinal"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 0,
+      "duration_s": 11.932,
+      "bytes": 1776,
+      "sha256": "ccafdc60b5d04943366e6860653e800e68686abe34d69a7aa169164cba9370d5",
+      "published": {
+        "path": "WorkEvidence/logs/focusFinal.txt",
+        "sha256": "ccafdc60b5d04943366e6860653e800e68686abe34d69a7aa169164cba9370d5",
+        "bytes": 1776
+      }
+    },
+    {
+      "name": "gateFinal",
+      "utc": "2026-12-15T15:45:45.585618+00:00",
+      "argv": [
+        "pwsh.exe",
+        "-NoProfile",
+        "-File",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/qa/Test-UiResultGate.ps1"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 0,
+      "duration_s": 0.708,
+      "bytes": 1026,
+      "sha256": "a1aec79e891a13c95332351be3af6fc523ebbf672c470a79102746752089467c",
+      "published": {
+        "path": "WorkEvidence/logs/gateFinal.txt",
+        "sha256": "a1aec79e891a13c95332351be3af6fc523ebbf672c470a79102746752089467c",
+        "bytes": 1026
+      }
+    },
+    {
+      "name": "syntaxFinal",
+      "utc": "2026-12-15T15:45:47.029561+00:00",
+      "argv": [
+        "pwsh.exe",
+        "-NoProfile",
+        "-File",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/tools/checksFinal.ps1"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 0,
+      "duration_s": 1.754,
+      "bytes": 122,
+      "sha256": "d11e9610f3809a3898647c365702ed6bcd63114fecbe6d3865dca4d6adf9ce7a",
+      "published": {
+        "path": "WorkEvidence/logs/syntaxFinal.txt",
+        "sha256": "d11e9610f3809a3898647c365702ed6bcd63114fecbe6d3865dca4d6adf9ce7a",
+        "bytes": 122
+      }
+    },
+    {
+      "name": "package3",
+      "utc": "2026-12-15T15:45:52.951947+00:00",
+      "argv": [
+        "pwsh.exe",
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "RemoteSigned",
+        "-File",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/Test-Desktop.ps1",
+        "-BuildDirectory",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/bin",
+        "-EvidenceDirectory",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/package3",
+        "-Architecture",
+        "x64"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 0,
+      "duration_s": 42.67,
+      "bytes": 4582,
+      "sha256": "f64c88c28a7914508537076c353e6150955b2bda755f3676ed1668ec51c89980",
+      "published": {
+        "path": "WorkEvidence/logs/package3.txt",
+        "sha256": "c09e073e4b91bee6771e8d97e5e6612b8f17e41a17ff06b4a957dcbe7d627253",
+        "bytes": 4574
+      }
+    },
+    {
+      "name": "nodeFinal",
+      "utc": "2026-12-15T15:45:54.709572+00:00",
+      "argv": [
+        "node.exe",
+        "--test",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/qa/observation.test.cjs",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/qa/setup-draft.test.cjs",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/qa/setup-folders.test.cjs",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/qa/tray.test.cjs"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 0,
+      "duration_s": 1.084,
+      "bytes": 9160,
+      "sha256": "85ac9865d8e4b8a751ff18370a1b11caf98741380340006e2bfc2f735e8643dd",
+      "published": {
+        "path": "WorkEvidence/logs/nodeFinal.txt",
+        "sha256": "85ac9865d8e4b8a751ff18370a1b11caf98741380340006e2bfc2f735e8643dd",
+        "bytes": 9160
+      }
+    },
+    {
+      "name": "recoveryFinal",
+      "utc": "2026-12-15T15:45:59.275074+00:00",
+      "argv": [
+        "node.exe",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/qa/worker-recovery.cjs",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/bin/NeuropolisManager-win-x64/resources",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/recoveryFinal"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 0,
+      "duration_s": 1.08,
+      "bytes": 71,
+      "sha256": "6394169b3db0eccc7ac3991e84c85c01523afaee0dfccb5098816bfc0f7c5b23",
+      "published": {
+        "path": "WorkEvidence/logs/recoveryFinal.txt",
+        "sha256": "6394169b3db0eccc7ac3991e84c85c01523afaee0dfccb5098816bfc0f7c5b23",
+        "bytes": 71
+      }
+    },
+    {
+      "name": "packagedCoreFinal",
+      "utc": "2026-12-15T15:46:04.428356+00:00",
+      "argv": [
+        "python.exe",
+        "-B",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/qa/test_packaged_core.py",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/bin/NeuropolisManager-win-x64",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/core-privateFinal"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 0,
+      "duration_s": 47.166,
+      "bytes": 1903,
+      "sha256": "cf296df3e5b8d9b256c40a7ecb94ea67d733a633f20938ee30ad2cf25677994f",
+      "published": {
+        "path": "WorkEvidence/logs/packagedCoreFinal.txt",
+        "sha256": "cf296df3e5b8d9b256c40a7ecb94ea67d733a633f20938ee30ad2cf25677994f",
+        "bytes": 1903
+      }
+    },
+    {
+      "name": "armQAfinal",
+      "utc": "2026-12-15T15:46:55.882853+00:00",
+      "argv": [
+        "pwsh.exe",
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "RemoteSigned",
+        "-File",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/Test-Desktop.ps1",
+        "-BuildDirectory",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/armFinal",
+        "-EvidenceDirectory",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/armQAfinal",
+        "-Architecture",
+        "arm64"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 0,
+      "duration_s": 7.175,
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published": {
+        "path": "WorkEvidence/logs/armQAfinal.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      }
+    },
+    {
+      "name": "Tray",
+      "utc": "2026-12-15T15:46:56.497294+00:00",
+      "argv": [
+        "pwsh.exe",
+        "-NoProfile",
+        "-File",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/tools/owner.ps1",
+        "bin",
+        "Tray"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 0,
+      "duration_s": 11.686,
+      "bytes": 567,
+      "sha256": "46ed47d63ef8af76ea7b3db4bd226c058645bc2f1a4454a7c058e0677532e299",
+      "published": {
+        "path": "WorkEvidence/logs/Tray.txt",
+        "sha256": "fdeba8e8688cef7a48d6257eeb205de02edb9ae7b633fc809a2623aa11685000",
+        "bytes": 559
+      }
+    },
+    {
+      "name": "status",
+      "utc": "2026-12-15T15:47:12.766288+00:00",
+      "argv": [
+        "python.exe",
+        "-B",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/tools/status.py",
+        "status"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 0,
+      "duration_s": 29.374,
+      "bytes": 730,
+      "sha256": "02f680a1baa0323e951d08568ba8ad34120a77e8e7381c8d3b7ef7930d2b4924",
+      "published": {
+        "path": "WorkEvidence/logs/status.txt",
+        "sha256": "02f680a1baa0323e951d08568ba8ad34120a77e8e7381c8d3b7ef7930d2b4924",
+        "bytes": 730
+      }
+    },
+    {
+      "name": "witness",
+      "utc": "2026-12-15T15:47:57.185034+00:00",
+      "argv": [
+        "python.exe",
+        "-B",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/tools/witness.py",
+        "witness"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 0,
+      "duration_s": 22.245,
+      "bytes": 246,
+      "sha256": "921e7d0002a369a8c0ad5c0d909f068e58b19165065625aa6d77deb60959f223",
+      "published": {
+        "path": "WorkEvidence/logs/witness.txt",
+        "sha256": "921e7d0002a369a8c0ad5c0d909f068e58b19165065625aa6d77deb60959f223",
+        "bytes": 246
+      }
+    },
+    {
+      "name": "package4",
+      "utc": "2026-12-15T15:48:28.954797+00:00",
+      "argv": [
+        "pwsh.exe",
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "RemoteSigned",
+        "-File",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/Test-Desktop.ps1",
+        "-BuildDirectory",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/bin",
+        "-EvidenceDirectory",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/package4",
+        "-Architecture",
+        "x64"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 0,
+      "duration_s": 36.614,
+      "bytes": 4576,
+      "sha256": "b0030b88b6105ecb1d0fb173887848e2f622d266d77c5fc0db16596312cf75d2",
+      "published": {
+        "path": "WorkEvidence/logs/package4.txt",
+        "sha256": "e3ab8abfd8f65aa8626b32909636756808d6c3cd84a6102a0a60c174d971c813",
+        "bytes": 4568
+      }
+    },
+    {
+      "name": "reference212",
+      "utc": "2026-12-15T15:48:33.126286+00:00",
+      "argv": [
+        "python.exe",
+        "-I",
+        "-B",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/tools/historical-input.py"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 0,
+      "duration_s": 0.353,
+      "bytes": 684,
+      "sha256": "10ce1f2a37059bf39e758e678d1deb03f70aec5e534b82ede97a912c9dff255e",
+      "published": {
+        "path": "WorkEvidence/logs/reference212.txt",
+        "sha256": "10ce1f2a37059bf39e758e678d1deb03f70aec5e534b82ede97a912c9dff255e",
+        "bytes": 684
+      }
+    },
+    {
+      "name": "legacy",
+      "utc": "2026-12-15T15:48:38.848156+00:00",
+      "argv": [
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/bin/NeuropolisManager-win-x64/resources/python/python.exe",
+        "-I",
+        "-B",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/qa/profile_probe.py",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/legacy-private",
+        "baseline",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/inputs/ref212"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 0,
+      "duration_s": 0.587,
+      "bytes": 1124,
+      "sha256": "912f459fbdb5b6237008fb51cc83cde3e13a00bac4081993d8a85a4285ac6271",
+      "published": {
+        "path": "WorkEvidence/logs/legacy.txt",
+        "sha256": "912f459fbdb5b6237008fb51cc83cde3e13a00bac4081993d8a85a4285ac6271",
+        "bytes": 1124
+      }
+    },
+    {
+      "name": "current",
+      "utc": "2026-12-15T15:48:43.040399+00:00",
+      "argv": [
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/bin/NeuropolisManager-win-x64/resources/python/python.exe",
+        "-I",
+        "-B",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/qa/profile_probe.py",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/current-private",
+        "candidate"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 0,
+      "duration_s": 0.731,
+      "bytes": 419,
+      "sha256": "4b1392e4c685b27e6fe7b4ac878c4750528a0ecde5e82a54a6f2d67791a43ddf",
+      "published": {
+        "path": "WorkEvidence/logs/current.txt",
+        "sha256": "4b1392e4c685b27e6fe7b4ac878c4750528a0ecde5e82a54a6f2d67791a43ddf",
+        "bytes": 419
+      }
+    },
+    {
+      "name": "package5",
+      "utc": "2026-12-15T15:49:11.068087+00:00",
+      "argv": [
+        "pwsh.exe",
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "RemoteSigned",
+        "-File",
+        "<WORKSPACE>\\Manager_Ultra_LLM\\Desktop/Test-Desktop.ps1",
+        "-BuildDirectory",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/bin",
+        "-EvidenceDirectory",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/package5",
+        "-Architecture",
+        "x64"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 0,
+      "duration_s": 38.127,
+      "bytes": 4576,
+      "sha256": "e655af629f0d70ee267473242e27fdfff689b9d433ae9b85f71279a1aaab0653",
+      "published": {
+        "path": "WorkEvidence/logs/package5.txt",
+        "sha256": "b3d42ea6b54a644409dcffd7325e2fbec60daf81a3b87c1bb6a8838a21d1ab2a",
+        "bytes": 4568
+      }
+    },
+    {
+      "name": "watch",
+      "utc": "2026-12-15T15:50:23.430539+00:00",
+      "argv": [
+        "python.exe",
+        "-B",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/tools/watch.py"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 1,
+      "duration_s": 3.01,
+      "bytes": 599,
+      "sha256": "1567afa95e1cd85549ec2708037d9c562d4c83ec0540e0e993c9d7bde592b1c8",
+      "published": {
+        "path": "WorkEvidence/logs/watch.txt",
+        "sha256": "c647f4ad9cfc4afd33196fac63963f29c26762d77ac0b45db6974f97ca4cee61",
+        "bytes": 583
+      }
+    },
+    {
+      "name": "watch2",
+      "utc": "2026-12-15T15:51:07.761376+00:00",
+      "argv": [
+        "python.exe",
+        "-B",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/tools/watch.py",
+        "watch2"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 0,
+      "duration_s": 15.803,
+      "bytes": 146,
+      "sha256": "eb171af3084fc8da4fb5768c6e04bb85cc52cd2f3ad1c5c54ebe1789f9491cd9",
+      "published": {
+        "path": "WorkEvidence/logs/watch2.txt",
+        "sha256": "eb171af3084fc8da4fb5768c6e04bb85cc52cd2f3ad1c5c54ebe1789f9491cd9",
+        "bytes": 146
+      }
+    },
+    {
+      "name": "audit",
+      "utc": "2026-12-15T15:52:25.757234+00:00",
+      "argv": [
+        "python.exe",
+        "-B",
+        "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001/tools/audit.py",
+        "audit.json"
+      ],
+      "cwd": "<WORKSPACE>",
+      "env": {
+        "TEMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "TMP": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\tmp",
+        "APPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\roaming",
+        "LOCALAPPDATA": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\local",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "exit": 0,
+      "duration_s": 9.057,
+      "bytes": 360,
+      "sha256": "13760b38b943e3c1ce2709757081695eeb39d0f7bae16efc8378488a1d125b84",
+      "published": {
+        "path": "WorkEvidence/logs/audit.txt",
+        "sha256": "13760b38b943e3c1ce2709757081695eeb39d0f7bae16efc8378488a1d125b84",
+        "bytes": 360
+      }
+    }
+  ],
+  "substitutions": {
+    "<WORKSPACE>": "local_LLM root"
+  },
+  "scope": "HOME x64. Ordered attempts. stderr and stdout together. sha256 covers original bytes, published covers sanitized UTF-8."
+}

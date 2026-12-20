@@ -1,0 +1,64 @@
+{
+  "status": "FAIL",
+  "launch": "exe",
+  "cycles": [
+    {
+      "hide": "close",
+      "restore": "relaunch",
+      "hidden": {
+        "pid": 29380,
+        "hwnd": 1447224,
+        "host": 4132712,
+        "visible": false,
+        "foreground": true,
+        "maximized": false,
+        "registered": [
+          3
+        ]
+      },
+      "secondary_exit_zero": [
+        29244,
+        19944,
+        37212
+      ],
+      "shown": {
+        "pid": 29380,
+        "hwnd": 1447224,
+        "host": 4132712,
+        "visible": true,
+        "foreground": true,
+        "maximized": false,
+        "registered": [
+          3
+        ]
+      }
+    }
+  ],
+  "negative": [
+    "Shell exited on close",
+    "Wrong window visibility",
+    "Duplicate or replaced window",
+    "Duplicate or missing tray",
+    "Shell hung on exit"
+  ],
+  "input": "Targeted Win32 events, physical mouse NOT RUN",
+  "initial_pid": 29380,
+  "start": {
+    "pid": 29380,
+    "hwnd": 1447224,
+    "host": 4132712,
+    "visible": true,
+    "foreground": true,
+    "maximized": false,
+    "registered": [
+      3
+    ]
+  },
+  "shell_registration": "PASS",
+  "visible_repeat": [
+    9288,
+    47252
+  ],
+  "failure": "Process did not exit",
+  "cleanup": "explicit exit after failure"
+}

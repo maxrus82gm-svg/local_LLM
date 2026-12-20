@@ -1,0 +1,47 @@
+{
+  "status": "FAIL",
+  "initial_pid": 46660,
+  "physical_mouse": "NOT RUN",
+  "cycles": [
+    {
+      "hide": {
+        "pid": 46660,
+        "hwnd": 6492714,
+        "host": 6427094,
+        "visible": false,
+        "foreground": true,
+        "maximized": false,
+        "registered": [
+          3
+        ]
+      },
+      "secondary_exit_zero": [
+        31052,
+        48828
+      ],
+      "shown": {
+        "pid": 46660,
+        "hwnd": 6492714,
+        "host": 6427094,
+        "visible": true,
+        "foreground": true,
+        "maximized": false,
+        "registered": [
+          3
+        ]
+      }
+    }
+  ],
+  "start": {
+    "pid": 46660,
+    "hwnd": 6492714,
+    "host": 6427094,
+    "visible": true,
+    "foreground": true,
+    "maximized": false,
+    "registered": [
+      3
+    ]
+  },
+  "profile_confirmed": true
+}

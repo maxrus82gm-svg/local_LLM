@@ -1,0 +1,13 @@
+{"id":"empty-profile-no-import","status":"PASS"}
+{"id":"foreign-port-no-write","status":"PASS"}
+{"id":"engine-and-catalog-check-only","status":"PASS"}
+{"id":"canonical-save-tls","status":"PASS","port":49903,"slots":2}
+{"id":"existing-client","status":"PASS","client":"online","slots":2,"folders":1,"ram_gib":31.83,"wrong_token":401,"chat_denied":403}
+Native hide failed: AssertionError: Deadline: native window and tray
+
+1 !== 0
+
+core-state Ядро работает · PID 18800 · https://127.0.0.1:49903
+core-feedback Запуск подтверждён.
+setup-proof Изменения ещё не проверены.
+recovery stop true

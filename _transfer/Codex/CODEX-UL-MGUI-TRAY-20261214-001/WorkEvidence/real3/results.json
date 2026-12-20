@@ -1,0 +1,155 @@
+{
+  "status": "PASS",
+  "results": [
+    {
+      "id": "empty-profile-no-import",
+      "status": "PASS"
+    },
+    {
+      "id": "foreign-port-no-write",
+      "status": "PASS"
+    },
+    {
+      "id": "engine-and-catalog-check-only",
+      "status": "PASS"
+    },
+    {
+      "id": "canonical-save-tls",
+      "status": "PASS",
+      "port": 58420,
+      "slots": 2
+    },
+    {
+      "id": "existing-client",
+      "status": "PASS",
+      "client": "online",
+      "slots": 2,
+      "folders": 1,
+      "ram_gib": 31.83,
+      "wrong_token": 401,
+      "chat_denied": 403
+    },
+    {
+      "id": "existing-client",
+      "status": "PASS",
+      "client": "online",
+      "slots": 2,
+      "folders": 1,
+      "ram_gib": 31.83,
+      "wrong_token": 401,
+      "chat_denied": 403
+    },
+    {
+      "id": "MGUI-TRAY-CORE",
+      "status": "PASS",
+      "shellPid": 47276,
+      "corePid": 40576,
+      "hidden": {
+        "pid": 47276,
+        "hwnd": 2033844,
+        "host": 12979914,
+        "visible": false,
+        "foreground": true,
+        "maximized": false,
+        "registered": [
+          3
+        ]
+      },
+      "shown": {
+        "pid": 47276,
+        "hwnd": 2033844,
+        "host": 12979914,
+        "visible": true,
+        "foreground": true,
+        "maximized": false,
+        "registered": [
+          3
+        ]
+      },
+      "sameRenderer": true,
+      "preservedUnsavedInput": true,
+      "clientWhileHidden": true
+    },
+    {
+      "id": "existing-client",
+      "status": "PASS",
+      "client": "online",
+      "slots": 2,
+      "folders": 1,
+      "ram_gib": 31.83,
+      "wrong_token": 401,
+      "chat_denied": 403
+    },
+    {
+      "id": "invalid-desktop-credential-clears-and-recovers-without-restart",
+      "status": "PASS"
+    },
+    {
+      "id": "private-transport-and-arbitrary-pid-not-exposed",
+      "status": "PASS"
+    },
+    {
+      "id": "real-start-render",
+      "status": "PASS",
+      "pid": 40576
+    },
+    {
+      "id": "duplicate-start-denied",
+      "status": "PASS"
+    },
+    {
+      "id": "existing-client",
+      "status": "PASS",
+      "client": "online",
+      "slots": 2,
+      "folders": 1,
+      "ram_gib": 31.83,
+      "wrong_token": 401,
+      "chat_denied": 403
+    },
+    {
+      "id": "tray-reconnect",
+      "status": "PASS",
+      "oldShell": 47276,
+      "newShell": 23832,
+      "sameCorePid": 40576
+    },
+    {
+      "id": "window-independent-and-settings-reopened",
+      "status": "PASS"
+    },
+    {
+      "id": "existing-client",
+      "status": "PASS",
+      "client": "online",
+      "slots": 2,
+      "folders": 1,
+      "ram_gib": 31.83,
+      "wrong_token": 401,
+      "chat_denied": 403
+    },
+    {
+      "id": "pending-does-not-disturb-current",
+      "status": "PASS"
+    },
+    {
+      "id": "existing-client",
+      "status": "PASS",
+      "client": "online",
+      "slots": 2,
+      "folders": 1,
+      "ram_gib": 31.83,
+      "wrong_token": 401,
+      "chat_denied": 403
+    },
+    {
+      "id": "restart-new-identity-stale-stop-denied",
+      "status": "PASS",
+      "pid": 17952
+    },
+    {
+      "id": "graceful-stop-port-released",
+      "status": "PASS"
+    }
+  ]
+}

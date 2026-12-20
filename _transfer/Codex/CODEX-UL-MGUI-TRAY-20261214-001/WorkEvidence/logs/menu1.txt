@@ -1,0 +1,4 @@
+hide visible=True
+open visible=True
+quit visible=False
+exit=True

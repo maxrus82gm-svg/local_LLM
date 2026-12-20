@@ -1,0 +1,40 @@
+{
+  "status": "PASS",
+  "fixture": "test_packaged_core synthetic CLI and empty catalog; real core and UI",
+  "steps": [
+    {
+      "stage": "open",
+      "corePid": null,
+      "state": "stopped",
+      "shellPid": 46356
+    },
+    {
+      "stage": "before hiding",
+      "corePid": 13296,
+      "state": "running",
+      "shellPid": 46356
+    },
+    {
+      "stage": "hidden",
+      "corePid": 13296,
+      "state": "running",
+      "shellPid": 46356
+    },
+    {
+      "stage": "shell exited",
+      "corePid": 13296,
+      "state": "running",
+      "shellPid": 46356
+    },
+    {
+      "stage": "new shell",
+      "corePid": 13296,
+      "state": "running",
+      "shellPid": 8008
+    },
+    {
+      "stage": "explicit core stop",
+      "state": "stopped"
+    }
+  ]
+}

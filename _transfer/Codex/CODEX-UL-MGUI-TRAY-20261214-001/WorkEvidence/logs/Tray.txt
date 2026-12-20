@@ -1,0 +1,13 @@
+DESKTOP_SHORTCUT_METHOD=IShellLinkW.SetPath
+DESKTOP_SHORTCUT_CREATED=<WORKSPACE>\Test\CODEX-UL-MGUI-TRAY-20261214-001\Tray\standard\Нейрополис Manager.lnk
+Attached 11620 4985440 4264278 [3]
+Menu hide 13897174 focus True
+Menu open 5050788 focus True
+Menu hide 6164328 focus True
+Menu open 14815620 focus True
+Menu hide 2756458 focus True
+Menu open 4329244 focus True
+Menu quit 4525882 focus True
+Attached 28168 3085638 18878512 [3]
+Menu quit 3149674 focus True
+OWNER_LINK_PASS direct test link, explicit user-data-dir, profile confirmed

@@ -1,0 +1,14 @@
+DESKTOP_SHORTCUT_METHOD=IShellLinkW.SetPath
+DESKTOP_SHORTCUT_CREATED=<WORKSPACE>\Test\CODEX-UL-MGUI-TRAY-20261214-001\HOME\standard\Нейрополис Manager.lnk
+Attached 37600 3609922 1576792 [3]
+Menu quit 3150186 focus True
+Traceback (most recent call last):
+  File "<WORKSPACE>\Test\CODEX-UL-MGUI-TRAY-20261214-001/tools/owner.py", line 27, in <module>
+    capture(proc,proc.hwnd,folder/'overview.png')
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WORKSPACE>\Test\CODEX-UL-MGUI-TRAY-20261214-001\tools\capture.py", line 44, in capture
+    require(len(set(data))>10,'Empty capture')
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WORKSPACE>\Manager_Ultra_LLM\Desktop\qa\tray_windows.py", line 50, in require
+    raise AssertionError(message)
+AssertionError: Empty capture

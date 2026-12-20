@@ -1,0 +1,385 @@
+{
+  "status": "PASS",
+  "initial_pid": 40264,
+  "cycles": [
+    {
+      "delay": 0,
+      "timing": [
+        [
+          41,
+          "hidden",
+          false,
+          true,
+          false,
+          false
+        ],
+        [
+          42,
+          "restoring",
+          false,
+          true,
+          false,
+          false
+        ],
+        [
+          42,
+          "after",
+          false,
+          true,
+          false,
+          false
+        ],
+        [
+          54,
+          "after",
+          true,
+          false,
+          false,
+          false
+        ],
+        [
+          64,
+          "after",
+          true,
+          false,
+          true,
+          true
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "delay": 0.6,
+      "timing": [
+        [
+          40,
+          "hidden",
+          false,
+          true,
+          false,
+          false
+        ],
+        [
+          641,
+          "restoring",
+          false,
+          true,
+          false,
+          false
+        ],
+        [
+          641,
+          "after",
+          false,
+          true,
+          false,
+          false
+        ],
+        [
+          651,
+          "after",
+          true,
+          false,
+          false,
+          false
+        ],
+        [
+          662,
+          "after",
+          true,
+          false,
+          true,
+          true
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "delay": 0.04,
+      "timing": [
+        [
+          40,
+          "hidden",
+          false,
+          true,
+          false,
+          false
+        ],
+        [
+          81,
+          "restoring",
+          false,
+          true,
+          false,
+          false
+        ],
+        [
+          81,
+          "after",
+          false,
+          true,
+          false,
+          false
+        ],
+        [
+          91,
+          "after",
+          true,
+          false,
+          false,
+          false
+        ],
+        [
+          102,
+          "after",
+          true,
+          false,
+          true,
+          true
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "delay": 0.3,
+      "timing": [
+        [
+          41,
+          "hidden",
+          false,
+          true,
+          false,
+          false
+        ],
+        [
+          341,
+          "restoring",
+          false,
+          true,
+          false,
+          false
+        ],
+        [
+          341,
+          "after",
+          false,
+          true,
+          false,
+          false
+        ],
+        [
+          351,
+          "after",
+          true,
+          false,
+          false,
+          false
+        ],
+        [
+          362,
+          "after",
+          true,
+          false,
+          true,
+          true
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "delay": 0,
+      "timing": [
+        [
+          40,
+          "hidden",
+          false,
+          true,
+          false,
+          false
+        ],
+        [
+          40,
+          "restoring",
+          false,
+          true,
+          false,
+          false
+        ],
+        [
+          40,
+          "after",
+          false,
+          true,
+          false,
+          false
+        ],
+        [
+          51,
+          "after",
+          true,
+          false,
+          false,
+          false
+        ],
+        [
+          61,
+          "after",
+          true,
+          false,
+          true,
+          true
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "delay": 0.7,
+      "timing": [
+        [
+          40,
+          "hidden",
+          false,
+          true,
+          false,
+          false
+        ],
+        [
+          741,
+          "restoring",
+          false,
+          true,
+          false,
+          false
+        ],
+        [
+          741,
+          "after",
+          false,
+          true,
+          false,
+          false
+        ],
+        [
+          751,
+          "after",
+          true,
+          false,
+          false,
+          false
+        ],
+        [
+          761,
+          "after",
+          true,
+          false,
+          true,
+          true
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "delay": 0.12,
+      "timing": [
+        [
+          40,
+          "hidden",
+          false,
+          true,
+          false,
+          false
+        ],
+        [
+          160,
+          "restoring",
+          false,
+          true,
+          false,
+          false
+        ],
+        [
+          160,
+          "after",
+          false,
+          true,
+          false,
+          false
+        ],
+        [
+          171,
+          "after",
+          true,
+          false,
+          false,
+          false
+        ],
+        [
+          181,
+          "after",
+          true,
+          false,
+          true,
+          true
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "delay": 0,
+      "timing": [
+        [
+          40,
+          "hidden",
+          false,
+          true,
+          false,
+          false
+        ],
+        [
+          40,
+          "restoring",
+          false,
+          true,
+          false,
+          false
+        ],
+        [
+          40,
+          "after",
+          false,
+          true,
+          false,
+          false
+        ],
+        [
+          51,
+          "after",
+          true,
+          false,
+          false,
+          false
+        ],
+        [
+          61,
+          "after",
+          true,
+          false,
+          true,
+          true
+        ]
+      ],
+      "pass": true
+    }
+  ],
+  "start": {
+    "pid": 40264,
+    "hwnd": 3740570,
+    "host": 11996714,
+    "visible": true,
+    "foreground": true,
+    "maximized": false,
+    "registered": [
+      3
+    ]
+  }
+}

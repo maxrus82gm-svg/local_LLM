@@ -1,0 +1,293 @@
+{
+  "status": "PASS",
+  "initial_pid": 11620,
+  "physical_mouse": "NOT RUN",
+  "cycles": [
+    {
+      "hide": {
+        "pid": 11620,
+        "hwnd": 4985440,
+        "host": 4264278,
+        "visible": false,
+        "foreground": true,
+        "maximized": false,
+        "registered": [
+          3
+        ]
+      },
+      "secondary_exit_zero": [
+        43824,
+        43276
+      ],
+      "shown": {
+        "pid": 11620,
+        "hwnd": 4985440,
+        "host": 4264278,
+        "visible": true,
+        "foreground": true,
+        "maximized": false,
+        "registered": [
+          3
+        ]
+      }
+    },
+    {
+      "hide": {
+        "pid": 11620,
+        "hwnd": 4985440,
+        "host": 4264278,
+        "visible": false,
+        "foreground": false,
+        "maximized": false,
+        "registered": [
+          3
+        ]
+      },
+      "shown": {
+        "pid": 11620,
+        "hwnd": 4985440,
+        "host": 4264278,
+        "visible": true,
+        "foreground": true,
+        "maximized": false,
+        "registered": [
+          3
+        ]
+      }
+    },
+    {
+      "hide": {
+        "pid": 11620,
+        "hwnd": 4985440,
+        "host": 4264278,
+        "visible": false,
+        "foreground": false,
+        "maximized": false,
+        "registered": [
+          3
+        ]
+      },
+      "shown": {
+        "pid": 11620,
+        "hwnd": 4985440,
+        "host": 4264278,
+        "visible": true,
+        "foreground": true,
+        "maximized": false,
+        "registered": [
+          3
+        ]
+      }
+    },
+    {
+      "hide": {
+        "pid": 11620,
+        "hwnd": 4985440,
+        "host": 4264278,
+        "visible": false,
+        "foreground": true,
+        "maximized": false,
+        "registered": [
+          3
+        ]
+      },
+      "secondary_exit_zero": [
+        33140
+      ],
+      "shown": {
+        "pid": 11620,
+        "hwnd": 4985440,
+        "host": 4264278,
+        "visible": true,
+        "foreground": true,
+        "maximized": false,
+        "registered": [
+          3
+        ]
+      }
+    },
+    {
+      "hide": {
+        "pid": 11620,
+        "hwnd": 4985440,
+        "host": 4264278,
+        "visible": false,
+        "foreground": false,
+        "maximized": false,
+        "registered": [
+          3
+        ]
+      },
+      "shown": {
+        "pid": 11620,
+        "hwnd": 4985440,
+        "host": 4264278,
+        "visible": true,
+        "foreground": true,
+        "maximized": false,
+        "registered": [
+          3
+        ]
+      }
+    },
+    {
+      "hide": {
+        "pid": 11620,
+        "hwnd": 4985440,
+        "host": 4264278,
+        "visible": false,
+        "foreground": false,
+        "maximized": false,
+        "registered": [
+          3
+        ]
+      },
+      "shown": {
+        "pid": 11620,
+        "hwnd": 4985440,
+        "host": 4264278,
+        "visible": true,
+        "foreground": true,
+        "maximized": false,
+        "registered": [
+          3
+        ]
+      }
+    },
+    {
+      "hide": {
+        "pid": 11620,
+        "hwnd": 4985440,
+        "host": 4264278,
+        "visible": false,
+        "foreground": true,
+        "maximized": false,
+        "registered": [
+          3
+        ]
+      },
+      "secondary_exit_zero": [
+        17892
+      ],
+      "shown": {
+        "pid": 11620,
+        "hwnd": 4985440,
+        "host": 4264278,
+        "visible": true,
+        "foreground": true,
+        "maximized": false,
+        "registered": [
+          3
+        ]
+      }
+    },
+    {
+      "hide": {
+        "pid": 11620,
+        "hwnd": 4985440,
+        "host": 4264278,
+        "visible": false,
+        "foreground": false,
+        "maximized": false,
+        "registered": [
+          3
+        ]
+      },
+      "shown": {
+        "pid": 11620,
+        "hwnd": 4985440,
+        "host": 4264278,
+        "visible": true,
+        "foreground": true,
+        "maximized": false,
+        "registered": [
+          3
+        ]
+      }
+    },
+    {
+      "hide": {
+        "pid": 11620,
+        "hwnd": 4985440,
+        "host": 4264278,
+        "visible": false,
+        "foreground": false,
+        "maximized": false,
+        "registered": [
+          3
+        ]
+      },
+      "shown": {
+        "pid": 11620,
+        "hwnd": 4985440,
+        "host": 4264278,
+        "visible": true,
+        "foreground": true,
+        "maximized": false,
+        "registered": [
+          3
+        ]
+      }
+    },
+    {
+      "hide": {
+        "pid": 11620,
+        "hwnd": 4985440,
+        "host": 4264278,
+        "visible": false,
+        "foreground": true,
+        "maximized": false,
+        "registered": [
+          3
+        ]
+      },
+      "secondary_exit_zero": [
+        49092
+      ],
+      "shown": {
+        "pid": 11620,
+        "hwnd": 4985440,
+        "host": 4264278,
+        "visible": true,
+        "foreground": true,
+        "maximized": false,
+        "registered": [
+          3
+        ]
+      }
+    }
+  ],
+  "start": {
+    "pid": 11620,
+    "hwnd": 4985440,
+    "host": 4264278,
+    "visible": true,
+    "foreground": true,
+    "maximized": false,
+    "registered": [
+      3
+    ]
+  },
+  "profile_confirmed": true,
+  "new_session": {
+    "launches": [
+      28168,
+      48964,
+      12968
+    ],
+    "primary": {
+      "pid": 28168,
+      "hwnd": 3085638,
+      "host": 18878512,
+      "visible": true,
+      "foreground": true,
+      "maximized": false,
+      "registered": [
+        3
+      ]
+    },
+    "exited": 3
+  },
+  "exit": 0,
+  "auto_started_core": false
+}

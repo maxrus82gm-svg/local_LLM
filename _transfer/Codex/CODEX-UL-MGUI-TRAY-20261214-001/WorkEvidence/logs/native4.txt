@@ -1,0 +1,22 @@
+DESKTOP_SHORTCUT_METHOD=IShellLinkW.SetPath
+DESKTOP_SHORTCUT_CREATED=<WORKSPACE>\Test\CODEX-UL-MGUI-TRAY-20261214-001\native4\Нейрополис Manager.lnk
+Attached 21112 2363708 1512760 [3]
+cycle 1 close relaunch {'pid': 21112, 'hwnd': 2363708, 'host': 1512760, 'visible': True, 'foreground': True, 'maximized': True, 'registered': [3]}
+cycle 2 minimize double-click {'pid': 21112, 'hwnd': 2363708, 'host': 1512760, 'visible': True, 'foreground': True, 'maximized': True, 'registered': [3]}
+Menu hide 6360450 focus True
+Menu open 2428700 focus True
+cycle 3 menu menu {'pid': 21112, 'hwnd': 2363708, 'host': 1512760, 'visible': True, 'foreground': True, 'maximized': True, 'registered': [3]}
+cycle 4 close relaunch {'pid': 21112, 'hwnd': 2363708, 'host': 1512760, 'visible': True, 'foreground': True, 'maximized': True, 'registered': [3]}
+cycle 5 minimize double-click {'pid': 21112, 'hwnd': 2363708, 'host': 1512760, 'visible': True, 'foreground': True, 'maximized': True, 'registered': [3]}
+Menu hide 8917476 focus True
+Menu open 2757572 focus True
+cycle 6 menu menu {'pid': 21112, 'hwnd': 2363708, 'host': 1512760, 'visible': True, 'foreground': True, 'maximized': True, 'registered': [3]}
+cycle 7 close relaunch {'pid': 21112, 'hwnd': 2363708, 'host': 1512760, 'visible': True, 'foreground': True, 'maximized': True, 'registered': [3]}
+cycle 8 minimize double-click {'pid': 21112, 'hwnd': 2363708, 'host': 1512760, 'visible': True, 'foreground': True, 'maximized': True, 'registered': [3]}
+Menu hide 9965014 focus True
+Menu open 2756380 focus True
+cycle 9 menu menu {'pid': 21112, 'hwnd': 2363708, 'host': 1512760, 'visible': True, 'foreground': True, 'maximized': True, 'registered': [3]}
+cycle 10 close relaunch {'pid': 21112, 'hwnd': 2363708, 'host': 1512760, 'visible': True, 'foreground': True, 'maximized': True, 'registered': [3]}
+Menu quit 6819202 focus True
+Attached 44836 6034220 2036020 [3]
+Menu quit 2757032 focus True

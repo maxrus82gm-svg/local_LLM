@@ -1,0 +1,88 @@
+TAP version 13
+# (node:31920) ExperimentalWarning: The MockTimers API is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: single icon, listeners and window across early, visible and hidden activations
+ok 1 - single icon, listeners and window across early, visible and hidden activations
+  ---
+  duration_ms: 2.5723
+  type: 'test'
+  ...
+# Subtest: status uses only a confirmed profile state and reports transport loss
+ok 2 - status uses only a confirmed profile state and reports transport loss
+  ---
+  duration_ms: 1.2315
+  type: 'test'
+  ...
+# Subtest: stale data expires, a fresh observation supersedes the earlier deadline
+ok 3 - stale data expires, a fresh observation supersedes the earlier deadline
+  ---
+  duration_ms: 0.6894
+  type: 'test'
+  ...
+# Subtest: native taskbar, close and explicit exit still work without tray: image
+ok 4 - native taskbar, close and explicit exit still work without tray: image
+  ---
+  duration_ms: 0.2976
+  type: 'test'
+  ...
+# Subtest: native taskbar, close and explicit exit still work without tray: create
+ok 5 - native taskbar, close and explicit exit still work without tray: create
+  ---
+  duration_ms: 0.1907
+  type: 'test'
+  ...
+# Subtest: native taskbar, close and explicit exit still work without tray: menu
+ok 6 - native taskbar, close and explicit exit still work without tray: menu
+  ---
+  duration_ms: 0.3018
+  type: 'test'
+  ...
+# Subtest: restore hidden window when tray is lost: lost
+ok 7 - restore hidden window when tray is lost: lost
+  ---
+  duration_ms: 0.2897
+  type: 'test'
+  ...
+# Subtest: restore hidden window when tray is lost: exception
+ok 8 - restore hidden window when tray is lost: exception
+  ---
+  duration_ms: 0.3707
+  type: 'test'
+  ...
+# Subtest: Windows session shutdown is never vetoed
+ok 9 - Windows session shutdown is never vetoed
+  ---
+  duration_ms: 0.6502
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 131.9568
+Attached 29380 1447224 4132712 [3]
+cycle 1 close relaunch {'pid': 29380, 'hwnd': 1447224, 'host': 4132712, 'visible': True, 'foreground': True, 'maximized': False, 'registered': [3]}
+Menu quit 16257072 focus True
+Menu quit 4002726 focus True
+Traceback (most recent call last):
+  File "<WORKSPACE>\Manager_Ultra_LLM\Desktop\qa\tray_windows.py", line 346, in <module>
+    exercise(*(Path(arg).resolve() for arg in sys.argv[1:]))
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WORKSPACE>\Manager_Ultra_LLM\Desktop\qa\tray_windows.py", line 274, in exercise
+    first.wait_exit()
+    ~~~~~~~~~~~~~~~^^
+  File "<WORKSPACE>\Manager_Ultra_LLM\Desktop\qa\tray_windows.py", line 113, in wait_exit
+    require(kernel.WaitForSingleObject(self.handle, 15000) == 0, "Process did not exit")
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WORKSPACE>\Manager_Ultra_LLM\Desktop\qa\tray_windows.py", line 50, in require
+    raise AssertionError(message)
+AssertionError: Process did not exit
+Exception: <WORKSPACE>\Manager_Ultra_LLM\Desktop\Test-Desktop.ps1:51
+Line |
+  51 |  … STEXITCODE -ne 0) { throw "Packaged $kind window lifecycle failed." }
+     |                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Packaged exe window lifecycle failed.

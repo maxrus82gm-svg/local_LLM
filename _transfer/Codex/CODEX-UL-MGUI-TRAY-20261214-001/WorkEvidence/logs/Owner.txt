@@ -1,0 +1,14 @@
+DESKTOP_SHORTCUT_METHOD=IShellLinkW.SetPath
+DESKTOP_SHORTCUT_CREATED=<WORKSPACE>\Test\CODEX-UL-MGUI-TRAY-20261214-001\Owner\standard\Нейрополис Manager.lnk
+Attached 46660 6492714 6427094 [3]
+Menu quit 17305648 focus True
+Traceback (most recent call last):
+  File "<WORKSPACE>\Test\CODEX-UL-MGUI-TRAY-20261214-001/tools/owner.py", line 38, in <module>
+    row['shown']=proc.check(True)
+                 ~~~~~~~~~~^^^^^^
+  File "<WORKSPACE>\Manager_Ultra_LLM\Desktop\qa\tray_windows.py", line 175, in check
+    wait(lambda: user.GetForegroundWindow() == self.hwnd, 'focus on restored window')
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WORKSPACE>\Manager_Ultra_LLM\Desktop\qa\tray_windows.py", line 61, in wait
+    raise AssertionError("Deadline: " + reason)
+AssertionError: Deadline: focus on restored window

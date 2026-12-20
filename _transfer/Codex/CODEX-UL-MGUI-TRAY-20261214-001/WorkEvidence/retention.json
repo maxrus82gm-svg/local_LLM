@@ -1,0 +1,9 @@
+{
+  "path": "Test/CODEX-UL-MGUI-TRAY-20261214-001/retained.json",
+  "sha256": "d5df89492d84e642b4da266e4b74620ec3f31f771850d99a796f9eca3aff3db2",
+  "bytes": 980907,
+  "retained_files": 4918,
+  "retained_bytes": 8648090499,
+  "state": "CLEANUP PENDING",
+  "scope": "private local inventory only, do not publish"
+}

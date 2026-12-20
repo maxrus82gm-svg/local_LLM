@@ -1,0 +1,300 @@
+TAP version 13
+# Subtest: catalog distinguishes missing, empty and observed markers without declaring readiness
+ok 1 - catalog distinguishes missing, empty and observed markers without declaring readiness
+  ---
+  duration_ms: 3.0229
+  type: 'test'
+  ...
+# Subtest: authorized slot details and catalogue expose only projected fields
+ok 2 - authorized slot details and catalogue expose only projected fields
+  ---
+  duration_ms: 1.0028
+  type: 'test'
+  ...
+# Subtest: CPU deltas, genuine zero, reset and unknown
+ok 3 - CPU deltas, genuine zero, reset and unknown
+  ---
+  duration_ms: 0.3811
+  type: 'test'
+  ...
+# Subtest: local hardware uses injected OS source; failure not zero
+ok 4 - local hardware uses injected OS source; failure not zero
+  ---
+  duration_ms: 0.3837
+  type: 'test'
+  ...
+# Subtest: shared snapshot projects exact instance and per-device VRAM
+ok 5 - shared snapshot projects exact instance and per-device VRAM
+  ---
+  duration_ms: 0.2094
+  type: 'test'
+  ...
+# Subtest: foreign identity, contract mismatch and stale snapshot fail closed
+ok 6 - foreign identity, contract mismatch and stale snapshot fail closed
+  ---
+  duration_ms: 0.3049
+  type: 'test'
+  ...
+# Subtest: denied slots and missing legacy authorization do not expose identity
+ok 7 - denied slots and missing legacy authorization do not expose identity
+  ---
+  duration_ms: 0.4762
+  type: 'test'
+  ...
+# Subtest: stale instance never READY; stopped, busy and transitional states
+ok 8 - stale instance never READY; stopped, busy and transitional states
+  ---
+  duration_ms: 0.2561
+  type: 'test'
+  ...
+# Subtest: GPU stale, invalid, duplicate, GPU0 fallback; unknown RAM
+ok 9 - GPU stale, invalid, duplicate, GPU0 fallback; unknown RAM
+  ---
+  duration_ms: 0.6082
+  type: 'test'
+  ...
+# Subtest: v1 device and request metrics expire independently and require the observed instance
+ok 10 - v1 device and request metrics expire independently and require the observed instance
+  ---
+  duration_ms: 1.4322
+  type: 'test'
+  ...
+# Subtest: RF-01 GPU malformed collection is unknown and other sources and nodes survive
+ok 11 - RF-01 GPU malformed collection is unknown and other sources and nodes survive
+  ---
+  duration_ms: 1.667
+  type: 'test'
+  ...
+# Subtest: RF-01 GPU source states and sensor bounds
+ok 12 - RF-01 GPU source states and sensor bounds
+  ---
+  duration_ms: 0.9211
+  type: 'test'
+  ...
+# Subtest: RF-02 GPU ids are unique per snapshot, independent of name and Manager
+ok 13 - RF-02 GPU ids are unique per snapshot, independent of name and Manager
+  ---
+  duration_ms: 0.3252
+  type: 'test'
+  ...
+# Subtest: RF-03 VRAM uses one complete bounded tuple and retains separate WDDM counters
+ok 14 - RF-03 VRAM uses one complete bounded tuple and retains separate WDDM counters
+  ---
+  duration_ms: 1.9339
+  type: 'test'
+  ...
+# Subtest: clean profile reads unconfigured without creating files
+ok 15 - clean profile reads unconfigured without creating files
+  ---
+  duration_ms: 4.9721
+  type: 'test'
+  ...
+# Subtest: missing profile directory stays absent until explicit save
+ok 16 - missing profile directory stays absent until explicit save
+  ---
+  duration_ms: 156.8388
+  type: 'test'
+  ...
+# Subtest: explicit save, readback after store recreation, then edit
+ok 17 - explicit save, readback after store recreation, then edit
+  ---
+  duration_ms: 197.7549
+  type: 'test'
+  ...
+# Subtest: invalid draft does not create profile file
+ok 18 - invalid draft does not create profile file
+  ---
+  duration_ms: 1.3705
+  type: 'test'
+  ...
+# Subtest: reject missing, extra and secret or control fields
+ok 19 - reject missing, extra and secret or control fields
+  ---
+  duration_ms: 1.4217
+  type: 'test'
+  ...
+# Subtest: identity/name match core bounds; no hidden defaults
+ok 20 - identity/name match core bounds; no hidden defaults
+  ---
+  duration_ms: 0.6786
+  type: 'test'
+  ...
+# Subtest: reject relative, UNC, traversal, device paths and invalid characters
+ok 21 - reject relative, UNC, traversal, device paths and invalid characters
+  ---
+  duration_ms: 0.6824
+  type: 'test'
+  ...
+# Subtest: invalid edit preserves previous file
+ok 22 - invalid edit preserves previous file
+  ---
+  duration_ms: 135.6053
+  type: 'test'
+  ...
+# Subtest: corrupt and unknown schema fail closed and remain unchanged
+ok 23 - corrupt and unknown schema fail closed and remain unchanged
+  ---
+  duration_ms: 276.1375
+  type: 'test'
+  ...
+# Subtest: separate profiles never share drafts
+ok 24 - separate profiles never share drafts
+  ---
+  duration_ms: 101.1881
+  type: 'test'
+  ...
+# Subtest: hard-linked draft is refused
+ok 25 - hard-linked draft is refused
+  ---
+  duration_ms: 56.1395
+  type: 'test'
+  ...
+# Subtest: models checks only selected directory and ancestors, closes handle, no scan
+ok 26 - models checks only selected directory and ancestors, closes handle, no scan
+  ---
+  duration_ms: 3.0572
+  type: 'test'
+  ...
+# Subtest: Colibri markers match existing runner structure; no contents read
+ok 27 - Colibri markers match existing runner structure; no contents read
+  ---
+  duration_ms: 1.1727
+  type: 'test'
+  ...
+# Subtest: each missing Colibri marker fails layout evidence
+ok 28 - each missing Colibri marker fails layout evidence
+  ---
+  duration_ms: 1.9151
+  type: 'test'
+  ...
+# Subtest: wrong marker file type does not pass
+ok 29 - wrong marker file type does not pass
+  ---
+  duration_ms: 0.2534
+  type: 'test'
+  ...
+# Subtest: missing and non-directory selections are distinguished
+ok 30 - missing and non-directory selections are distinguished
+  ---
+  duration_ms: 0.3579
+  type: 'test'
+  ...
+# Subtest: access failure is sanitized
+ok 31 - access failure is sanitized
+  ---
+  duration_ms: 0.2152
+  type: 'test'
+  ...
+# Subtest: linked ancestor or Colibri marker fails closed
+ok 32 - linked ancestor or Colibri marker fails closed
+  ---
+  duration_ms: 0.604
+  type: 'test'
+  ...
+# Subtest: reject UNC, traversal, device aliases and relative paths before I/O
+ok 33 - reject UNC, traversal, device aliases and relative paths before I/O
+  ---
+  duration_ms: 0.2104
+  type: 'test'
+  ...
+# Subtest: unknown kind never opens chooser
+ok 34 - unknown kind never opens chooser
+  ---
+  duration_ms: 0.7394
+  type: 'test'
+  ...
+# Subtest: cancel does not inspect even if a path is present
+ok 35 - cancel does not inspect even if a path is present
+  ---
+  duration_ms: 0.3945
+  type: 'test'
+  ...
+# Subtest: invalid chooser output never triggers inspection
+ok 36 - invalid chooser output never triggers inspection
+  ---
+  duration_ms: 0.2581
+  type: 'test'
+  ...
+# Subtest: selected path comes only from chooser; explicit failure remains visible
+ok 37 - selected path comes only from chooser; explicit failure remains visible
+  ---
+  duration_ms: 0.3466
+  type: 'test'
+  ...
+# Subtest: dialog and inspection errors return fixed safe reason
+ok 38 - dialog and inspection errors return fixed safe reason
+  ---
+  duration_ms: 0.2244
+  type: 'test'
+  ...
+# (node:20744) ExperimentalWarning: The MockTimers API is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: single icon, listeners and window across early, visible and hidden activations
+ok 39 - single icon, listeners and window across early, visible and hidden activations
+  ---
+  duration_ms: 2.5503
+  type: 'test'
+  ...
+# Subtest: status uses only a confirmed profile state and reports transport loss
+ok 40 - status uses only a confirmed profile state and reports transport loss
+  ---
+  duration_ms: 1.3513
+  type: 'test'
+  ...
+# Subtest: a hidden minimized shell is shown before native restoration
+ok 41 - a hidden minimized shell is shown before native restoration
+  ---
+  duration_ms: 0.3238
+  type: 'test'
+  ...
+# Subtest: stale data expires, a fresh observation supersedes the earlier deadline
+ok 42 - stale data expires, a fresh observation supersedes the earlier deadline
+  ---
+  duration_ms: 0.7031
+  type: 'test'
+  ...
+# Subtest: native taskbar, close and explicit exit still work without tray: image
+ok 43 - native taskbar, close and explicit exit still work without tray: image
+  ---
+  duration_ms: 0.3597
+  type: 'test'
+  ...
+# Subtest: native taskbar, close and explicit exit still work without tray: create
+ok 44 - native taskbar, close and explicit exit still work without tray: create
+  ---
+  duration_ms: 0.2148
+  type: 'test'
+  ...
+# Subtest: native taskbar, close and explicit exit still work without tray: menu
+ok 45 - native taskbar, close and explicit exit still work without tray: menu
+  ---
+  duration_ms: 0.174
+  type: 'test'
+  ...
+# Subtest: restore hidden window when tray is lost: lost
+ok 46 - restore hidden window when tray is lost: lost
+  ---
+  duration_ms: 0.257
+  type: 'test'
+  ...
+# Subtest: restore hidden window when tray is lost: exception
+ok 47 - restore hidden window when tray is lost: exception
+  ---
+  duration_ms: 0.4806
+  type: 'test'
+  ...
+# Subtest: Windows session shutdown is never vetoed
+ok 48 - Windows session shutdown is never vetoed
+  ---
+  duration_ms: 0.4731
+  type: 'test'
+  ...
+1..48
+# tests 48
+# suites 0
+# pass 48
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1026.0114

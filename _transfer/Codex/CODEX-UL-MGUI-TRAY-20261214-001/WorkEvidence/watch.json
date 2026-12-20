@@ -1,0 +1,31 @@
+{
+  "status": "FAIL",
+  "initial_pid": 42468,
+  "scope": "sampled process tree; no OS hooks",
+  "samples": [
+    {
+      "visible": true,
+      "at_ms": 10,
+      "children": {
+        "34896": "NeuropolisManager.exe",
+        "39284": "python.exe",
+        "41972": "conhost.exe",
+        "1352": "NeuropolisManager.exe",
+        "47660": "NeuropolisManager.exe"
+      },
+      "visible_child_count": 0,
+      "other_visible_main": 0
+    }
+  ],
+  "start": {
+    "pid": 42468,
+    "hwnd": 5968412,
+    "host": 4920228,
+    "visible": true,
+    "foreground": true,
+    "maximized": false,
+    "registered": [
+      3
+    ]
+  }
+}

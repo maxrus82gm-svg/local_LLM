@@ -1,0 +1,21 @@
+{
+  "checks": [
+    {
+      "status": "PASS",
+      "detail": "152 files; extracted to a Unicode path with spaces; verified all SHA256 hashes.",
+      "id": "MGUI-EXACT-ZIP"
+    },
+    {
+      "status": "PASS",
+      "detail": "PE machine=0xaa64",
+      "id": "MGUI-PE-ARCH"
+    },
+    {
+      "status": "PASS",
+      "detail": "Bundled interpreter PE matches Electron architecture",
+      "id": "MGUI-PYTHON-PE"
+    }
+  ],
+  "status": "PASS",
+  "scope": "ARM64 exact ZIP/hash/PE; native ARM64 runtime NOT RUN"
+}

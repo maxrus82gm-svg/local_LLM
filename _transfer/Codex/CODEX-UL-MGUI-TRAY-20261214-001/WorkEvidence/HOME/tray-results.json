@@ -1,0 +1,18 @@
+{
+  "status": "FAIL",
+  "initial_pid": 37600,
+  "physical_mouse": "NOT RUN",
+  "cycles": [],
+  "start": {
+    "pid": 37600,
+    "hwnd": 3609922,
+    "host": 1576792,
+    "visible": true,
+    "foreground": true,
+    "maximized": false,
+    "registered": [
+      3
+    ]
+  },
+  "profile_confirmed": true
+}

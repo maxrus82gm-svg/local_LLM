@@ -42,46 +42,66 @@ function Assert-UiResult($Ui) {
     }
 }
 function Start-Checked([string]$Exe,[string]$Working,[bool]$WaitForWindow) {
-    $p = if ($Working) { Start-Process -FilePath $Exe -WorkingDirectory $Working -PassThru }
-         else { Start-Process -FilePath $Exe -PassThru }
+    if ($WaitForWindow) {
+        # ShellExecuteEx returns a handle for both direct and real Shell-link
+        # launches. Never equate CloseMainWindow or forced cleanup with exit.
+        $kind = if ($Working) { 'exe' } else { 'lnk' }
+        $report = Join-Path $out "tray-$kind-results.json"
+        & python.exe -I -B (Join-Path $PSScriptRoot 'qa/tray_windows.py') $Exe $dist $report
+        if ($LASTEXITCODE -ne 0) { throw "Packaged $kind window lifecycle failed." }
+        $result = Get-Content -LiteralPath $report -Raw | ConvertFrom-Json
+        $expectedCycles = if ($Working) { 1 } else { 10 }
+        if ($result.status -cne 'PASS' -or $result.launch -cne $kind -or
+            $result.explicit_exit -ne 0 -or $result.cycles.Count -ne $expectedCycles -or
+            $result.negative.Count -ne 5) { throw "Incomplete lifecycle evidence for $kind" }
+        foreach ($row in $result.cycles) {
+            if ($row.hidden.visible -ne $false -or $row.shown.visible -ne $true -or
+                $row.hidden.hwnd -ne $result.start.hwnd -or $row.shown.hwnd -ne $result.start.hwnd -or
+                $row.hidden.pid -ne $result.initial_pid -or $row.shown.pid -ne $result.initial_pid) {
+                throw "Window or process identity lost for $kind"
+            }
+        }
+        if ($kind -eq 'lnk' -and ($result.cold_burst.launches.Count -ne 3 -or
+            $result.cold_burst.exited -ne 3)) { throw 'Cold launch race not verified.' }
+        # Check only the freshly extracted directory. No process termination.
+        $deadline = [DateTime]::UtcNow.AddSeconds(15)
+        do {
+            $left = @(Get-Process -Name 'NeuropolisManager','python' -ErrorAction SilentlyContinue |
+                Where-Object { $_.Path -and $_.Path.StartsWith($dist + '\',[StringComparison]::OrdinalIgnoreCase) })
+            if ($left.Count -eq 0) { break }
+            Start-Sleep -Milliseconds 100
+        } while ([DateTime]::UtcNow -lt $deadline)
+        if ($left.Count) { throw 'Shell or child process still running in the relocated package.' }
+        Write-Output "TRAY_WINDOW_PASS $kind cycles=$expectedCycles processes_remaining=0 explorer=$($result.shell_registration)"
+        return
+    }
+    $p = Start-Process -FilePath $Exe -WorkingDirectory $Working -PassThru
     if ($null -eq $p) { throw 'Launch did not return an owned process handle.' }
     try {
-        if ($WaitForWindow) {
-            $deadline = [DateTime]::UtcNow.AddSeconds(35)
-            do {
-                Start-Sleep -Milliseconds 250
-                $p.Refresh()
-                if ($p.HasExited) { throw "Packaged app exited early: $($p.ExitCode)" }
-            } until (($p.MainWindowHandle -ne 0 -and $p.MainWindowTitle -match 'Нейрополис') -or [DateTime]::UtcNow -gt $deadline)
-            if ($p.MainWindowHandle -eq 0 -or $p.MainWindowTitle -notmatch 'Нейрополис') { throw 'No expected native window.' }
-            if (-not $p.CloseMainWindow()) { throw 'Could not close the native window normally.' }
-            if (-not $p.WaitForExit(15000)) { throw 'Shell did not exit after closing its window.' }
-        } else {
-            # A cold fixture can spend most of the former 90 s total just loading
-            # Electron and its renderer. Time each milestone once. Repeated writes,
-            # individual assertions and retries never reset the budget.
-            $clock=[Diagnostics.Stopwatch]::StartNew()
-            $phase=0
-            $since=0
-            $active='process startup'
-            $progress=Join-Path $out 'ui-progress.json'
-            while (!$p.WaitForExit(200)) {
-                $snapshot=$null
-                if (Test-Path -LiteralPath $progress) {
-                    try { $snapshot=Get-Content -Raw -LiteralPath $progress | ConvertFrom-Json } catch { $snapshot=$null }
-                }
-                if ($snapshot -and $snapshot.pid -eq $p.Id) {
-                    $active=$snapshot.active
-                    $reached=@($snapshot.stages.phase)
-                    $next=if ($reached -contains 'window') { 3 } elseif ($reached -contains 'electron-ready') { 2 } elseif ($reached -contains 'main') { 1 } else { 0 }
-                    if ($next -gt $phase) { $phase=$next; $since=$clock.ElapsedMilliseconds }
-                }
-                if ($clock.ElapsedMilliseconds-$since -gt 90000) { throw "Electron QA stalled at $active (phase $phase)" }
+        # A cold fixture can spend most of the former 90 s total just loading
+        # Electron and its renderer. Time each milestone once. Repeated writes,
+        # individual assertions and retries never reset the budget.
+        $clock=[Diagnostics.Stopwatch]::StartNew()
+        $phase=0
+        $since=0
+        $active='process startup'
+        $progress=Join-Path $out 'ui-progress.json'
+        while (!$p.WaitForExit(200)) {
+            $snapshot=$null
+            if (Test-Path -LiteralPath $progress) {
+                try { $snapshot=Get-Content -Raw -LiteralPath $progress | ConvertFrom-Json } catch { $snapshot=$null }
             }
-            $elapsed=$clock.ElapsedMilliseconds
-            @{elapsed_ms=$elapsed;former_total_90s_met=($elapsed -le 90000);exit=$p.ExitCode} |
-                ConvertTo-Json | Set-Content -LiteralPath (Join-Path $out 'ui-timing.json') -Encoding UTF8
+            if ($snapshot -and $snapshot.pid -eq $p.Id) {
+                $active=$snapshot.active
+                $reached=@($snapshot.stages.phase)
+                $next=if ($reached -contains 'window') { 3 } elseif ($reached -contains 'electron-ready') { 2 } elseif ($reached -contains 'main') { 1 } else { 0 }
+                if ($next -gt $phase) { $phase=$next; $since=$clock.ElapsedMilliseconds }
+            }
+            if ($clock.ElapsedMilliseconds-$since -gt 90000) { throw "Electron QA stalled at $active (phase $phase)" }
         }
+        $elapsed=$clock.ElapsedMilliseconds
+        @{elapsed_ms=$elapsed;former_total_90s_met=($elapsed -le 90000);exit=$p.ExitCode} |
+            ConvertTo-Json | Set-Content -LiteralPath (Join-Path $out 'ui-timing.json') -Encoding UTF8
         if ($p.ExitCode -ne 0) { throw "Electron exited $($p.ExitCode)" }
     } finally {
         if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue }
@@ -143,8 +163,10 @@ try {
     & (Join-Path $runtime 'python.exe') -I -B -c "import sys,ssl,sqlite3,desktop_host,live_manager; assert sys.flags.isolated and sys.version_info[:3]==(3,13,17)"
     if ($LASTEXITCODE -ne 0) { throw 'Packaged Python smoke failed.' }
     Add-Check 'MGUI-PYTHON-CORE' 'PASS' 'Isolated CPython imports TLS, SQLite and real Manager'
+    & node.exe --test (Join-Path $PSScriptRoot 'qa/tray.test.cjs')
+    if ($LASTEXITCODE -ne 0) { throw 'Tray controller regression failed.' }
     Start-Checked $exe $dist $true
-    Add-Check 'MGUI-PACKAGED-EXE' 'PASS' 'Real relocated executable launched expected native window and closed normally.'
+    Add-Check 'MGUI-PACKAGED-EXE' 'PASS' 'Relocated EXE: close hid the same native window, relaunch restored it and explicit tray exit succeeded.'
     # Reproduce the old dispatch-layer setter against two controlled existing
     # filesystem objects. This is diagnostic only; the native candidate must
     # still pass every positive and negative oracle below.
@@ -301,9 +323,10 @@ try {
     if ($shortcutError -or $legacyResult.status -ne 'PASS') {
         throw ('Shortcut QA failed: current host=' + $shortcutError + '; Windows PowerShell=' + $legacyResult.status + ' (' + $legacyResult.stage + ')')
     }
-    # The actual shell link, not the EXE path, must open and close its native window.
+    # Require the verified Shell link to reactivate the same process and window.
     Start-Checked $link '' $true
-    Add-Check 'MGUI-SHORTCUT-LAUNCH' 'PASS' 'Windows Shell opened the verified .lnk and the owned native window closed normally.'
+    Add-Check 'MGUI-SHORTCUT-LAUNCH' 'PASS' 'Verified .lnk: 10 hide/return cycles, same HWND and PID, explicit exit.'
+    Add-Check 'MGUI-TRAY-WINDOW' 'PASS' 'Native callbacks, cold burst, negative controls and process cleanup. See tray-*-results.json for Explorer availability. Physical mouse NOT RUN.'
     @{status='PASS';checks=$checks;scope='Windows x64; actual ZIP and synthetic UI; production NOT RUN'} |
         ConvertTo-Json -Depth 10 | Set-Content -LiteralPath (Join-Path $out 'package-results.json') -Encoding UTF8
 } catch {

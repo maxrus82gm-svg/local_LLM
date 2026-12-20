@@ -1,0 +1,6 @@
+Attached 46356 5902756 4330806 [3]
+Menu hide 3216704 focus True
+Menu quit 3347776 focus True
+Attached 8008 9311020 7344598 [3]
+Menu quit 3675462 focus True
+{"status": "PASS", "fixture": "test_packaged_core synthetic CLI and empty catalog; real core and UI", "steps": [{"stage": "open", "corePid": null, "state": "stopped", "shellPid": 46356}, {"stage": "before hiding", "corePid": 13296, "state": "running", "shellPid": 46356}, {"stage": "hidden", "corePid": 13296, "state": "running", "shellPid": 46356}, {"stage": "shell exited", "corePid": 13296, "state": "running", "shellPid": 46356}, {"stage": "new shell", "corePid": 13296, "state": "running", "shellPid": 8008}, {"stage": "explicit core stop", "state": "stopped"}]}

@@ -1,5 +1,6 @@
 "use strict";
-const { app, Menu } = require("electron");
+const { app, Menu, Tray, nativeImage } = require("electron");
+const { createShell } = require("./tray.cjs");
 const { createWindow } = require("./window.cjs");
 const { createDraftStore } = require("./setup-draft.cjs");
 
@@ -14,23 +15,20 @@ if(process.env.NEUROPOLIS_DEV_PROFILE){
 app.disableHardwareAcceleration();
 app.commandLine.appendSwitch("disable-background-networking");
 app.setAppUserModelId("org.neuropolis.manager.desktop");
-let window = null;
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
-  app.on("second-instance", () => {
-    if (!window || window.isDestroyed()) return;
-    if (window.isMinimized()) window.restore();
-    window.focus();
-  });
+  const shell = createShell({app, Menu, Tray, nativeImage});
+  let worker;
   app.whenReady().then(async () => {
     Menu.setApplicationMenu(null);
     const profile=app.getPath("userData");
-    const worker=createWorker(process.resourcesPath,profile);
-    app.once("before-quit",()=>worker.close());
-    window = await createWindow({setupStore:createDraftStore(profile),worker});
-    window.on("closed", () => { window = null; });
+    worker=createWorker(process.resourcesPath,profile);
+    app.once("before-quit", () => worker.close());
+    await createWindow({setupStore:createDraftStore(profile), worker, shell});
   }).catch(error => {
+    shell.dispose();
+    worker?.close();
     console.error("Desktop window initialization failed:", error.name);
     app.exit(1);
   });

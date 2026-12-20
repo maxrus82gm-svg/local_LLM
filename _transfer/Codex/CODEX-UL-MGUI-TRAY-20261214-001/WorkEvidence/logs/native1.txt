@@ -1,0 +1,22 @@
+DESKTOP_SHORTCUT_METHOD=IShellLinkW.SetPath
+DESKTOP_SHORTCUT_CREATED=<WORKSPACE>\Test\CODEX-UL-MGUI-TRAY-20261214-001\native1\Нейрополис Manager.lnk
+Attached 27928 7737828 1446296 [3]
+cycle 1 close relaunch {'pid': 27928, 'hwnd': 7737828, 'host': 1446296, 'visible': True, 'foreground': True, 'maximized': True, 'registered': [3]}
+cycle 2 minimize double-click {'pid': 27928, 'hwnd': 7737828, 'host': 1446296, 'visible': True, 'foreground': True, 'maximized': True, 'registered': [3]}
+Menu hide 1773930 focus True
+Menu quit 595264 focus True
+Traceback (most recent call last):
+  File "<WORKSPACE>\Manager_Ultra_LLM\Desktop\qa\tray_windows.py", line 276, in <module>
+    exercise(*(Path(arg).resolve() for arg in sys.argv[1:]))
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WORKSPACE>\Manager_Ultra_LLM\Desktop\qa\tray_windows.py", line 243, in exercise
+    step['hidden'] = first.check(False)
+                     ~~~~~~~~~~~^^^^^^^
+  File "<WORKSPACE>\Manager_Ultra_LLM\Desktop\qa\tray_windows.py", line 147, in check
+    wait(lambda: not self.running() or bool(user.IsWindowVisible(self.hwnd)) == visible,
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+         "show" if visible else "hide")
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WORKSPACE>\Manager_Ultra_LLM\Desktop\qa\tray_windows.py", line 51, in wait
+    raise AssertionError("Deadline: " + reason)
+AssertionError: Deadline: hide

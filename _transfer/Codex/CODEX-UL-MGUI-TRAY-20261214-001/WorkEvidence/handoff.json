@@ -1,0 +1,73 @@
+{
+  "task_id": "CODEX-UL-MGUI-TRAY-20261214-001",
+  "utc": "2026-12-15T15:58:54.405695+00:00",
+  "base": "8a05f1ae67f6fc28ea73795100bbd324830a1695",
+  "state": "SUBMITTED / REVIEW PENDING",
+  "author": "Astra / Codex",
+  "reviewer": "independent pending",
+  "read_matrix": [
+    "AGENTS",
+    "00 route 4",
+    "000 Workspace, Git, rotation, tests, exchange",
+    "13 NOW",
+    "07 rules, 1, 1.1, 4",
+    "24",
+    "26 full",
+    "26.1",
+    "03/18 and 25 by scope",
+    "27 full",
+    "Desktop, QA, CI, Dev_Test_manager_client"
+  ],
+  "block_read": "BLOCK-READ entry and handoff, HEAD #223, 000 section 5.1.4 and 27",
+  "blob27": "4c0524ef78029ac439837665d91bc3fe6aca3b2c",
+  "pending": [
+    "LEGACY-LIVE-01",
+    "LEGACY-CAPACITY-01"
+  ],
+  "new_blocks": 0,
+  "registry_blob": "1f8ab02bf90c7825e0409f81b05cb178f657093b",
+  "archive": {
+    "sha": "07adcfc32d74356d3cbf497228b8a3934923bf32",
+    "lines": [
+      71,
+      97
+    ],
+    "lf_sha256": "340a53aa09d02e44b9a21e0413974efc01c59f90ac690ace47d43e4129536340",
+    "copy": "51d02beea2822bbf80bc8770e30c42869421fca7",
+    "indexed": [
+      "05",
+      "09"
+    ]
+  },
+  "task_verbatim_crlf_sha256": "f09dd910c72e2e5b34ebae0bbc5eb6df40022fee6f2ed0c26db1a51521b19577",
+  "block4_unchanged_sha256": "8904bd76a4b3bf5b3f2685a65af0c2b6a7ef8a07267eac6fa44d37bde8bb16ff",
+  "block1_free": true,
+  "block2_entries": 5,
+  "registry_prefix_unchanged": true,
+  "documents": [
+    {
+      "path": "Documents/07_Задачи Codex.md",
+      "bytes": 76995,
+      "sha256": "b31fb3344d568b8eadcf2b931dfd2caf46b22dcf5815978bb64c0cefe88980bf",
+      "lf_sha256": "b19789920aee6c19beb0b053085c46f2f01c15311b4d4eda0a53c5366cdc5ce8"
+    },
+    {
+      "path": "Documents/25_Реестр программных тестов.md",
+      "bytes": 113525,
+      "sha256": "9d48b55c25398a4a0c4f473973da9d989111455c5817c4a21564140cc4573b55",
+      "lf_sha256": "5d897795ae3e854cd682e8c31514b1de93925b6b451b42febce51493917e3361"
+    }
+  ],
+  "excluded": {
+    "path": "Documents/.obsidian/graph.json",
+    "bytes": 2305,
+    "sha256": "6754db7163e49a56124d46b353a5cb87fc1719b8fae93c56fb31d89f12b18470",
+    "lf_sha256": "6754db7163e49a56124d46b353a5cb87fc1719b8fae93c56fb31d89f12b18470"
+  },
+  "test_ignored": true,
+  "postflight_task_process_images": 0,
+  "receipt": "WorkEvidence/audit.json",
+  "hosted_ci": "NOT RUN",
+  "owner_ux": "PENDING",
+  "release": "HOLD"
+}

@@ -1,0 +1,309 @@
+{
+  "status": "PASS",
+  "results": [
+    {
+      "id": "MGUI-NATIVE-SHELL",
+      "status": "PASS",
+      "ms": 3,
+      "detail": {
+        "electron": "45.5.0",
+        "platform": "win32",
+        "arch": "x64",
+        "bounds": {
+          "x": 620,
+          "y": 266,
+          "width": 1320,
+          "height": 860
+        },
+        "icon": {
+          "width": 256,
+          "height": 256
+        }
+      }
+    },
+    {
+      "id": "MGUI-NORMAL-FAIL-CLOSED",
+      "status": "PASS",
+      "ms": 2,
+      "detail": {
+        "disabledOperations": 12
+      }
+    },
+    {
+      "id": "MGUI-SECURITY-NEGATIVE",
+      "status": "PASS",
+      "ms": 222,
+      "detail": {
+        "rendererNode": false,
+        "remoteNavigation": "denied",
+        "popup": "denied",
+        "network": "denied"
+      }
+    },
+    {
+      "id": "MGUI-NAVIGATION",
+      "status": "PASS",
+      "ms": 294,
+      "detail": {
+        "pages": 5
+      }
+    },
+    {
+      "id": "MGUI-PREVIEW-ISOLATION",
+      "status": "PASS",
+      "ms": 186,
+      "detail": {
+        "sampleSelection": "PASS",
+        "sampleModes": "PASS",
+        "noPersistentData": true
+      }
+    },
+    {
+      "id": "MGUI-RESIZE-AND-ZOOM",
+      "status": "PASS",
+      "ms": 1718,
+      "detail": {
+        "measurements": [
+          {
+            "requested": [
+              1120,
+              700
+            ],
+            "zoom": 1,
+            "viewport": [
+              1120,
+              700
+            ],
+            "workspace": [
+              883,
+              883
+            ],
+            "content": [
+              883,
+              883
+            ],
+            "over": []
+          },
+          {
+            "requested": [
+              840,
+              580
+            ],
+            "zoom": 1,
+            "viewport": [
+              840,
+              580
+            ],
+            "workspace": [
+              603,
+              603
+            ],
+            "content": [
+              603,
+              603
+            ],
+            "over": []
+          },
+          {
+            "requested": [
+              720,
+              480
+            ],
+            "zoom": 1,
+            "viewport": [
+              720,
+              480
+            ],
+            "workspace": [
+              639,
+              639
+            ],
+            "content": [
+              639,
+              639
+            ],
+            "over": []
+          },
+          {
+            "requested": [
+              840,
+              580
+            ],
+            "zoom": 1.5,
+            "viewport": [
+              560,
+              387
+            ],
+            "workspace": [
+              484,
+              484
+            ],
+            "content": [
+              484,
+              484
+            ],
+            "over": []
+          },
+          {
+            "requested": [
+              800,
+              540
+            ],
+            "zoom": 2,
+            "viewport": [
+              400,
+              270
+            ],
+            "workspace": [
+              339,
+              339
+            ],
+            "content": [
+              339,
+              339
+            ],
+            "over": []
+          }
+        ],
+        "navigation": {
+          "width": 720,
+          "readyMs": 16.599999994039536,
+          "stableFrames": 2,
+          "openMs": 50.20000001788139,
+          "openFrames": 3
+        },
+        "compact": {
+          "size": {
+            "width": 800,
+            "height": 560
+          },
+          "sampledColors": 180
+        },
+        "wide": {
+          "size": {
+            "width": 1320,
+            "height": 800
+          },
+          "sampledColors": 296
+        },
+        "overview": {
+          "size": {
+            "width": 1320,
+            "height": 800
+          },
+          "sampledColors": 344
+        },
+        "physicalDpi": "NOT RUN — Chromium zoom simulation"
+      }
+    },
+    {
+      "id": "MGUI-OBSERVATION-READ-ONLY",
+      "status": "PASS",
+      "ms": 9473,
+      "detail": {
+        "synthetic": true,
+        "localReads": 3,
+        "identityMismatch": "cleared",
+        "deniedSlot": "not exposed",
+        "preview": "isolated",
+        "screenshot": {
+          "size": {
+            "width": 1320,
+            "height": 800
+          },
+          "sampledColors": 333
+        }
+      }
+    },
+    {
+      "id": "MGUI-SETUP-DRAFT-IPC",
+      "status": "PASS",
+      "ms": 252,
+      "detail": {
+        "profile": "isolated fixture",
+        "startup": "unconfigured",
+        "save": "draft only",
+        "credentialField": "rejected",
+        "core": "unbound"
+      }
+    },
+    {
+      "id": "MGUI-SETUP-FOLDER-PICKER",
+      "status": "PASS",
+      "ms": 374,
+      "detail": {
+        "chooser": "trusted injected native-dialog substitute",
+        "actualFilesystem": "synthetic directories and files",
+        "nativeDialogInteraction": "NOT RUN",
+        "cancel": "preserved",
+        "missingLayout": "detected",
+        "manualEdit": "unchecked",
+        "autoSave": false,
+        "core": "unbound"
+      }
+    },
+    {
+      "id": "MGUI-SHORTCUT-INDEPENDENT-READBACK",
+      "status": "PASS",
+      "ms": 22,
+      "detail": {
+        "reader": "Electron shell.readShortcutLink",
+        "verified": [
+          "windows-powershell",
+          "pwsh",
+          "wrong-icon",
+          "wrong-target",
+          "wrong-arguments",
+          "malformed"
+        ],
+        "legacyReadback": [
+          {
+            "targetMatches": true,
+            "iconIndexMatches": true,
+            "id": "windows-powershell",
+            "iconMatches": true,
+            "argsMatch": true,
+            "status": "PASS",
+            "cwdMatches": true
+          },
+          {
+            "targetMatches": true,
+            "iconIndexMatches": true,
+            "id": "pwsh",
+            "iconMatches": true,
+            "argsMatch": true,
+            "status": "PASS",
+            "cwdMatches": true
+          },
+          {
+            "targetMatches": true,
+            "iconIndexMatches": true,
+            "id": "wrong-icon",
+            "iconMatches": true,
+            "argsMatch": true,
+            "status": "PASS",
+            "cwdMatches": true
+          },
+          {
+            "targetMatches": true,
+            "iconIndexMatches": true,
+            "id": "wrong-target",
+            "iconMatches": true,
+            "argsMatch": true,
+            "status": "PASS",
+            "cwdMatches": true
+          },
+          {
+            "targetMatches": true,
+            "iconIndexMatches": true,
+            "id": "wrong-arguments",
+            "iconMatches": true,
+            "argsMatch": true,
+            "status": "PASS",
+            "cwdMatches": true
+          }
+        ]
+      }
+    }
+  ]
+}

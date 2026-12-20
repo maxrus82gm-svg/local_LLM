@@ -1,0 +1,95 @@
+{
+  "status": "FAIL",
+  "launch": "lnk",
+  "cycles": [
+    {
+      "hide": "close",
+      "restore": "relaunch",
+      "hidden": {
+        "pid": 38184,
+        "hwnd": 1511226,
+        "host": 1772890,
+        "visible": false,
+        "foreground": true,
+        "maximized": true,
+        "registered": [
+          3
+        ]
+      },
+      "secondary_exit_zero": [
+        23444,
+        34236,
+        38088
+      ],
+      "shown": {
+        "pid": 38184,
+        "hwnd": 1511226,
+        "host": 1772890,
+        "visible": true,
+        "foreground": true,
+        "maximized": true,
+        "registered": [
+          3
+        ]
+      }
+    },
+    {
+      "hide": "minimize",
+      "restore": "double-click",
+      "hidden": {
+        "pid": 38184,
+        "hwnd": 1511226,
+        "host": 1772890,
+        "visible": false,
+        "foreground": false,
+        "maximized": false,
+        "registered": [
+          3
+        ]
+      },
+      "TaskbarCreated": "removed and restored",
+      "shown": {
+        "pid": 38184,
+        "hwnd": 1511226,
+        "host": 1772890,
+        "visible": true,
+        "foreground": true,
+        "maximized": true,
+        "registered": [
+          3
+        ]
+      }
+    },
+    {
+      "hide": "menu",
+      "restore": "menu"
+    }
+  ],
+  "negative": [
+    "Shell exited on close",
+    "Wrong window visibility",
+    "Duplicate or replaced window",
+    "Duplicate or missing tray",
+    "Shell hung on exit"
+  ],
+  "input": "Targeted Win32 events, physical mouse NOT RUN",
+  "initial_pid": 38184,
+  "start": {
+    "pid": 38184,
+    "hwnd": 1511226,
+    "host": 1772890,
+    "visible": true,
+    "foreground": true,
+    "maximized": false,
+    "registered": [
+      3
+    ]
+  },
+  "shell_registration": "PASS",
+  "visible_repeat": [
+    20792,
+    30708
+  ],
+  "failure": "Deadline: hide",
+  "cleanup": "explicit exit after failure"
+}

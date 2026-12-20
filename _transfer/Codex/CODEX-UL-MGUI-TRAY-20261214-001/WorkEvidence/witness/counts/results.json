@@ -1,0 +1,56 @@
+{
+  "status": "PASS",
+  "initial_pid": 32844,
+  "mode": "counts",
+  "modified_copy": "d2d03fe80ac3b981efdd85eac37773308b3bf09f1b49c5a0ad1d0d8f013b9c40",
+  "original": "33025fe058b25074b3e92e23855640cb45c580ce677934e215cbb4fd9055eca2",
+  "start": {
+    "pid": 32844,
+    "hwnd": 2823482,
+    "host": 5313052,
+    "visible": true,
+    "foreground": true,
+    "maximized": false,
+    "registered": [
+      3
+    ]
+  },
+  "events": [
+    {
+      "ms": 82.8899,
+      "event": "worker"
+    },
+    {
+      "ms": 118.5296,
+      "event": "window"
+    },
+    {
+      "ms": 299.3474,
+      "event": "tray"
+    },
+    {
+      "ms": 330.9874,
+      "event": "command:read"
+    },
+    {
+      "ms": 610.0475,
+      "event": "observe"
+    },
+    {
+      "ms": 3619.3805,
+      "event": "observe"
+    },
+    {
+      "ms": 6624.7649,
+      "event": "observe"
+    },
+    {
+      "ms": 9634.707,
+      "event": "observe"
+    },
+    {
+      "ms": 10983.0371,
+      "event": "close"
+    }
+  ]
+}

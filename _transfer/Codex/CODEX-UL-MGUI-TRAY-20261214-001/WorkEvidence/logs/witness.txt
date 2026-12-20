@@ -1,0 +1,4 @@
+Attached 32844 2823482 5313052 [3]
+failure ['worker', 'window', 'tray', 'command:read', 'observe', 'close']
+Menu quit 9442092 focus True
+counts ['worker', 'window', 'tray', 'command:read', 'observe', 'observe', 'observe', 'observe', 'close']

@@ -1,0 +1,4 @@
+start 7737828 Chrome_WidgetWin_1
+popup 1315744 Chrome_WidgetWin_1 foreground=True
+popup 7737828 Chrome_WidgetWin_1 foreground=False
+exit=True

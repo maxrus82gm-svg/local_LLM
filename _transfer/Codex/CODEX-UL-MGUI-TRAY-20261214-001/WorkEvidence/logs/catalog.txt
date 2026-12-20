@@ -1,0 +1,1 @@
+Synthetic CLI and catalog ready. No Colibri runtime or weights in fixture.

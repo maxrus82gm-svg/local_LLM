@@ -1,0 +1,17 @@
+Attached 4864 118817764 2954148 [3]
+0 [[40, 'hidden', False, True, False, False], [40, 'restoring', False, True, False, False], [40, 'after', False, True, False, False], [51, 'after', True, False, False, False]]
+1 [[41, 'hidden', False, True, False, False], [641, 'restoring', False, True, False, False], [641, 'after', False, True, False, False], [651, 'after', True, False, False, False]]
+2 [[40, 'hidden', False, True, False, False], [81, 'restoring', False, True, False, False], [81, 'after', False, True, False, False], [91, 'after', True, False, False, False]]
+3 [[40, 'hidden', False, True, False, False], [341, 'restoring', False, True, False, False], [341, 'after', False, True, False, False], [351, 'after', True, False, False, False]]
+4 [[40, 'hidden', False, True, False, False], [40, 'restoring', False, True, False, False], [40, 'after', False, True, False, False], [51, 'after', True, False, False, False]]
+5 [[40, 'hidden', False, True, False, False], [741, 'restoring', False, True, False, False], [741, 'after', False, True, False, False], [751, 'after', True, False, False, False]]
+6 [[41, 'hidden', False, True, False, False], [161, 'restoring', False, True, False, False], [161, 'after', False, True, False, False], [171, 'after', True, False, False, False]]
+7 [[40, 'hidden', False, True, False, False], [40, 'restoring', False, True, False, False], [40, 'after', False, True, False, False], [50, 'after', True, False, False, False]]
+Menu quit 11931178 focus True
+Traceback (most recent call last):
+  File "<WORKSPACE>\Test\CODEX-UL-MGUI-TRAY-20261214-001/tools/focus.py", line 50, in <module>
+    require(out['status']=='PASS','Focus after minimize')
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WORKSPACE>\Manager_Ultra_LLM\Desktop\qa\tray_windows.py", line 50, in require
+    raise AssertionError(message)
+AssertionError: Focus after minimize

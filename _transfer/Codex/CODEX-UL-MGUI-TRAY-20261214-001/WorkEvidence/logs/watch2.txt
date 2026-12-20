@@ -1,0 +1,3 @@
+Attached 46112 15535842 5247390 [3]
+Menu quit 4068250 focus True
+PASS 69 samples, one worker, no unexpected visible Windows or child processes

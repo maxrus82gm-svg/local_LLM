@@ -64,7 +64,7 @@ async function snap(name){
 async function open(){
   const debug=await free();
   app=spawn(exe,["--user-data-dir="+profile,"--remote-debugging-address=127.0.0.1","--remote-debugging-port="+debug],
-    {cwd:dist,env,stdio:"ignore",windowsHide:true});
+    {cwd:dist,env,stdio:"ignore",windowsHide:false});
   const tab=await until(async()=>{
     assert.equal(app.exitCode,null,"app exited");
     try{return (await (await fetch("http://127.0.0.1:"+debug+"/json/list")).json()).find(x=>x.type==="page"&&x.url.endsWith("/ui/index.html"));}
@@ -77,9 +77,49 @@ async function open(){
 }
 async function close(){
   if(!app||app.exitCode!==null)return;
-  if(ws?.readyState===1)await js("setTimeout(()=>window.close(),50);true");
-  await until(()=>app.exitCode!==null,"normal window closure",10000);
+  if(ws?.readyState===1){
+    // Same user-visible Ctrl+Q as the Overview explains. A plain close hides.
+    await call("Input.dispatchKeyEvent",{type:"rawKeyDown",modifiers:2,code:"KeyQ",
+      key:"q",windowsVirtualKeyCode:81,nativeVirtualKeyCode:81});
+  }
+  await until(()=>app.exitCode!==null,"explicit shell exit",10000);
   assert.equal(app.exitCode,0);ws?.close();
+}
+async function checkTray(first){
+  const pid=app.pid;
+  await click("nav-settings");
+  const field="setup-display_name",before=await val(field),draft="Несохранённое имя";
+  await set(field,draft);
+  function native(action){
+    const r=spawnSync(python,["-I","-B",fileURLToPath(new URL("./tray_windows.py",import.meta.url)),
+      "--integration",String(pid),dist,action],{env,encoding:"utf8",timeout:45000,windowsHide:true});
+    assert.equal(r.status,0,"Native "+action+" failed: "+r.stderr.split("\n").slice(-2).join(""));
+    return JSON.parse(r.stdout);
+  }
+  const hidden=native("hide");
+  assert.equal(app.exitCode,null);
+  assert.equal(read("owner.json").identity.pid,first.identity.pid);
+  client("Испытательный узел");
+  const shown=native("restore");
+  assert.equal(hidden.hwnd,shown.hwnd);assert.equal(hidden.host,shown.host);
+  await until(()=>js("!document.hidden && document.hasFocus()"),"focus restored");
+  assert.equal(await val(field),draft);
+  const writer=spawnSync(path.join(process.env.SystemRoot,"System32/WindowsPowerShell/v1.0/powershell.exe"),
+    ["-NoProfile","-NonInteractive","-ExecutionPolicy","RemoteSigned","-File",
+      path.join(dist,"Create-DesktopShortcut.ps1"),"-DestinationDirectory",out],
+    {env,encoding:"utf8",timeout:30000,windowsHide:true});
+  assert.equal(writer.status,0,"Private Shell link creation");
+  assert.equal(native("hide").hwnd,hidden.hwnd);
+  const link=native("link");
+  assert.equal(link.hwnd,hidden.hwnd);assert.equal(link.host,hidden.host);
+  await until(()=>js("!document.hidden && document.hasFocus()"),"shortcut focus");
+  assert.equal(app.pid,pid);assert.equal(app.exitCode,null);
+  assert.ok(await js("!document.getElementById('page-settings').hidden"));
+  assert.equal(await val(field),draft);
+  assert.equal(read("owner.json").instance,first.instance);
+  await set(field,before);
+  pass("MGUI-TRAY-CORE",{shellPid:pid,corePid:first.identity.pid,hidden,shown,link,sameRenderer:true,
+    preservedUnsavedInput:true,clientWhileHidden:true});
 }
 async function online(){
   await until(async()=>await text("manager-status")==="ONLINE"&&await js("!"+el("core-stop")+".disabled"),"authenticated snapshot");
@@ -120,7 +160,7 @@ try{
     assert.match(proof,/engine.binary pass/);assert.match(proof,/model.shards pass/);
     pass("real-doctor",{summary:proof.split("Colibri doctor").at(-1)});
   }
-  assert.ok(!fs.existsSync(path.join(root,"manager.json")));pass("real-colibri-and-models-check-only");
+  assert.ok(!fs.existsSync(path.join(root,"manager.json")));pass("engine-and-catalog-check-only");
   await click("core-save");await finishForm();
   assert.match(await text("setup-proof"),/TLS проверен/);
   await js("document.getElementById('setup-proof').scrollIntoView({block:'end'})");
@@ -128,6 +168,7 @@ try{
   pass("canonical-save-tls", {port,slots:read("manager.json").slots.length});
   await click("nav-overview");await click("core-start");
   const first=await online();client("Испытательный узел");
+  await checkTray(first);await click("nav-overview");
   if(process.env.MGUI_TELEMETRY_SOAK==="1"){
     const costs=[], stamps=new Set();
     const script=fileURLToPath(new URL("./observe-cost.ps1",import.meta.url));
@@ -183,8 +224,12 @@ try{
   const stale=await readState();
   const mutation=(op,s)=>js("window.managerCore.command("+JSON.stringify({op,revision:s.revision,instance:s.instance})+")");
   assert.equal((await mutation("start",stale)).error,"wrong_state");pass("duplicate-start-denied");
+  const oldShell=app.pid;
   await close();client("Испытательный узел");await open();
-  assert.equal((await online()).instance,first.instance);
+  const reconnected=await online();
+  assert.equal(reconnected.instance,first.instance);
+  assert.equal(reconnected.identity.pid,first.identity.pid);
+  pass("tray-reconnect",{oldShell,newShell:app.pid,sameCorePid:reconnected.identity.pid});
   await click("nav-settings");
   assert.equal(await val("setup-colibri_root"),engine);assert.equal(await val("setup-models_root"),models);
   assert.equal(await val("listen_port"),String(port));pass("window-independent-and-settings-reopened");

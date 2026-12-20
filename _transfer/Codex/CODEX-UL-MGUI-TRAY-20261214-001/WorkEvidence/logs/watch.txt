@@ -1,0 +1,9 @@
+Attached 42468 5968412 4920228 [3]
+Menu quit 9310762 focus True
+Traceback (most recent call last):
+  File "<WORKSPACE>\Test\CODEX-UL-MGUI-TRAY-20261214-001/tools/watch.py", line 56, in <module>
+    require(all(n.lower() in ('neuropolismanager.exe','python.exe') for n in child.values()),'Unexpected child')
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WORKSPACE>\Manager_Ultra_LLM\Desktop\qa\tray_windows.py", line 50, in require
+    raise AssertionError(message)
+AssertionError: Unexpected child

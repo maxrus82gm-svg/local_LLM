@@ -1,0 +1,1 @@
+DESKTOP_BUILD_PASS=<WORKSPACE>\Test\CODEX-UL-MGUI-TRAY-20261214-001\armFinal\NeuropolisManager-win-arm64

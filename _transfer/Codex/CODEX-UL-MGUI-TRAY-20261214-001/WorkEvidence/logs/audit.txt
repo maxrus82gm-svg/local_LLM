@@ -1,0 +1,4 @@
+package3 exact ZIP and fixture verified, UI 10/10 package 11/11 48468 42.67
+package4 exact ZIP and fixture verified, UI 10/10 package 11/11 38380 36.614
+package5 exact ZIP and fixture verified, UI 10/10 package 11/11 41024 38.127
+Verified 49f32d3d6c482b8302d88b5b473290be5c9920a52e7fe9acba5856a05b01163b launcher, normal focus, reconnect and explicit exit

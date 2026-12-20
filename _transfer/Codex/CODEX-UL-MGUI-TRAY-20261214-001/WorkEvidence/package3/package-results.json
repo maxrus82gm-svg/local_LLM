@@ -1,0 +1,61 @@
+{
+  "checks": [
+    {
+      "detail": "152 files; extracted to a Unicode path with spaces; verified all SHA256 hashes.",
+      "id": "MGUI-EXACT-ZIP",
+      "status": "PASS"
+    },
+    {
+      "detail": "PE machine=0x8664",
+      "id": "MGUI-PE-ARCH",
+      "status": "PASS"
+    },
+    {
+      "detail": "Bundled interpreter PE matches Electron architecture",
+      "id": "MGUI-PYTHON-PE",
+      "status": "PASS"
+    },
+    {
+      "detail": "Isolated CPython imports TLS, SQLite and real Manager",
+      "id": "MGUI-PYTHON-CORE",
+      "status": "PASS"
+    },
+    {
+      "detail": "Relocated EXE: close hid the same native window, relaunch restored it and explicit tray exit succeeded.",
+      "id": "MGUI-PACKAGED-EXE",
+      "status": "PASS"
+    },
+    {
+      "detail": "legacy link existence and idempotence: Windows PowerShell -File created and rechecked the link; independent properties verified by separate gate.",
+      "id": "MGUI-SHORTCUT-WINDOWS-POWERSHELL",
+      "status": "PASS"
+    },
+    {
+      "detail": "Both positive host creation/idempotence gates plus wrong icon/target/arguments and malformed link refusal, byte preservation and temp cleanup; separate independent properties gate required.",
+      "id": "MGUI-SHORTCUT-NEGATIVE",
+      "status": "PASS"
+    },
+    {
+      "detail": "All ten required Electron checks passed individually, including setup draft, folder selection and independent shortcut readback; actual screenshots in evidence.",
+      "id": "MGUI-UI-FIXTURE",
+      "status": "PASS"
+    },
+    {
+      "detail": "Electron shell.readShortcutLink verified all five real links and rejected malformed link.",
+      "id": "MGUI-SHORTCUT-INDEPENDENT-READBACK",
+      "status": "PASS"
+    },
+    {
+      "detail": "Verified .lnk: 10 hide/return cycles, same HWND and PID, explicit exit.",
+      "id": "MGUI-SHORTCUT-LAUNCH",
+      "status": "PASS"
+    },
+    {
+      "detail": "Native callbacks, cold burst, negative controls and process cleanup. See tray-*-results.json for Explorer availability. Physical mouse NOT RUN.",
+      "id": "MGUI-TRAY-WINDOW",
+      "status": "PASS"
+    }
+  ],
+  "status": "PASS",
+  "scope": "Windows x64; actual ZIP and synthetic UI; production NOT RUN"
+}

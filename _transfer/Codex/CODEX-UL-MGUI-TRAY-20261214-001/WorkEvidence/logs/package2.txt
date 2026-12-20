@@ -1,0 +1,93 @@
+TAP version 13
+# (node:14740) ExperimentalWarning: The MockTimers API is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: single icon, listeners and window across early, visible and hidden activations
+ok 1 - single icon, listeners and window across early, visible and hidden activations
+  ---
+  duration_ms: 3.0271
+  type: 'test'
+  ...
+# Subtest: status uses only a confirmed profile state and reports transport loss
+ok 2 - status uses only a confirmed profile state and reports transport loss
+  ---
+  duration_ms: 1.5089
+  type: 'test'
+  ...
+# Subtest: stale data expires, a fresh observation supersedes the earlier deadline
+ok 3 - stale data expires, a fresh observation supersedes the earlier deadline
+  ---
+  duration_ms: 0.7684
+  type: 'test'
+  ...
+# Subtest: native taskbar, close and explicit exit still work without tray: image
+ok 4 - native taskbar, close and explicit exit still work without tray: image
+  ---
+  duration_ms: 0.3183
+  type: 'test'
+  ...
+# Subtest: native taskbar, close and explicit exit still work without tray: create
+ok 5 - native taskbar, close and explicit exit still work without tray: create
+  ---
+  duration_ms: 0.2056
+  type: 'test'
+  ...
+# Subtest: native taskbar, close and explicit exit still work without tray: menu
+ok 6 - native taskbar, close and explicit exit still work without tray: menu
+  ---
+  duration_ms: 0.256
+  type: 'test'
+  ...
+# Subtest: restore hidden window when tray is lost: lost
+ok 7 - restore hidden window when tray is lost: lost
+  ---
+  duration_ms: 0.191
+  type: 'test'
+  ...
+# Subtest: restore hidden window when tray is lost: exception
+ok 8 - restore hidden window when tray is lost: exception
+  ---
+  duration_ms: 0.217
+  type: 'test'
+  ...
+# Subtest: Windows session shutdown is never vetoed
+ok 9 - Windows session shutdown is never vetoed
+  ---
+  duration_ms: 0.4102
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 208.7702
+Attached 36712 1643832 6230454 [3]
+cycle 1 close relaunch {'pid': 36712, 'hwnd': 1643832, 'host': 6230454, 'visible': True, 'foreground': True, 'maximized': False, 'registered': [3]}
+Menu quit 12127950 focus True
+TRAY_WINDOW_PASS exe cycles=1 processes_remaining=0 explorer=PASS
+DESKTOP_SHORTCUT_METHOD=IShellLinkW.SetPath
+DESKTOP_SHORTCUT_CREATED=<WORKSPACE>\Test\CODEX-UL-MGUI-TRAY-20261214-001\package2\Desktop fixture\Нейрополис Manager.lnk
+Attached 45264 2037054 2822644 [3]
+cycle 1 close relaunch {'pid': 45264, 'hwnd': 2037054, 'host': 2822644, 'visible': True, 'foreground': True, 'maximized': True, 'registered': [3]}
+cycle 2 minimize double-click {'pid': 45264, 'hwnd': 2037054, 'host': 2822644, 'visible': True, 'foreground': True, 'maximized': True, 'registered': [3]}
+Menu hide 3150244 focus True
+Menu open 3871684 focus True
+cycle 3 menu menu {'pid': 45264, 'hwnd': 2037054, 'host': 2822644, 'visible': True, 'foreground': True, 'maximized': True, 'registered': [3]}
+cycle 4 close relaunch {'pid': 45264, 'hwnd': 2037054, 'host': 2822644, 'visible': True, 'foreground': True, 'maximized': True, 'registered': [3]}
+cycle 5 minimize double-click {'pid': 45264, 'hwnd': 2037054, 'host': 2822644, 'visible': True, 'foreground': True, 'maximized': True, 'registered': [3]}
+Menu hide 2692406 focus True
+Menu open 3216706 focus True
+cycle 6 menu menu {'pid': 45264, 'hwnd': 2037054, 'host': 2822644, 'visible': True, 'foreground': True, 'maximized': True, 'registered': [3]}
+cycle 7 close relaunch {'pid': 45264, 'hwnd': 2037054, 'host': 2822644, 'visible': True, 'foreground': True, 'maximized': True, 'registered': [3]}
+cycle 8 minimize double-click {'pid': 45264, 'hwnd': 2037054, 'host': 2822644, 'visible': True, 'foreground': True, 'maximized': True, 'registered': [3]}
+Menu hide 13307618 focus True
+Menu open 6951724 focus True
+cycle 9 menu menu {'pid': 45264, 'hwnd': 2037054, 'host': 2822644, 'visible': True, 'foreground': True, 'maximized': True, 'registered': [3]}
+cycle 10 close relaunch {'pid': 45264, 'hwnd': 2037054, 'host': 2822644, 'visible': True, 'foreground': True, 'maximized': True, 'registered': [3]}
+Menu quit 1904490 focus True
+Attached 29408 2162750 6492624 [3]
+Menu quit 3412310 focus True
+TRAY_WINDOW_PASS lnk cycles=10 processes_remaining=0 explorer=PASS

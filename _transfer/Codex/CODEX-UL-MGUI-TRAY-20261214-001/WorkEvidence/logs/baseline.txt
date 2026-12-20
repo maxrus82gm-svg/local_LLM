@@ -1,0 +1,8 @@
+DESKTOP_SHORTCUT_METHOD=IShellLinkW.SetPath
+DESKTOP_SHORTCUT_CREATED=<WORKSPACE>\Test\CODEX-UL-MGUI-TRAY-20261214-001\original\Нейрополис Manager.lnk
+{"original_pid":25404,"visible_same":true,"visible_relaunch_exit":true,"exit_code":0,"original_window_preserved":false,"new_hwnd":3085222,"reopened_pid":23032,"final_exit":0,"exited_on_close":true,"hwnd":2167128}
+Exception: <WORKSPACE>\Test\CODEX-UL-MGUI-TRAY-20261214-001\tools\baseline.ps1:36
+Line |
+  36 |  … preserved) {throw 'RED: close exited the shell and shortcut opened a  …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | RED: close exited the shell and shortcut opened a new window

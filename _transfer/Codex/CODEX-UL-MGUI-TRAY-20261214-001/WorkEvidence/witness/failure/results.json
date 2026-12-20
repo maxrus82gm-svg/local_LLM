@@ -1,0 +1,33 @@
+{
+  "status": "PASS",
+  "initial_pid": 47416,
+  "mode": "failure",
+  "modified_copy": "d2d03fe80ac3b981efdd85eac37773308b3bf09f1b49c5a0ad1d0d8f013b9c40",
+  "original": "33025fe058b25074b3e92e23855640cb45c580ce677934e215cbb4fd9055eca2",
+  "events": [
+    {
+      "ms": 149.9787,
+      "event": "worker"
+    },
+    {
+      "ms": 187.7293,
+      "event": "window"
+    },
+    {
+      "ms": 1152.3311,
+      "event": "tray"
+    },
+    {
+      "ms": 1180.5113,
+      "event": "command:read"
+    },
+    {
+      "ms": 3129.6079,
+      "event": "observe"
+    },
+    {
+      "ms": 3509.5588,
+      "event": "close"
+    }
+  ]
+}

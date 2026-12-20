@@ -1,0 +1,10 @@
+Attached 40264 3740570 11996714 [3]
+0 [[41, 'hidden', False, True, False, False], [42, 'restoring', False, True, False, False], [42, 'after', False, True, False, False], [54, 'after', True, False, False, False], [64, 'after', True, False, True, True]]
+1 [[40, 'hidden', False, True, False, False], [641, 'restoring', False, True, False, False], [641, 'after', False, True, False, False], [651, 'after', True, False, False, False], [662, 'after', True, False, True, True]]
+2 [[40, 'hidden', False, True, False, False], [81, 'restoring', False, True, False, False], [81, 'after', False, True, False, False], [91, 'after', True, False, False, False], [102, 'after', True, False, True, True]]
+3 [[41, 'hidden', False, True, False, False], [341, 'restoring', False, True, False, False], [341, 'after', False, True, False, False], [351, 'after', True, False, False, False], [362, 'after', True, False, True, True]]
+4 [[40, 'hidden', False, True, False, False], [40, 'restoring', False, True, False, False], [40, 'after', False, True, False, False], [51, 'after', True, False, False, False], [61, 'after', True, False, True, True]]
+5 [[40, 'hidden', False, True, False, False], [741, 'restoring', False, True, False, False], [741, 'after', False, True, False, False], [751, 'after', True, False, False, False], [761, 'after', True, False, True, True]]
+6 [[40, 'hidden', False, True, False, False], [160, 'restoring', False, True, False, False], [160, 'after', False, True, False, False], [171, 'after', True, False, False, False], [181, 'after', True, False, True, True]]
+7 [[40, 'hidden', False, True, False, False], [40, 'restoring', False, True, False, False], [40, 'after', False, True, False, False], [51, 'after', True, False, False, False], [61, 'after', True, False, True, True]]
+Menu quit 6623702 focus True

@@ -1,0 +1,33 @@
+{
+  "status": "FAIL",
+  "results": [
+    {
+      "id": "empty-profile-no-import",
+      "status": "PASS"
+    },
+    {
+      "id": "foreign-port-no-write",
+      "status": "PASS"
+    },
+    {
+      "id": "engine-and-catalog-check-only",
+      "status": "PASS"
+    },
+    {
+      "id": "canonical-save-tls",
+      "status": "PASS",
+      "port": 49903,
+      "slots": 2
+    },
+    {
+      "id": "existing-client",
+      "status": "PASS",
+      "client": "online",
+      "slots": 2,
+      "folders": 1,
+      "ram_gib": 31.83,
+      "wrong_token": 401,
+      "chat_denied": 403
+    }
+  ]
+}

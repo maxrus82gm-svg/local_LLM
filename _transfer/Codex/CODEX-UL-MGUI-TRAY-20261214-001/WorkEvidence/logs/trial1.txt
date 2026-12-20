@@ -1,0 +1,5 @@
+Attached 21976 5246338 12914736 [3]
+[(921894, 'Base_PowerMessageWindow', False, False), (5246338, 'Chrome_WidgetWin_1', True, True), (12914736, 'Electron_NotifyIconHostWindow', False, False), (10686158, 'Chrome_WidgetWin_0', False, False), (987036, 'MSCTFIME UI', False, False), (332702, 'IME', False, False)]
+after close [(921894, 'Base_PowerMessageWindow', False, False), (5246338, 'Chrome_WidgetWin_1', True, False), (659740, 'Chrome_WidgetWin_0', False, False), (12914736, 'Electron_NotifyIconHostWindow', False, False), (10686158, 'Chrome_WidgetWin_0', False, False), (987036, 'MSCTFIME UI', False, False), (332702, 'IME', False, False)]
+after double-click [(5246338, 'Chrome_WidgetWin_1', True, True), (921894, 'Base_PowerMessageWindow', False, False), (659740, 'Chrome_WidgetWin_0', False, False), (12914736, 'Electron_NotifyIconHostWindow', False, False), (10686158, 'Chrome_WidgetWin_0', False, False), (987036, 'MSCTFIME UI', False, False), (332702, 'IME', False, False)]
+Menu quit 397144 focus True

@@ -1,0 +1,26 @@
+{
+  "error": "Packaged exe window lifecycle failed.",
+  "status": "FAIL",
+  "checks": [
+    {
+      "detail": "152 files; extracted to a Unicode path with spaces; verified all SHA256 hashes.",
+      "id": "MGUI-EXACT-ZIP",
+      "status": "PASS"
+    },
+    {
+      "detail": "PE machine=0x8664",
+      "id": "MGUI-PE-ARCH",
+      "status": "PASS"
+    },
+    {
+      "detail": "Bundled interpreter PE matches Electron architecture",
+      "id": "MGUI-PYTHON-PE",
+      "status": "PASS"
+    },
+    {
+      "detail": "Isolated CPython imports TLS, SQLite and real Manager",
+      "id": "MGUI-PYTHON-CORE",
+      "status": "PASS"
+    }
+  ]
+}

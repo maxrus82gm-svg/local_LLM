@@ -1,0 +1,10 @@
+{
+  "python_sha256": "9e35319bffedab8b36ad44d8f377cb4f1733bcec257a0b6d04d94f01486ddb38",
+  "scope": "MGUI-03B.2/03C portable Manager with independent Python core. No profile, models, installer or project signature.",
+  "python": "3.13.17",
+  "source_sha": "local-unattested",
+  "architecture": "x64",
+  "electron_sha256": "20155c8b8aa5b1f575f3757bdf21490e0bac2f19a65a26ce9ba99bcf9f2c69bd",
+  "electron": "45.5.0",
+  "zip_sha256": "49f32d3d6c482b8302d88b5b473290be5c9920a52e7fe9acba5856a05b01163b"
+}

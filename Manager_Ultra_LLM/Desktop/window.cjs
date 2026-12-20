@@ -10,7 +10,7 @@ const nativeFolderPicker=(owner,kind)=>dialog.showOpenDialog(owner,{
   properties:["openDirectory","dontAddToRecent"]
 });
 
-async function createWindow({localReader=readLocalHardware,managerReader=null,managerProfile=null,setupStore=null,folderPicker=nativeFolderPicker,worker=null}={}) {
+async function createWindow({localReader=readLocalHardware,managerReader=null,managerProfile=null,setupStore=null,folderPicker=nativeFolderPicker,worker=null,shell=null}={}) {
   if(worker&&(managerReader||managerProfile))throw Error("Ambiguous observation source");
   if(managerProfile!==null){
     if(managerReader!==null)throw Error("Ambiguous observation source");
@@ -60,7 +60,7 @@ async function createWindow({localReader=readLocalHardware,managerReader=null,ma
   win.webContents.on("will-redirect", event => event.preventDefault());
   win.webContents.on("will-attach-webview", event => event.preventDefault());
   // Observation is read-only. Only explicit, authorized commands mutate the private profile.
-  let pending=null;
+  let pending=null, revision=0;
   const channel="mgui:read-observation";
   const read=async(event,...args)=>{
     if(args.length||event.sender!==win.webContents||!event.senderFrame||
@@ -77,7 +77,12 @@ async function createWindow({localReader=readLocalHardware,managerReader=null,ma
           }catch(_){}
         }
         // Local reader is internal; no private fields passed to renderer.
-        const remote=worker?await worker.observe():{manager};
+        const epoch=revision;
+        let remote={manager};
+        if(worker){
+          try{remote=await worker.observe();}
+          finally{if(epoch===revision)shell?.update(remote?.core);}
+        }
         return {local:{cpu:local?.cpu??null,ram:local?.ram??null},...remote};
       })().finally(()=>{pending=null;});
     }
@@ -116,11 +121,17 @@ async function createWindow({localReader=readLocalHardware,managerReader=null,ma
     authorize(event);
     if(args.length!==1)throw Error("Command denied");
     if(!worker)return {unbound:true};
-    try{return await worker.command(args[0]);}catch(_){return {error:"worker_failure"};}
+    const epoch=++revision;
+    if(["start","stop","restart"].includes(args[0]?.op))shell?.update(null);
+    let result;
+    try{result=await worker.command(args[0]);}catch(_){result={error:"worker_failure"};}
+    if(epoch===revision)shell?.update(result);
+    return result;
   });
   win.once("closed",()=>[channel,"mgui:core",...setupChannels].forEach(c=>ipcMain.removeHandler(c)));
   try {
     await win.loadFile(entry);
+    shell?.bind(win);
     win.show();
     return win;
   } catch (error) {

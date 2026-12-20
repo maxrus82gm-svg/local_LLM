@@ -1,0 +1,326 @@
+{
+  "status": "PASS",
+  "launch": "lnk",
+  "cycles": [
+    {
+      "hide": "close",
+      "restore": "relaunch",
+      "hidden": {
+        "pid": 38380,
+        "hwnd": 5771872,
+        "host": 2954144,
+        "visible": false,
+        "foreground": true,
+        "maximized": true,
+        "registered": [
+          3
+        ]
+      },
+      "secondary_exit_zero": [
+        47168,
+        23116,
+        33384
+      ],
+      "shown": {
+        "pid": 38380,
+        "hwnd": 5771872,
+        "host": 2954144,
+        "visible": true,
+        "foreground": true,
+        "maximized": true,
+        "registered": [
+          3
+        ]
+      }
+    },
+    {
+      "hide": "minimize",
+      "restore": "double-click",
+      "hidden": {
+        "pid": 38380,
+        "hwnd": 5771872,
+        "host": 2954144,
+        "visible": false,
+        "foreground": false,
+        "maximized": false,
+        "registered": [
+          3
+        ]
+      },
+      "TaskbarCreated": "removed and restored",
+      "shown": {
+        "pid": 38380,
+        "hwnd": 5771872,
+        "host": 2954144,
+        "visible": true,
+        "foreground": true,
+        "maximized": true,
+        "registered": [
+          3
+        ]
+      }
+    },
+    {
+      "hide": "menu",
+      "restore": "menu",
+      "hidden": {
+        "pid": 38380,
+        "hwnd": 5771872,
+        "host": 2954144,
+        "visible": false,
+        "foreground": false,
+        "maximized": true,
+        "registered": [
+          3
+        ]
+      },
+      "shown": {
+        "pid": 38380,
+        "hwnd": 5771872,
+        "host": 2954144,
+        "visible": true,
+        "foreground": true,
+        "maximized": true,
+        "registered": [
+          3
+        ]
+      }
+    },
+    {
+      "hide": "close",
+      "restore": "relaunch",
+      "hidden": {
+        "pid": 38380,
+        "hwnd": 5771872,
+        "host": 2954144,
+        "visible": false,
+        "foreground": true,
+        "maximized": true,
+        "registered": [
+          3
+        ]
+      },
+      "secondary_exit_zero": [
+        23796
+      ],
+      "shown": {
+        "pid": 38380,
+        "hwnd": 5771872,
+        "host": 2954144,
+        "visible": true,
+        "foreground": true,
+        "maximized": true,
+        "registered": [
+          3
+        ]
+      }
+    },
+    {
+      "hide": "minimize",
+      "restore": "double-click",
+      "hidden": {
+        "pid": 38380,
+        "hwnd": 5771872,
+        "host": 2954144,
+        "visible": false,
+        "foreground": false,
+        "maximized": false,
+        "registered": [
+          3
+        ]
+      },
+      "shown": {
+        "pid": 38380,
+        "hwnd": 5771872,
+        "host": 2954144,
+        "visible": true,
+        "foreground": true,
+        "maximized": true,
+        "registered": [
+          3
+        ]
+      }
+    },
+    {
+      "hide": "menu",
+      "restore": "menu",
+      "hidden": {
+        "pid": 38380,
+        "hwnd": 5771872,
+        "host": 2954144,
+        "visible": false,
+        "foreground": false,
+        "maximized": true,
+        "registered": [
+          3
+        ]
+      },
+      "shown": {
+        "pid": 38380,
+        "hwnd": 5771872,
+        "host": 2954144,
+        "visible": true,
+        "foreground": true,
+        "maximized": true,
+        "registered": [
+          3
+        ]
+      }
+    },
+    {
+      "hide": "close",
+      "restore": "relaunch",
+      "hidden": {
+        "pid": 38380,
+        "hwnd": 5771872,
+        "host": 2954144,
+        "visible": false,
+        "foreground": true,
+        "maximized": true,
+        "registered": [
+          3
+        ]
+      },
+      "secondary_exit_zero": [
+        16852
+      ],
+      "shown": {
+        "pid": 38380,
+        "hwnd": 5771872,
+        "host": 2954144,
+        "visible": true,
+        "foreground": true,
+        "maximized": true,
+        "registered": [
+          3
+        ]
+      }
+    },
+    {
+      "hide": "minimize",
+      "restore": "double-click",
+      "hidden": {
+        "pid": 38380,
+        "hwnd": 5771872,
+        "host": 2954144,
+        "visible": false,
+        "foreground": false,
+        "maximized": false,
+        "registered": [
+          3
+        ]
+      },
+      "shown": {
+        "pid": 38380,
+        "hwnd": 5771872,
+        "host": 2954144,
+        "visible": true,
+        "foreground": true,
+        "maximized": true,
+        "registered": [
+          3
+        ]
+      }
+    },
+    {
+      "hide": "menu",
+      "restore": "menu",
+      "hidden": {
+        "pid": 38380,
+        "hwnd": 5771872,
+        "host": 2954144,
+        "visible": false,
+        "foreground": false,
+        "maximized": true,
+        "registered": [
+          3
+        ]
+      },
+      "shown": {
+        "pid": 38380,
+        "hwnd": 5771872,
+        "host": 2954144,
+        "visible": true,
+        "foreground": true,
+        "maximized": true,
+        "registered": [
+          3
+        ]
+      }
+    },
+    {
+      "hide": "close",
+      "restore": "relaunch",
+      "hidden": {
+        "pid": 38380,
+        "hwnd": 5771872,
+        "host": 2954144,
+        "visible": false,
+        "foreground": true,
+        "maximized": true,
+        "registered": [
+          3
+        ]
+      },
+      "secondary_exit_zero": [
+        20892
+      ],
+      "shown": {
+        "pid": 38380,
+        "hwnd": 5771872,
+        "host": 2954144,
+        "visible": true,
+        "foreground": true,
+        "maximized": true,
+        "registered": [
+          3
+        ]
+      }
+    }
+  ],
+  "negative": [
+    "Shell exited on close",
+    "Wrong window visibility",
+    "Duplicate or replaced window",
+    "Duplicate or missing tray",
+    "Shell hung on exit"
+  ],
+  "input": "Targeted Win32 events, physical mouse NOT RUN",
+  "initial_pid": 38380,
+  "start": {
+    "pid": 38380,
+    "hwnd": 5771872,
+    "host": 2954144,
+    "visible": true,
+    "foreground": true,
+    "maximized": false,
+    "registered": [
+      3
+    ]
+  },
+  "shell_registration": "PASS",
+  "visible_repeat": [
+    39356,
+    38176
+  ],
+  "cold_burst": {
+    "launches": [
+      48092,
+      34712,
+      43820
+    ],
+    "primary": {
+      "pid": 48092,
+      "hwnd": 51449896,
+      "host": 4855094,
+      "visible": true,
+      "foreground": true,
+      "maximized": false,
+      "registered": [
+        3
+      ]
+    },
+    "exited": 3
+  },
+  "explicit_exit": 0
+}

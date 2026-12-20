@@ -50,7 +50,7 @@ $runtime = Join-Path $resources 'python'
 Expand-Archive -LiteralPath $PythonArchive -DestinationPath $runtime
 & python.exe -I -B (Join-Path $PSScriptRoot 'bundle_core.py') $runtime
 if ($LASTEXITCODE -ne 0) { throw 'Manager runtime closure failed.' }
-foreach ($name in @('package.json','main.cjs','window.cjs','core-worker.cjs','observation.cjs','snapshot-transport.cjs','setup-draft.cjs','setup-folders.cjs','preload.cjs','neuropolis.ico')) {
+foreach ($name in @('package.json','main.cjs','window.cjs','tray.cjs','core-worker.cjs','observation.cjs','snapshot-transport.cjs','setup-draft.cjs','setup-folders.cjs','preload.cjs','neuropolis.ico')) {
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot $name) -Destination (Join-Path $app $name)
 }
 foreach ($name in @('index.html','manager.css','manager.js')) {

@@ -1,0 +1,11 @@
+{
+  "file": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\Tray\\Нейрополис Manager.lnk",
+  "arguments": "--user-data-dir=\"<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\Tray\\profile\"",
+  "method": "IShellLinkW.SetPath",
+  "cwd": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\bin\\NeuropolisManager-win-x64",
+  "target": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\bin\\NeuropolisManager-win-x64\\NeuropolisManager.exe",
+  "iconIndex": 0,
+  "icon": "<WORKSPACE>\\Test\\CODEX-UL-MGUI-TRAY-20261214-001\\bin\\NeuropolisManager-win-x64\\resources\\app\\neuropolis.ico",
+  "readback": "PASS",
+  "sha256": "BFE321E15631E92FE147FF87E69EFC242C5E96F81656E9DCB6FAB63159D17380"
+}

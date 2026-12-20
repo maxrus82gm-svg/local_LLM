@@ -1,0 +1,1057 @@
+diff --git a/Manager_Ultra_LLM/Desktop/Build-Desktop.ps1 b/Manager_Ultra_LLM/Desktop/Build-Desktop.ps1
+index b516697..1b61531 100644
+--- a/Manager_Ultra_LLM/Desktop/Build-Desktop.ps1
++++ b/Manager_Ultra_LLM/Desktop/Build-Desktop.ps1
+@@ -50,7 +50,7 @@ $runtime = Join-Path $resources 'python'
+ Expand-Archive -LiteralPath $PythonArchive -DestinationPath $runtime
+ & python.exe -I -B (Join-Path $PSScriptRoot 'bundle_core.py') $runtime
+ if ($LASTEXITCODE -ne 0) { throw 'Manager runtime closure failed.' }
+-foreach ($name in @('package.json','main.cjs','window.cjs','core-worker.cjs','observation.cjs','snapshot-transport.cjs','setup-draft.cjs','setup-folders.cjs','preload.cjs','neuropolis.ico')) {
++foreach ($name in @('package.json','main.cjs','window.cjs','tray.cjs','core-worker.cjs','observation.cjs','snapshot-transport.cjs','setup-draft.cjs','setup-folders.cjs','preload.cjs','neuropolis.ico')) {
+     Copy-Item -LiteralPath (Join-Path $PSScriptRoot $name) -Destination (Join-Path $app $name)
+ }
+ foreach ($name in @('index.html','manager.css','manager.js')) {
+diff --git a/Manager_Ultra_LLM/Desktop/Test-Desktop.ps1 b/Manager_Ultra_LLM/Desktop/Test-Desktop.ps1
+index fd0723d..bd8e2d4 100644
+--- a/Manager_Ultra_LLM/Desktop/Test-Desktop.ps1
++++ b/Manager_Ultra_LLM/Desktop/Test-Desktop.ps1
+@@ -42,46 +42,66 @@ function Assert-UiResult($Ui) {
+     }
+ }
+ function Start-Checked([string]$Exe,[string]$Working,[bool]$WaitForWindow) {
+-    $p = if ($Working) { Start-Process -FilePath $Exe -WorkingDirectory $Working -PassThru }
+-         else { Start-Process -FilePath $Exe -PassThru }
++    if ($WaitForWindow) {
++        # ShellExecuteEx returns a handle for both direct and real Shell-link
++        # launches. Never equate CloseMainWindow or forced cleanup with exit.
++        $kind = if ($Working) { 'exe' } else { 'lnk' }
++        $report = Join-Path $out "tray-$kind-results.json"
++        & python.exe -I -B (Join-Path $PSScriptRoot 'qa/tray_windows.py') $Exe $dist $report
++        if ($LASTEXITCODE -ne 0) { throw "Packaged $kind window lifecycle failed." }
++        $result = Get-Content -LiteralPath $report -Raw | ConvertFrom-Json
++        $expectedCycles = if ($Working) { 1 } else { 10 }
++        if ($result.status -cne 'PASS' -or $result.launch -cne $kind -or
++            $result.explicit_exit -ne 0 -or $result.cycles.Count -ne $expectedCycles -or
++            $result.negative.Count -ne 5) { throw "Incomplete lifecycle evidence for $kind" }
++        foreach ($row in $result.cycles) {
++            if ($row.hidden.visible -ne $false -or $row.shown.visible -ne $true -or
++                $row.hidden.hwnd -ne $result.start.hwnd -or $row.shown.hwnd -ne $result.start.hwnd -or
++                $row.hidden.pid -ne $result.initial_pid -or $row.shown.pid -ne $result.initial_pid) {
++                throw "Window or process identity lost for $kind"
++            }
++        }
++        if ($kind -eq 'lnk' -and ($result.cold_burst.launches.Count -ne 3 -or
++            $result.cold_burst.exited -ne 3)) { throw 'Cold launch race not verified.' }
++        # Check only the freshly extracted directory. No process termination.
++        $deadline = [DateTime]::UtcNow.AddSeconds(15)
++        do {
++            $left = @(Get-Process -Name 'NeuropolisManager','python' -ErrorAction SilentlyContinue |
++                Where-Object { $_.Path -and $_.Path.StartsWith($dist + '\',[StringComparison]::OrdinalIgnoreCase) })
++            if ($left.Count -eq 0) { break }
++            Start-Sleep -Milliseconds 100
++        } while ([DateTime]::UtcNow -lt $deadline)
++        if ($left.Count) { throw 'Shell or child process still running in the relocated package.' }
++        Write-Output "TRAY_WINDOW_PASS $kind cycles=$expectedCycles processes_remaining=0 explorer=$($result.shell_registration)"
++        return
++    }
++    $p = Start-Process -FilePath $Exe -WorkingDirectory $Working -PassThru
+     if ($null -eq $p) { throw 'Launch did not return an owned process handle.' }
+     try {
+-        if ($WaitForWindow) {
+-            $deadline = [DateTime]::UtcNow.AddSeconds(35)
+-            do {
+-                Start-Sleep -Milliseconds 250
+-                $p.Refresh()
+-                if ($p.HasExited) { throw "Packaged app exited early: $($p.ExitCode)" }
+-            } until (($p.MainWindowHandle -ne 0 -and $p.MainWindowTitle -match 'Нейрополис') -or [DateTime]::UtcNow -gt $deadline)
+-            if ($p.MainWindowHandle -eq 0 -or $p.MainWindowTitle -notmatch 'Нейрополис') { throw 'No expected native window.' }
+-            if (-not $p.CloseMainWindow()) { throw 'Could not close the native window normally.' }
+-            if (-not $p.WaitForExit(15000)) { throw 'Shell did not exit after closing its window.' }
+-        } else {
+-            # A cold fixture can spend most of the former 90 s total just loading
+-            # Electron and its renderer. Time each milestone once. Repeated writes,
+-            # individual assertions and retries never reset the budget.
+-            $clock=[Diagnostics.Stopwatch]::StartNew()
+-            $phase=0
+-            $since=0
+-            $active='process startup'
+-            $progress=Join-Path $out 'ui-progress.json'
+-            while (!$p.WaitForExit(200)) {
+-                $snapshot=$null
+-                if (Test-Path -LiteralPath $progress) {
+-                    try { $snapshot=Get-Content -Raw -LiteralPath $progress | ConvertFrom-Json } catch { $snapshot=$null }
+-                }
+-                if ($snapshot -and $snapshot.pid -eq $p.Id) {
+-                    $active=$snapshot.active
+-                    $reached=@($snapshot.stages.phase)
+-                    $next=if ($reached -contains 'window') { 3 } elseif ($reached -contains 'electron-ready') { 2 } elseif ($reached -contains 'main') { 1 } else { 0 }
+-                    if ($next -gt $phase) { $phase=$next; $since=$clock.ElapsedMilliseconds }
+-                }
+-                if ($clock.ElapsedMilliseconds-$since -gt 90000) { throw "Electron QA stalled at $active (phase $phase)" }
++        # A cold fixture can spend most of the former 90 s total just loading
++        # Electron and its renderer. Time each milestone once. Repeated writes,
++        # individual assertions and retries never reset the budget.
++        $clock=[Diagnostics.Stopwatch]::StartNew()
++        $phase=0
++        $since=0
++        $active='process startup'
++        $progress=Join-Path $out 'ui-progress.json'
++        while (!$p.WaitForExit(200)) {
++            $snapshot=$null
++            if (Test-Path -LiteralPath $progress) {
++                try { $snapshot=Get-Content -Raw -LiteralPath $progress | ConvertFrom-Json } catch { $snapshot=$null }
++            }
++            if ($snapshot -and $snapshot.pid -eq $p.Id) {
++                $active=$snapshot.active
++                $reached=@($snapshot.stages.phase)
++                $next=if ($reached -contains 'window') { 3 } elseif ($reached -contains 'electron-ready') { 2 } elseif ($reached -contains 'main') { 1 } else { 0 }
++                if ($next -gt $phase) { $phase=$next; $since=$clock.ElapsedMilliseconds }
+             }
+-            $elapsed=$clock.ElapsedMilliseconds
+-            @{elapsed_ms=$elapsed;former_total_90s_met=($elapsed -le 90000);exit=$p.ExitCode} |
+-                ConvertTo-Json | Set-Content -LiteralPath (Join-Path $out 'ui-timing.json') -Encoding UTF8
++            if ($clock.ElapsedMilliseconds-$since -gt 90000) { throw "Electron QA stalled at $active (phase $phase)" }
+         }
++        $elapsed=$clock.ElapsedMilliseconds
++        @{elapsed_ms=$elapsed;former_total_90s_met=($elapsed -le 90000);exit=$p.ExitCode} |
++            ConvertTo-Json | Set-Content -LiteralPath (Join-Path $out 'ui-timing.json') -Encoding UTF8
+         if ($p.ExitCode -ne 0) { throw "Electron exited $($p.ExitCode)" }
+     } finally {
+         if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue }
+@@ -143,8 +163,10 @@ try {
+     & (Join-Path $runtime 'python.exe') -I -B -c "import sys,ssl,sqlite3,desktop_host,live_manager; assert sys.flags.isolated and sys.version_info[:3]==(3,13,17)"
+     if ($LASTEXITCODE -ne 0) { throw 'Packaged Python smoke failed.' }
+     Add-Check 'MGUI-PYTHON-CORE' 'PASS' 'Isolated CPython imports TLS, SQLite and real Manager'
++    & node.exe --test (Join-Path $PSScriptRoot 'qa/tray.test.cjs')
++    if ($LASTEXITCODE -ne 0) { throw 'Tray controller regression failed.' }
+     Start-Checked $exe $dist $true
+-    Add-Check 'MGUI-PACKAGED-EXE' 'PASS' 'Real relocated executable launched expected native window and closed normally.'
++    Add-Check 'MGUI-PACKAGED-EXE' 'PASS' 'Relocated EXE: close hid the same native window, relaunch restored it and explicit tray exit succeeded.'
+     # Reproduce the old dispatch-layer setter against two controlled existing
+     # filesystem objects. This is diagnostic only; the native candidate must
+     # still pass every positive and negative oracle below.
+@@ -301,9 +323,10 @@ try {
+     if ($shortcutError -or $legacyResult.status -ne 'PASS') {
+         throw ('Shortcut QA failed: current host=' + $shortcutError + '; Windows PowerShell=' + $legacyResult.status + ' (' + $legacyResult.stage + ')')
+     }
+-    # The actual shell link, not the EXE path, must open and close its native window.
++    # Require the verified Shell link to reactivate the same process and window.
+     Start-Checked $link '' $true
+-    Add-Check 'MGUI-SHORTCUT-LAUNCH' 'PASS' 'Windows Shell opened the verified .lnk and the owned native window closed normally.'
++    Add-Check 'MGUI-SHORTCUT-LAUNCH' 'PASS' 'Verified .lnk: 10 hide/return cycles, same HWND and PID, explicit exit.'
++    Add-Check 'MGUI-TRAY-WINDOW' 'PASS' 'Native callbacks, cold burst, negative controls and process cleanup. See tray-*-results.json for Explorer availability. Physical mouse NOT RUN.'
+     @{status='PASS';checks=$checks;scope='Windows x64; actual ZIP and synthetic UI; production NOT RUN'} |
+         ConvertTo-Json -Depth 10 | Set-Content -LiteralPath (Join-Path $out 'package-results.json') -Encoding UTF8
+ } catch {
+diff --git a/Manager_Ultra_LLM/Desktop/main.cjs b/Manager_Ultra_LLM/Desktop/main.cjs
+index ec9526e..f600f83 100644
+--- a/Manager_Ultra_LLM/Desktop/main.cjs
++++ b/Manager_Ultra_LLM/Desktop/main.cjs
+@@ -1,5 +1,6 @@
+ "use strict";
+-const { app, Menu } = require("electron");
++const { app, Menu, Tray, nativeImage } = require("electron");
++const { createShell } = require("./tray.cjs");
+ const { createWindow } = require("./window.cjs");
+ const { createDraftStore } = require("./setup-draft.cjs");
+ 
+@@ -14,23 +15,20 @@ if(process.env.NEUROPOLIS_DEV_PROFILE){
+ app.disableHardwareAcceleration();
+ app.commandLine.appendSwitch("disable-background-networking");
+ app.setAppUserModelId("org.neuropolis.manager.desktop");
+-let window = null;
+ if (!app.requestSingleInstanceLock()) {
+   app.quit();
+ } else {
+-  app.on("second-instance", () => {
+-    if (!window || window.isDestroyed()) return;
+-    if (window.isMinimized()) window.restore();
+-    window.focus();
+-  });
++  const shell = createShell({app, Menu, Tray, nativeImage});
++  let worker;
+   app.whenReady().then(async () => {
+     Menu.setApplicationMenu(null);
+     const profile=app.getPath("userData");
+-    const worker=createWorker(process.resourcesPath,profile);
+-    app.once("before-quit",()=>worker.close());
+-    window = await createWindow({setupStore:createDraftStore(profile),worker});
+-    window.on("closed", () => { window = null; });
++    worker=createWorker(process.resourcesPath,profile);
++    app.once("before-quit", () => worker.close());
++    await createWindow({setupStore:createDraftStore(profile), worker, shell});
+   }).catch(error => {
++    shell.dispose();
++    worker?.close();
+     console.error("Desktop window initialization failed:", error.name);
+     app.exit(1);
+   });
+diff --git a/Manager_Ultra_LLM/Desktop/qa/real-manager.mjs b/Manager_Ultra_LLM/Desktop/qa/real-manager.mjs
+index 02bc959..d650b8a 100644
+--- a/Manager_Ultra_LLM/Desktop/qa/real-manager.mjs
++++ b/Manager_Ultra_LLM/Desktop/qa/real-manager.mjs
+@@ -64,7 +64,7 @@ async function snap(name){
+ async function open(){
+   const debug=await free();
+   app=spawn(exe,["--user-data-dir="+profile,"--remote-debugging-address=127.0.0.1","--remote-debugging-port="+debug],
+-    {cwd:dist,env,stdio:"ignore",windowsHide:true});
++    {cwd:dist,env,stdio:"ignore",windowsHide:false});
+   const tab=await until(async()=>{
+     assert.equal(app.exitCode,null,"app exited");
+     try{return (await (await fetch("http://127.0.0.1:"+debug+"/json/list")).json()).find(x=>x.type==="page"&&x.url.endsWith("/ui/index.html"));}
+@@ -77,10 +77,50 @@ async function open(){
+ }
+ async function close(){
+   if(!app||app.exitCode!==null)return;
+-  if(ws?.readyState===1)await js("setTimeout(()=>window.close(),50);true");
+-  await until(()=>app.exitCode!==null,"normal window closure",10000);
++  if(ws?.readyState===1){
++    // Same user-visible Ctrl+Q as the Overview explains. A plain close hides.
++    await call("Input.dispatchKeyEvent",{type:"rawKeyDown",modifiers:2,code:"KeyQ",
++      key:"q",windowsVirtualKeyCode:81,nativeVirtualKeyCode:81});
++  }
++  await until(()=>app.exitCode!==null,"explicit shell exit",10000);
+   assert.equal(app.exitCode,0);ws?.close();
+ }
++async function checkTray(first){
++  const pid=app.pid;
++  await click("nav-settings");
++  const field="setup-display_name",before=await val(field),draft="Несохранённое имя";
++  await set(field,draft);
++  function native(action){
++    const r=spawnSync(python,["-I","-B",fileURLToPath(new URL("./tray_windows.py",import.meta.url)),
++      "--integration",String(pid),dist,action],{env,encoding:"utf8",timeout:45000,windowsHide:true});
++    assert.equal(r.status,0,"Native "+action+" failed: "+r.stderr.split("\n").slice(-2).join(""));
++    return JSON.parse(r.stdout);
++  }
++  const hidden=native("hide");
++  assert.equal(app.exitCode,null);
++  assert.equal(read("owner.json").identity.pid,first.identity.pid);
++  client("Испытательный узел");
++  const shown=native("restore");
++  assert.equal(hidden.hwnd,shown.hwnd);assert.equal(hidden.host,shown.host);
++  await until(()=>js("!document.hidden && document.hasFocus()"),"focus restored");
++  assert.equal(await val(field),draft);
++  const writer=spawnSync(path.join(process.env.SystemRoot,"System32/WindowsPowerShell/v1.0/powershell.exe"),
++    ["-NoProfile","-NonInteractive","-ExecutionPolicy","RemoteSigned","-File",
++      path.join(dist,"Create-DesktopShortcut.ps1"),"-DestinationDirectory",out],
++    {env,encoding:"utf8",timeout:30000,windowsHide:true});
++  assert.equal(writer.status,0,"Private Shell link creation");
++  assert.equal(native("hide").hwnd,hidden.hwnd);
++  const link=native("link");
++  assert.equal(link.hwnd,hidden.hwnd);assert.equal(link.host,hidden.host);
++  await until(()=>js("!document.hidden && document.hasFocus()"),"shortcut focus");
++  assert.equal(app.pid,pid);assert.equal(app.exitCode,null);
++  assert.ok(await js("!document.getElementById('page-settings').hidden"));
++  assert.equal(await val(field),draft);
++  assert.equal(read("owner.json").instance,first.instance);
++  await set(field,before);
++  pass("MGUI-TRAY-CORE",{shellPid:pid,corePid:first.identity.pid,hidden,shown,link,sameRenderer:true,
++    preservedUnsavedInput:true,clientWhileHidden:true});
++}
+ async function online(){
+   await until(async()=>await text("manager-status")==="ONLINE"&&await js("!"+el("core-stop")+".disabled"),"authenticated snapshot");
+   const owner=read("owner.json");
+@@ -120,7 +160,7 @@ try{
+     assert.match(proof,/engine.binary pass/);assert.match(proof,/model.shards pass/);
+     pass("real-doctor",{summary:proof.split("Colibri doctor").at(-1)});
+   }
+-  assert.ok(!fs.existsSync(path.join(root,"manager.json")));pass("real-colibri-and-models-check-only");
++  assert.ok(!fs.existsSync(path.join(root,"manager.json")));pass("engine-and-catalog-check-only");
+   await click("core-save");await finishForm();
+   assert.match(await text("setup-proof"),/TLS проверен/);
+   await js("document.getElementById('setup-proof').scrollIntoView({block:'end'})");
+@@ -128,6 +168,7 @@ try{
+   pass("canonical-save-tls", {port,slots:read("manager.json").slots.length});
+   await click("nav-overview");await click("core-start");
+   const first=await online();client("Испытательный узел");
++  await checkTray(first);await click("nav-overview");
+   if(process.env.MGUI_TELEMETRY_SOAK==="1"){
+     const costs=[], stamps=new Set();
+     const script=fileURLToPath(new URL("./observe-cost.ps1",import.meta.url));
+@@ -183,8 +224,12 @@ try{
+   const stale=await readState();
+   const mutation=(op,s)=>js("window.managerCore.command("+JSON.stringify({op,revision:s.revision,instance:s.instance})+")");
+   assert.equal((await mutation("start",stale)).error,"wrong_state");pass("duplicate-start-denied");
++  const oldShell=app.pid;
+   await close();client("Испытательный узел");await open();
+-  assert.equal((await online()).instance,first.instance);
++  const reconnected=await online();
++  assert.equal(reconnected.instance,first.instance);
++  assert.equal(reconnected.identity.pid,first.identity.pid);
++  pass("tray-reconnect",{oldShell,newShell:app.pid,sameCorePid:reconnected.identity.pid});
+   await click("nav-settings");
+   assert.equal(await val("setup-colibri_root"),engine);assert.equal(await val("setup-models_root"),models);
+   assert.equal(await val("listen_port"),String(port));pass("window-independent-and-settings-reopened");
+diff --git a/Manager_Ultra_LLM/Desktop/ui/index.html b/Manager_Ultra_LLM/Desktop/ui/index.html
+index decaffa..9a2cb11 100644
+--- a/Manager_Ultra_LLM/Desktop/ui/index.html
++++ b/Manager_Ultra_LLM/Desktop/ui/index.html
+@@ -75,7 +75,7 @@
+           <div class="divider"></div>
+           <div class="manager-footer"><label class="check"><input type="checkbox" data-operation disabled> Автозапуск с Windows</label><button class="btn secondary" id="open-models" type="button">Открыть модели →</button></div>
+         </article>
+-        <p class="footnote">Закрытие окна оставляет ядро работающим. Остановка завершает обслуживание после текущих запросов. Модели отдельно не останавливаются.</p>
++        <p class="footnote">Крестик и сворачивание скрывают окно в трее. Верните его двойным щелчком по значку у часов или ярлыком Manager. Выход из оболочки через меню значка или Ctrl+Q оставляет запущенное ядро работать. Кнопка «Остановить» завершает обслуживание после текущих запросов. Модели отдельно не останавливаются.</p>
+       </section>
+       <section id="page-models" class="page" aria-labelledby="models-title" hidden>
+         <div class="hero">
+diff --git a/Manager_Ultra_LLM/Desktop/window.cjs b/Manager_Ultra_LLM/Desktop/window.cjs
+index df66b9a..d1a8d0c 100644
+--- a/Manager_Ultra_LLM/Desktop/window.cjs
++++ b/Manager_Ultra_LLM/Desktop/window.cjs
+@@ -10,7 +10,7 @@ const nativeFolderPicker=(owner,kind)=>dialog.showOpenDialog(owner,{
+   properties:["openDirectory","dontAddToRecent"]
+ });
+ 
+-async function createWindow({localReader=readLocalHardware,managerReader=null,managerProfile=null,setupStore=null,folderPicker=nativeFolderPicker,worker=null}={}) {
++async function createWindow({localReader=readLocalHardware,managerReader=null,managerProfile=null,setupStore=null,folderPicker=nativeFolderPicker,worker=null,shell=null}={}) {
+   if(worker&&(managerReader||managerProfile))throw Error("Ambiguous observation source");
+   if(managerProfile!==null){
+     if(managerReader!==null)throw Error("Ambiguous observation source");
+@@ -60,7 +60,7 @@ async function createWindow({localReader=readLocalHardware,managerReader=null,ma
+   win.webContents.on("will-redirect", event => event.preventDefault());
+   win.webContents.on("will-attach-webview", event => event.preventDefault());
+   // Observation is read-only. Only explicit, authorized commands mutate the private profile.
+-  let pending=null;
++  let pending=null, revision=0;
+   const channel="mgui:read-observation";
+   const read=async(event,...args)=>{
+     if(args.length||event.sender!==win.webContents||!event.senderFrame||
+@@ -77,7 +77,12 @@ async function createWindow({localReader=readLocalHardware,managerReader=null,ma
+           }catch(_){}
+         }
+         // Local reader is internal; no private fields passed to renderer.
+-        const remote=worker?await worker.observe():{manager};
++        const epoch=revision;
++        let remote={manager};
++        if(worker){
++          try{remote=await worker.observe();}
++          finally{if(epoch===revision)shell?.update(remote?.core);}
++        }
+         return {local:{cpu:local?.cpu??null,ram:local?.ram??null},...remote};
+       })().finally(()=>{pending=null;});
+     }
+@@ -116,11 +121,17 @@ async function createWindow({localReader=readLocalHardware,managerReader=null,ma
+     authorize(event);
+     if(args.length!==1)throw Error("Command denied");
+     if(!worker)return {unbound:true};
+-    try{return await worker.command(args[0]);}catch(_){return {error:"worker_failure"};}
++    const epoch=++revision;
++    if(["start","stop","restart"].includes(args[0]?.op))shell?.update(null);
++    let result;
++    try{result=await worker.command(args[0]);}catch(_){result={error:"worker_failure"};}
++    if(epoch===revision)shell?.update(result);
++    return result;
+   });
+   win.once("closed",()=>[channel,"mgui:core",...setupChannels].forEach(c=>ipcMain.removeHandler(c)));
+   try {
+     await win.loadFile(entry);
++    shell?.bind(win);
+     win.show();
+     return win;
+   } catch (error) {
+diff --git a/Manager_Ultra_LLM/Desktop/qa/tray.test.cjs b/Manager_Ultra_LLM/Desktop/qa/tray.test.cjs
+new file mode 100644
+index 0000000..6192ed5
+--- /dev/null
++++ b/Manager_Ultra_LLM/Desktop/qa/tray.test.cjs
+@@ -0,0 +1,188 @@
++"use strict";
++const {test} = require("node:test");
++const assert = require("node:assert/strict");
++const {EventEmitter} = require("node:events");
++const {createShell, describeCore} = require("../tray.cjs");
++
++const running = {state:"running", pid:58, instance:"own", configured:true};
++function desktop(fault = "") {
++  const app = new EventEmitter(), icons = [], menus = [];
++  let quits = 0;
++  app.quit = () => { quits++; app.emit("before-quit"); };
++  class Tray extends EventEmitter {
++    constructor() {
++      super();
++      if (fault === "create") throw Error("unavailable");
++      icons.push(this);
++    }
++    isDestroyed() { return this.dead === true; }
++    destroy() { this.dead = true; }
++    setToolTip(text) {
++      if (this.broken) throw Error("lost");
++      this.tip = text;
++    }
++    setContextMenu(menu) {
++      if (fault === "menu") throw Error("menu");
++      this.menu = menu;
++    }
++  }
++  const Menu = {buildFromTemplate(items) {
++    menus.push(items);
++    return {items,getMenuItemById:id=>items.find(row=>row.id === id)};
++  }};
++  const nativeImage = {createFromPath:file=>{
++    assert.match(file, /neuropolis\.ico$/);
++    return {isEmpty:()=>fault === "image"};
++  }};
++  const shell = createShell({app, Tray, Menu, nativeImage});
++  const win = Object.assign(new EventEmitter(), {
++    webContents:new EventEmitter(), visible:true, minimized:false, maximized:false,
++    focused:0, skip:false, isDestroyed(){ return false; },
++    setTitle(value){ this.title = value; },
++    isVisible(){ return this.visible; },
++    isMinimized(){ return this.minimized; },
++    isMaximized(){ return this.maximized; },
++    maximize(){ this.maximized = true; this.emit("maximize"); },
++    restore(){ this.minimized = false; },
++    show(){ this.visible = true; },
++    focus(){ this.focused++; },
++    hide(){ this.visible = false; },
++    setSkipTaskbar(value){ this.skip = value; },
++    close(){
++      let veto = false;
++      this.emit("close",{preventDefault(){ veto = true; }});
++      return veto;
++    }
++  });
++  for (let i=0; i<10; i++) app.emit("second-instance");
++  assert.equal(icons.length,0);
++  shell.bind(win);
++  const select = label => icons[0].menu.items.find(row=>row.label === label).click();
++  return {app,win,icons,menus,shell,select,quits:()=>quits};
++}
++
++test("single icon, listeners and window across early, visible and hidden activations", () => {
++  const {app,win,icons,menus,shell,select,quits} = desktop();
++  app.emit("second-instance");
++  assert.equal(win.focused,1);
++  win.maximize();
++  for (let i=0; i<12; ++i) {
++    if (i%2) {
++      win.minimized = true;
++      win.maximized = false;
++      win.emit("minimize");
++    } else assert.equal(win.close(),true);
++    assert.ok(win.skip && !win.visible);
++    if (i%3===0) select("Открыть");
++    else if (i%3===1) icons[0].emit("double-click");
++    else app.emit("second-instance");
++    assert.ok(win.visible && !win.skip && !win.minimized && win.maximized);
++    shell.update(i%2 ? running : null);
++  }
++  assert.equal(icons.length,1); assert.equal(menus.length,1);
++  for (const [source,event] of [[app,"second-instance"], [icons[0],"double-click"],
++      [win,"close"], [win,"minimize"], [win.webContents,"before-input-event"]]) {
++    assert.equal(source.listenerCount(event),1);
++  }
++  assert.equal(win.focused,13);
++  assert.equal(quits(),0);
++  select("Скрыть");
++  assert.ok(!win.visible && win.skip);
++  select("Выйти из оболочки");
++  assert.equal(quits(),1); assert.ok(icons[0].dead);
++  assert.equal(win.close(),false);
++  app.emit("second-instance");
++  assert.equal(win.visible,false);
++});
++
++test("status uses only a confirmed profile state and reports transport loss", () => {
++  const {icons,shell} = desktop();
++  try {
++    for (const [data,expected] of [
++      [null,/не подтверждено/], [{manager:{state:"running"}},/не подтверждено/],
++      [{configured:false,state:"stopped"}, /не настроено/],
++      [{configured:true,state:"stopped"}, /остановлено/],
++      [running,/Ядро работает$/],
++      [{...running,transportError:"private detail"},/связь не подтверждена/],
++      [{...running,error:"private detail"},/не подтверждено/],
++      [{...running,pid:null},/не подтверждено/],
++      [{...running,state:"draining"},/завершает запросы/],
++      [{...running,state:"unknown"},/не подтверждено/]
++    ]) {
++      shell.update(data);
++      const icon = icons[0];
++      assert.match(icon.tip, /Оболочка работает/);
++      assert.match(icon.tip,expected);
++      assert.match(icon.menu.getMenuItemById("core-state").label,expected);
++      assert.doesNotMatch(icon.tip,/private detail/);
++      assert.ok(icon.menu.items.some(i=>i.enabled===false && /останется работать/.test(i.label)));
++    }
++  } finally { shell.dispose(); }
++});
++
++test("a hidden minimized shell is shown before native restoration", () => {
++  const {win,icons,shell} = desktop();
++  win.minimized = true;
++  win.emit("minimize");
++  assert.equal(win.visible,false);
++  win.restore = function() {
++    assert.equal(this.visible,true);
++    this.minimized=false;
++  };
++  icons[0].emit("double-click");
++  assert.ok(win.visible && !win.minimized && win.focused===1);
++  shell.dispose();
++});
++
++test("stale data expires, a fresh observation supersedes the earlier deadline", t => {
++  t.mock.timers.enable({apis:["setTimeout"]});
++  const {icons,shell} = desktop();
++  shell.update(running);
++  t.mock.timers.tick(10000);
++  shell.update(running);
++  t.mock.timers.tick(2500);
++  assert.match(icons[0].tip,/Ядро работает/);
++  t.mock.timers.tick(9500);
++  assert.match(icons[0].tip,/не подтверждено/);
++  shell.dispose();
++});
++
++for (const fault of ["image","create","menu"]) {
++  test("native taskbar, close and explicit exit still work without tray: "+fault, () => {
++    const {app,icons,win,quits} = desktop(fault);
++    assert.match(win.title,/трей недоступен/);
++    win.minimized=true;
++    win.emit("minimize");
++    assert.equal(win.skip,false);
++    app.emit("second-instance");
++    assert.ok(win.visible && !win.minimized);
++    assert.equal(win.close(),false);
++    assert.ok(icons.every(icon=>icon.dead));
++    const key={type:"keyDown",code:"KeyQ",control:true};
++    win.webContents.emit("before-input-event",{}, {...key,alt:true});
++    assert.equal(quits(),0);
++    win.webContents.emit("before-input-event",{preventDefault(){}},key);
++    assert.equal(quits(),1);
++  });
++}
++for (const mode of ["lost","exception"]) {
++  test("restore hidden window when tray is lost: "+mode, () => {
++    const {win,icons,shell} = desktop();
++    win.close();
++    if(mode==="lost") icons[0].destroy();
++    else icons[0].broken=true;
++    shell.update(running);
++    assert.ok(win.visible && !win.skip && icons[0].dead);
++    assert.equal(win.close(),false);
++    shell.dispose();
++  });
++}
++
++test("Windows session shutdown is never vetoed", () => {
++  const {win,icons,shell} = desktop();
++  shell.update(running);
++  win.emit("query-session-end", {preventDefault:()=>assert.fail("blocked session")});
++  win.emit("session-end");
++  assert.equal(win.close(),false);
++  assert.ok(icons[0].dead);
++});
+diff --git a/Manager_Ultra_LLM/Desktop/qa/tray_windows.py b/Manager_Ultra_LLM/Desktop/qa/tray_windows.py
+new file mode 100644
+index 0000000..fb74464
+--- /dev/null
++++ b/Manager_Ultra_LLM/Desktop/qa/tray_windows.py
+@@ -0,0 +1,361 @@
++"""Windows probes for the packaged shell. Send events only to our own HWNDs."""
++import ctypes as c
++from ctypes import wintypes as w
++import json
++import os
++from pathlib import Path
++import sys
++import time
++
++user = c.WinDLL("user32", use_last_error=True)
++kernel = c.WinDLL("kernel32", use_last_error=True)
++shell = c.WinDLL("shell32", use_last_error=True)
++callback = c.WINFUNCTYPE(w.BOOL, w.HWND, w.LPARAM)
++user.EnumWindows.argtypes = [callback, w.LPARAM]
++user.GetWindowThreadProcessId.argtypes = [w.HWND, c.POINTER(w.DWORD)]
++user.GetForegroundWindow.restype = w.HWND
++user.FindWindowW.restype = w.HWND
++user.FindWindowW.argtypes = [w.LPCWSTR, w.LPCWSTR]
++user.PostMessageW.argtypes = [w.HWND, w.UINT, w.WPARAM, w.LPARAM]
++user.GetClassNameW.argtypes = user.GetWindowTextW.argtypes = [w.HWND, w.LPWSTR, c.c_int]
++user.IsWindowVisible.argtypes = user.IsZoomed.argtypes = user.IsIconic.argtypes = [w.HWND]
++kernel.GetProcessId.argtypes = kernel.CloseHandle.argtypes = [w.HANDLE]
++kernel.WaitForSingleObject.argtypes = [w.HANDLE, w.DWORD]
++kernel.GetExitCodeProcess.argtypes = [w.HANDLE, c.POINTER(w.DWORD)]
++kernel.QueryFullProcessImageNameW.argtypes = [w.HANDLE, w.DWORD, w.LPWSTR, c.POINTER(w.DWORD)]
++
++
++class Icon(c.Structure):
++    _fields_ = [('size', w.DWORD), ('hwnd', w.HWND), ('id', w.UINT), ('guid', c.c_byte * 16)]
++
++
++class NotifyIconData(c.Structure):
++    _fields_ = [('size', w.DWORD), ('hwnd', w.HWND), ('id', w.UINT),
++                ('flags', w.UINT), ('message', w.UINT), ('icon', w.HICON),
++                ('tip', w.WCHAR * 128), ('state', w.DWORD), ('mask', w.DWORD),
++                ('info', w.WCHAR * 256), ('version', w.UINT), ('title', w.WCHAR * 64),
++                ('infoFlags', w.DWORD), ('guid', c.c_byte * 16), ('balloon', w.HICON)]
++
++
++class Execute(c.Structure):
++    _fields_ = [('size', w.DWORD), ('mask', w.ULONG), ('hwnd', w.HWND),
++                ('verb', w.LPCWSTR), ('file', w.LPCWSTR), ('args', w.LPCWSTR),
++                ('directory', w.LPCWSTR), ('show', c.c_int), ('instance', w.HANDLE),
++                ('list', c.c_void_p), ('class_name', w.LPCWSTR), ('key', w.HKEY),
++                ('hotkey', w.DWORD), ('icon', w.HANDLE), ('process', w.HANDLE)]
++
++
++def require(value, message):
++    if not value:
++        raise AssertionError(message)
++    return value
++
++
++def wait(check, reason, seconds=5):
++    end = time.monotonic() + seconds
++    while time.monotonic() < end:
++        value = check()
++        if value:
++            return value
++        time.sleep(.04)
++    raise AssertionError("Deadline: " + reason)
++
++
++def owner(hwnd):
++    pid = w.DWORD()
++    user.GetWindowThreadProcessId(hwnd, c.byref(pid))
++    return pid.value
++
++
++def windows(pid):
++    result = []
++
++    @callback
++    def visit(hwnd, unused):
++        if owner(hwnd) == pid:
++            name, title = c.create_unicode_buffer(256), c.create_unicode_buffer(256)
++            user.GetClassNameW(hwnd, name, 256)
++            user.GetWindowTextW(hwnd, title, 256)
++            result.append((hwnd, name.value, 'Нейрополис' in title.value, bool(user.IsWindowVisible(hwnd))))
++        return True
++
++    require(user.EnumWindows(visit, 0), "Cannot enumerate windows")
++    return result
++
++
++def icon_ids(host):
++    # Electron's Windows NotifyIconHost starts its process-local icon IDs at 2.
++    result = []
++    for number in range(2, 18):
++        icon, rect = Icon(c.sizeof(Icon), host, number), w.RECT()
++        hr = shell.Shell_NotifyIconGetRect(c.byref(icon), c.byref(rect))
++        if hr >= 0:
++            result.append(number)
++    return result
++
++
++class Launch:
++    def __init__(self, path, dist):
++        self.target, self.dist = path, dist
++        request = Execute(c.sizeof(Execute), 0x40 | 0x100 | 0x400, None, "open",
++                          str(path), None, str(dist), 1)
++        require(shell.ShellExecuteExW(c.byref(request)) and request.process, "Shell launch failed")
++        self.handle = request.process
++        self.pid = kernel.GetProcessId(self.handle)
++        image, size = c.create_unicode_buffer(32768), w.DWORD(32768)
++        require(kernel.QueryFullProcessImageNameW(self.handle, 0, image, c.byref(size)) and
++                Path(image.value) == dist / 'NeuropolisManager.exe', "Unexpected application image")
++
++    def running(self):
++        return kernel.WaitForSingleObject(self.handle, 0) == 258
++
++    def wait_exit(self):
++        require(kernel.WaitForSingleObject(self.handle, 15000) == 0, "Process did not exit")
++        code = w.DWORD()
++        require(kernel.GetExitCodeProcess(self.handle, c.byref(code)) and code.value == 0, "Abnormal exit")
++
++    def release(self):
++        kernel.CloseHandle(self.handle)
++
++    def attach(self, visible=True):
++        def ready():
++            require(self.running(), "Packaged app exited early")
++            rows = windows(self.pid)
++            frames = [h for h, cls, title, shown in rows if title and shown == visible]
++            hosts = [h for h, cls, title, visible in rows if cls == 'Electron_NotifyIconHostWindow']
++            if frames and hosts:
++                require(len(frames) == len(hosts) == 1, "Duplicate window or host")
++                self.hwnd, self.host = frames[0], hosts[0]
++                return True
++        wait(ready, "native window and tray", 35)
++        self.icons = icon_ids(self.host)
++        # Windows runners without Explorer can still drive the pinned
++        # Electron 45 native callback. Report shell registration separately.
++        self.icon = self.icons[0] if self.icons else 3
++        print("Attached", self.pid, self.hwnd, self.host, self.icons, flush=True, file=sys.stderr)
++
++    def post(self, hwnd, message, value=0, param=0):
++        require(self.running() and owner(hwnd) == self.pid, "Invalid process or HWND")
++        require(user.PostMessageW(hwnd, message, value, param), "Window message rejected")
++
++    def notify(self, event):
++        # Native Electron callback, not a physical mouse click. See notify_icon_host.cc.
++        self.post(self.host, 0x8001, self.icon, event)
++
++    def menu(self, action):
++        self.notify(0x204)
++        def popup():
++            return next((h for h, cls, title, visible in windows(self.pid)
++                         if h != self.hwnd and visible and cls == 'Chrome_WidgetWin_1'
++                         and user.GetForegroundWindow() == h), None)
++        hwnd = wait(popup, 'Electron tray menu')
++        # A visible popup precedes installation of the menu key handler.
++        time.sleep(.25)
++        print('Menu', action, hwnd, 'focus', owner(user.GetForegroundWindow()) == self.pid, flush=True)
++        # Chromium includes both disabled status lines in arrow navigation.
++        # Queue complete key pairs together so a pointer move cannot change
++        # the selection in the gap between navigation and Return.
++        keys = {'open': [0x24, 0x28, 0x28], 'hide': [0x24, 0x28, 0x28, 0x28], 'quit': [0x23]}
++        require(popup() == hwnd, "Popup lost focus")
++        for key in keys[action] + [13]:
++            scan = user.MapVirtualKeyW(key, 0) << 16
++            flags = scan | 1 | (0 if key == 13 else 0x1000000)
++            self.post(hwnd, 0x100, key, flags)
++            if key != 13:
++                self.post(hwnd, 0x101, key, flags | 0xc0000000)
++        wait(lambda: not self.running() or not user.IsWindowVisible(hwnd), 'menu close')
++
++    def check(self, visible, maximized=False):
++        wait(lambda: not self.running() or bool(user.IsWindowVisible(self.hwnd)) == visible,
++             "show" if visible else "hide")
++        if visible:
++            wait(lambda: not user.IsIconic(self.hwnd) and bool(user.IsZoomed(self.hwnd)) == maximized,
++                 "restore normal/maximized placement")
++            if self.icons:
++                wait(lambda: user.GetForegroundWindow() == self.hwnd, 'focus on restored window')
++        rows = windows(self.pid)
++        frames = [h for h, cls, title, shown in rows if title]
++        hosts = [h for h, cls, title, shown in rows if cls == 'Electron_NotifyIconHostWindow']
++        registered = icon_ids(self.host)
++        verify(self.running(), self.hwnd, frames, visible, bool(user.IsWindowVisible(self.hwnd)),
++               hosts == [self.host], registered, self.icons)
++        return dict(pid=self.pid, hwnd=self.hwnd, host=self.host, visible=visible,
++                    foreground=user.GetForegroundWindow() == self.hwnd,
++                    maximized=bool(user.IsZoomed(self.hwnd)), registered=registered)
++
++    def repeat(self, count):
++        others = [Launch(self.target, self.dist) for _ in range(count)]
++        try:
++            for other in others:
++                require(other.pid != self.pid, "Invalid secondary process handle")
++                other.wait_exit()
++            return [other.pid for other in others]
++        finally:
++            for other in others:
++                other.release()
++
++    def recreate(self):
++        if self.icons:
++            # Remove only this test process's own transient icon, then deliver
++            # the real Windows message to its notification host only.
++            require(self.running() and owner(self.host) == self.pid, "Lost native host")
++            icon = NotifyIconData(c.sizeof(NotifyIconData), self.host, self.icon)
++            require(shell.Shell_NotifyIconW(2, c.byref(icon)), "Test icon removal failed")
++            wait(lambda: not icon_ids(self.host), "test icon disappearance")
++        self.post(self.host, require(user.RegisterWindowMessageW('TaskbarCreated'), "No event"))
++        if self.icons:
++            wait(lambda: icon_ids(self.host) == self.icons, "tray icon restoration")
++
++
++def verify(alive, hwnd, frames, expected, actual, one_host, icons, original, exiting=False):
++    if exiting:
++        require(not alive and not frames and not icons, "Shell hung on exit")
++        return
++    require(alive, "Shell exited on close")
++    require(frames == [hwnd], "Duplicate or replaced window")
++    require(actual == expected, "Wrong window visibility")
++    require(one_host and icons == original and len(icons) <= 1, "Duplicate or missing tray")
++
++
++def negatives():
++    cases = [
++        ("Shell exited on close", [False, 1, [], False, False, False, [], [3]]),
++        ("Wrong window visibility", [True, 1, [1], True, False, True, [3], [3]]),
++        ("Duplicate or replaced window", [True, 1, [1, 2], True, True, True, [3], [3]]),
++        ("Duplicate or missing tray", [True, 1, [1], True, True, True, [3, 4], [3]]),
++        ("Shell hung on exit", [True, 1, [1], True, True, True, [3], [3], True])
++    ]
++    for reason, inputs in cases:
++        try:
++            verify(*inputs)
++        except AssertionError as exc:
++            require(str(exc) == reason, "Wrong negative oracle")
++        else:
++            raise AssertionError("Missed control: " + reason)
++    return [reason for reason, inputs in cases]
++
++
++def exercise(path, dist, output):
++    link = path.suffix.lower() == '.lnk'
++    require(Path(os.environ['NEUROPOLIS_DEV_PROFILE']).resolve().is_dir(), 'Missing isolated profile')
++    log = dict(status='FAIL', launch='lnk' if link else 'exe', cycles=[], negative=negatives(),
++               input='Targeted Win32 events, physical mouse NOT RUN')
++    first = Launch(path, dist)
++    try:
++        log['initial_pid'] = first.pid
++        first.attach()
++        if user.FindWindowW('Shell_TrayWnd', None):
++            require(len(first.icons) == 1, 'Explorer present but icon not registered')
++        log['start'] = first.check(True)
++        log['shell_registration'] = 'PASS' if first.icons else 'NOT RUN: no shell rectangle'
++        log['visible_repeat'] = first.repeat(2)
++        first.check(True)
++        if link:
++            first.post(first.hwnd, 0x112, 0xf030)  # SC_MAXIMIZE
++            first.check(True, True)
++        else:
++            # A maximized window alone misses the normal-size focus regression.
++            first.post(first.hwnd, 0x112, 0xf020)
++            first.check(False)
++            first.notify(0x203)
++            log['normal_restore'] = first.check(True)
++        for i in range(10 if link else 1):
++            step = dict(hide=['close', 'minimize', 'menu'][i % 3],
++                        restore=['relaunch', 'double-click', 'menu'][i % 3])
++            log['cycles'].append(step)
++            if step['hide'] == 'close':
++                first.post(first.hwnd, 0x10)
++            elif step['hide'] == 'minimize':
++                first.post(first.hwnd, 0x112, 0xf020)
++            else:
++                first.menu('hide')
++            step['hidden'] = first.check(False)
++            if i == 1:
++                first.recreate()
++                step['TaskbarCreated'] = 'removed and restored' if first.icons else 'event only'
++            if step['restore'] == 'relaunch':
++                step['secondary_exit_zero'] = first.repeat(3 if i == 0 else 1)
++            elif step['restore'] == 'double-click':
++                first.notify(0x203)
++            else:
++                first.menu('open')
++            step['shown'] = first.check(True, link)
++            print('cycle', i+1, step['hide'], step['restore'], step['shown'], flush=True)
++        first.menu('quit')
++        first.wait_exit()
++        verify(first.running(), first.hwnd, windows(first.pid), False, False, False,
++               icon_ids(first.host), first.icons, exiting=True)
++        if link:
++            log['cold_burst'] = cold_burst(path, dist)
++        log.update(status='PASS', explicit_exit=0)
++    except Exception as exc:
++        log['failure'] = str(exc)
++        if first.running() and hasattr(first, 'host'):
++            try:
++                first.menu('quit')
++                first.wait_exit()
++                log['cleanup'] = 'explicit exit after failure'
++            except Exception:
++                log['cleanup'] = 'check owned process'
++        raise
++    finally:
++        first.release()
++        output.write_text(json.dumps(log, indent=2), encoding='utf8')
++
++
++def cold_burst(path, dist):
++    # No wait for ready between launches. Any of them may acquire the lock.
++    apps = []
++    try:
++        for _ in range(3):
++            apps.append(Launch(path, dist))
++        def primary():
++            active = [p for p in apps if p.running()]
++            require(active, 'No surviving shell')
++            return active[0] if len(active) == 1 else None
++        winner = wait(primary, 'single primary after rapid startup', 35)
++        for app in apps:
++            if app is not winner:
++                app.wait_exit()
++        winner.attach()
++        result = winner.check(True)
++        require(result['visible'] and not result['maximized'], 'Bad fresh window')
++        winner.menu('quit')
++        winner.wait_exit()
++        return dict(launches=[p.pid for p in apps], primary=result, exited=3)
++    finally:
++        for app in apps:
++            app.release()
++
++
++def owned_window(pid, dist, action):
++    """Only for the separately launched, private integration profile."""
++    app = Launch.__new__(Launch)
++    app.pid = pid
++    kernel.OpenProcess.restype = w.HANDLE
++    app.handle = require(kernel.OpenProcess(0x101000, False, pid), "Missing owned application")
++    try:
++        image, size = c.create_unicode_buffer(32768), w.DWORD(32768)
++        require(kernel.QueryFullProcessImageNameW(app.handle, 0, image, c.byref(size)) and
++                Path(image.value) == dist / 'NeuropolisManager.exe', "Unexpected application image")
++        app.attach(visible=action == 'hide')
++        if action == 'hide':
++            app.post(app.hwnd, 0x10)
++        elif action == 'restore':
++            app.notify(0x203)
++        elif action == 'link':
++            app.dist = dist
++            app.target = Path(os.environ['NEUROPOLIS_DEV_PROFILE']).parent / 'Нейрополис Manager.lnk'
++            app.repeat(1)
++        else:
++            raise ValueError('Unknown action')
++        print(json.dumps(app.check(action != 'hide')))
++    finally:
++        app.release()
++
++
++if __name__ == '__main__':
++    if sys.argv[1] == '--integration':
++        owned_window(int(sys.argv[2]), Path(sys.argv[3]).resolve(), sys.argv[4])
++    else:
++        exercise(*(Path(arg).resolve() for arg in sys.argv[1:]))
+diff --git a/Manager_Ultra_LLM/Desktop/tray.cjs b/Manager_Ultra_LLM/Desktop/tray.cjs
+new file mode 100644
+index 0000000..caaf736
+--- /dev/null
++++ b/Manager_Ultra_LLM/Desktop/tray.cjs
+@@ -0,0 +1,137 @@
++"use strict";
++const path = require("node:path");
++
++const unknown = "Состояние ядра не подтверждено";
++function describeCore(core) {
++  if (!core || core.error) return unknown;
++  if (core.state === "stopped" && core.configured === false) return "Ядро не настроено";
++  if (core.configured !== true) return unknown;
++  if (core.state === "stopped") return "Ядро остановлено";
++  if (!Number.isInteger(core.pid) || core.pid <= 0 || !core.instance) return unknown;
++  if (core.state === "draining") return "Ядро завершает запросы";
++  if (core.state !== "running") return unknown;
++  return core.transportError ? "Процесс ядра работает, связь не подтверждена" : "Ядро работает";
++}
++
++// One controller for the lifetime of the profile lock. It receives only status
++// from the existing IPC handlers. It has no access to the core command channel.
++function createShell({app, Tray, Menu, nativeImage}) {
++  let win, tray, menu, timeout;
++  let quitting = false, maximized = false;
++  let status = unknown;
++  const alive = () => win && !win.isDestroyed();
++  const available = () => tray && !tray.isDestroyed();
++
++  function open() {
++    // During startup the first show is already pending.
++    if (quitting || !alive()) return;
++    if (!win.isVisible() || win.isMinimized()) {
++      win.setSkipTaskbar(false);
++      // Restoring a hidden normal-size HWND first can expose it without
++      // activating the widget. Show first, then resolve any remaining minimize.
++      win.show();
++      if (win.isMinimized()) win.restore();
++    }
++    if (maximized && !win.isMaximized()) win.maximize();
++    win.focus();
++  }
++  function hide() {
++    if (quitting || !alive() || !available()) return;
++    if (!win.isMinimized()) maximized = win.isMaximized();
++    win.setSkipTaskbar(true);
++    win.hide();
++  }
++  function releaseTray() {
++    const icon = tray;
++    tray = null;
++    menu = null;
++    if (icon && !icon.isDestroyed()) icon.destroy();
++  }
++  function fallback() {
++    releaseTray();
++    if (alive() && !quitting) {
++      win.setTitle("Нейрополис Manager — трей недоступен, Ctrl+Q для выхода");
++      if (!win.isVisible()) open();
++    }
++  }
++  function quit() {
++    if (!quitting) app.quit();
++  }
++  function dispose() {
++    if (quitting) return;
++    quitting = true;
++    app.removeListener("second-instance", open);
++    clearTimeout(timeout);
++    releaseTray();
++  }
++  function render() {
++    if (!tray) return;
++    if (tray.isDestroyed()) return fallback();
++    try {
++      tray.setToolTip("Нейрополис Manager · Оболочка работает\n" + status);
++      menu.getMenuItemById("core-state").label = status;
++    } catch {
++      fallback();
++    }
++  }
++  function setStatus(value) {
++    if (value === status || quitting) return;
++    status = value;
++    render();
++  }
++  function update(core) {
++    if (quitting) return;
++    clearTimeout(timeout);
++    if (tray?.isDestroyed()) fallback();
++    setStatus(describeCore(core));
++    // The existing reader can be paused or the renderer can be suspended.
++    // Expire the label without starting a second poller.
++    if (tray && status !== unknown) timeout = setTimeout(() => setStatus(unknown), 12000);
++  }
++  function bind(window) {
++    win = window;
++    try {
++      const icon = nativeImage.createFromPath(path.join(__dirname, "neuropolis.ico"));
++      if (icon.isEmpty()) throw Error("Missing tray icon");
++      // Electron's Windows notification host re-adds the same icon, image and
++      // tooltip on TaskbarCreated. A second listener would duplicate the icon.
++      tray = new Tray(icon);
++      tray.on("double-click", open);
++      menu = Menu.buildFromTemplate([
++        {label:"Нейрополис Manager · Оболочка работает", enabled:false},
++        {id:"core-state", label:status, enabled:false},
++        {type:"separator"},
++        {label:"Открыть", click:open},
++        {label:"Скрыть", click:hide},
++        {type:"separator"},
++        {label:"Запущенное ядро останется работать", enabled:false},
++        {label:"Выйти из оболочки", click:quit}
++      ]);
++      tray.setContextMenu(menu);
++      render();
++    } catch {
++      fallback();
++    }
++    win.on("maximize", () => { maximized = true; });
++    win.on("unmaximize", () => { if (!win.isMinimized()) maximized = false; });
++    win.on("minimize", hide);
++    win.on("close", event => {
++      if (!quitting && available()) {
++        event.preventDefault();
++        hide();
++      }
++    });
++    win.on("session-end", dispose);
++    win.webContents.on("before-input-event", (event, key) => {
++      if (key.type === "keyDown" && key.control && key.code === "KeyQ" &&
++          !key.shift && !key.alt && !key.meta && !key.isAutoRepeat) {
++        event.preventDefault();
++        quit();
++      }
++    });
++  }
++  app.on("second-instance", open);
++  app.once("before-quit", dispose);
++  return {bind, update, dispose};
++}
++module.exports = {createShell, describeCore};
