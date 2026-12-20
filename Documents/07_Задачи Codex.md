@@ -175,6 +175,16 @@ OWNER benchmark checkpoint: №18 HOME/Server77 compact tables. Verify Colibri a
 
 ### БЛОК 4 — НЕЗАВИСИМАЯ ПРОВЕРКА (ТОЛЬКО КООРДИНАТОР)
 
+## 20.12.2026 — DOC-UL-MGUI-TRAY-REVIEW-20261220-001
+
+**CODEX-UL-MGUI-TRAY-20261214-001 · [№224](https://github.com/maxrus82gm-svg/local_LLM/commit/f56648d869575342744431ad6a3d59c05113bebf) f56648d869575342744431ad6a3d59c05113bebf · TECHNICAL PARTIAL.** Сдача Астры от 15.12.2026 проверена. AUTHOR TESTED на HOME. В опубликованном [пакете](https://github.com/maxrus82gm-svg/local_LLM/blob/f56648d869575342744431ad6a3d59c05113bebf/_transfer/Codex/CODEX-UL-MGUI-TRAY-20261214-001/README.md) 208/208 файлов, 100/100 исходников и документов, 53/53 опубликованных журналов. Два патча с №223 восстановили 11 файлов побайтово. Из 220 путей отдельно отмечено изменение масштаба графа Obsidian. Блок 1.1 совпал с исходной постановкой.
+
+- [Core 50590327558](https://github.com/maxrus82gm-svg/local_LLM/actions/runs/50590327558) PASS. Desktop 50590327564 FAIL. [x64, первый запуск](https://github.com/maxrus82gm-svg/local_LLM/actions/runs/50590327564/job/156102659667) и [повтор](https://github.com/maxrus82gm-svg/local_LLM/actions/runs/50590327564/job/156104122585) дали Deadline: hide после двух успешных возвратов в то же окно. Интерфейс 10/10, прямой EXE, фокус, повторный запуск и восстановление значка прошли оба раза. ARM64 проверен только на уровне пакета.
+- Воспроизведён дефект теста. При пропуске двух недоступных строк Home и три стрелки вниз выбирают «Открыть». Две стрелки для возврата выбрали бы выход. Первые журналы не содержат фактического вызова. В изолированной проверке прямые обработчики Manager прошли 100 циклов. Точные границы опыта в №18/25.
+- REAL APPLICATION PARTIAL. В авторских испытаниях сохранены ввод, состояние окна и независимое ядро. На Windows CI не достигнуты конец серии ярлыка, packaged core и worker recovery. Нужна проверка на новом SHA с диагностикой. Сценарий тихого отказа регистрации значка остаётся открытым. USER UX PENDING, RELEASE HOLD.
+
+BLOCK-READ на f56648d869575342744431ad6a3d59c05113bebf. №000 §5.1.4 и №27 сверены. LEGACY-LIVE-01 и LEGACY-CAPACITY-01 остаются REMOVE PENDING у Colibri и WEB44. Новых блокировок нет. HOME недоступен, LOCAL-PLAN-01 не обновлён. Блок 1 свободен. Новое поручение не выдавалось.
+
 ## 13.12.2026 — DOC-UL-MGUI-ELECTRON-RESIZE-REVIEW-20261213-001
 
 **CODEX-UL-MGUI-ELECTRON-RESIZE-20261212-001 · TECHNICAL PASS.** [№220](https://github.com/maxrus82gm-svg/local_LLM/commit/51d02beea2822bbf80bc8770e30c42869421fca7) 51d02beea2822bbf80bc8770e30c42869421fca7, [Core 49075566330](https://github.com/maxrus82gm-svg/local_LLM/actions/runs/49075566330) и [Desktop 49075566311](https://github.com/maxrus82gm-svg/local_LLM/actions/runs/49075566311) SUCCESS. Изменился только тестовый runner в программном дереве. Из 104 путей отдельно замечен workspace.json Obsidian с изменением активной вкладки и истории. Рабочий UI, Client и Bridge сохранены.

@@ -142,7 +142,7 @@ class Launch:
         # Native Electron callback, not a physical mouse click. See notify_icon_host.cc.
         self.post(self.host, 0x8001, self.icon, event)
 
-    def menu(self, action):
+    def menu(self, action, headers=None):
         self.notify(0x204)
         def popup():
             return next((h for h, cls, title, visible in windows(self.pid)
@@ -152,12 +152,15 @@ class Launch:
         # A visible popup precedes installation of the menu key handler.
         time.sleep(.25)
         print('Menu', action, hwnd, 'focus', owner(user.GetForegroundWindow()) == self.pid, flush=True)
-        # Chromium includes both disabled status lines in arrow navigation.
-        # Queue complete key pairs together so a pointer move cannot change
-        # the selection in the gap between navigation and Return.
-        keys = {'open': [0x24, 0x28, 0x28], 'hide': [0x24, 0x28, 0x28, 0x28], 'quit': [0x23]}
+        # Only End is independent of the disabled status rows. Measure the
+        # traversal in an isolated traced copy before driving the real link.
+        if action == "quit":
+            keys = [0x23]
+        else:
+            require(action in ("open", "hide") and headers in (0, 2), "Unverified menu route")
+            keys = [0x24] + [0x28] * (headers + int(action == "hide"))
         require(popup() == hwnd, "Popup lost focus")
-        for key in keys[action] + [13]:
+        for key in keys + [13]:
             scan = user.MapVirtualKeyW(key, 0) << 16
             flags = scan | 1 | (0 if key == 13 else 0x1000000)
             self.post(hwnd, 0x100, key, flags)
@@ -235,11 +238,116 @@ def negatives():
     return [reason for reason, inputs in cases]
 
 
+def probe_menu(dist, output):
+    """Measure keyboard traversal before exercising the untouched ZIP via .lnk."""
+    import shutil
+    import tempfile
+
+    root = Path(tempfile.mkdtemp(prefix="menu-probe-", dir=output.parent))
+    fixture = root / "app"
+    profile = root / "profile"
+    profile.mkdir()
+    trace = profile / "menu.jsonl"
+    report = output.parent / "tray-menu-probe-results.json"
+    log = dict(status="FAIL", scope="instrumented copy only", actions=[])
+    original = os.environ["NEUROPOLIS_DEV_PROFILE"]
+    app = None
+
+    def read_trace():
+        if not trace.exists():
+            return []
+        # A writer may be between the JSON record and its newline.
+        data = trace.read_bytes().split(b"\n")[:-1]
+        return [json.loads(line) for line in data]
+
+    def select(action, headers=None):
+        index = len(log["actions"])
+        row = dict(requested=action, headers=headers)
+        log["actions"].append(row)
+        app.menu(action, headers)
+        wait(lambda: len(read_trace()) > index, "tray action callback")
+        entries = read_trace()
+        require(len(entries) == index + 1 and entries[index]["pid"] == app.pid,
+                "Duplicate or foreign tray callback")
+        row.update(entries[index])
+        print("TRAY_PROBE", json.dumps(row), flush=True)
+        return row["action"]
+
+    try:
+        # Never modify the relocated app, its link, or its smoke profile.
+        shutil.copytree(dist, fixture)
+        resources = fixture / "resources" / "app"
+        package = resources / "package.json"
+        metadata = json.loads(package.read_text(encoding="utf-8-sig"))
+        require(metadata["main"] == "main.cjs", "Unknown entrypoint")
+        metadata["main"] = "tray_menu_probe.cjs"
+        shutil.copyfile(Path(__file__).with_name(metadata["main"]), resources / metadata["main"])
+        package.write_text(json.dumps(metadata), encoding="utf8")
+        os.environ["NEUROPOLIS_DEV_PROFILE"] = str(profile)
+        app = Launch(fixture / "NeuropolisManager.exe", fixture)
+        app.attach()
+        log["start"] = app.check(True)
+        app.repeat(2)
+        app.check(True)
+        app.post(app.hwnd, 0x112, 0xf030)
+        app.check(True, True)
+        app.post(app.hwnd, 0x10)
+        app.check(False)
+        app.repeat(3)
+        app.check(True, True)
+        app.post(app.hwnd, 0x112, 0xf020)
+        app.check(False)
+        app.recreate()
+        app.notify(0x203)
+        app.check(True, True)
+
+        # A: the exact Home + Down x3 + Enter from #224. With native AX off
+        # the two disabled headers are skipped and traversal wraps to Open.
+        actual = select("hide", 2)
+        require(actual in ("hide", "open"), "Unexpected legacy selection")
+        headers = 2 if actual == "hide" else 0
+        log["legacy"] = app.check(actual == "open", True)
+        log["headers"] = headers
+        if actual == "hide":
+            require(select("open", headers) == "open", "Legacy Open mismatch")
+            app.check(True, True)
+
+        # B: verify each command by its actual callback AND native effect.
+        require(select("hide", headers) == "hide", "Hide callback mismatch")
+        log["hidden"] = app.check(False)
+        require(select("open", headers) == "open", "Open callback mismatch")
+        log["shown"] = app.check(True, True)
+        require(select("quit") == "quit", "Quit callback mismatch")
+        app.wait_exit()
+        verify(app.running(), app.hwnd, windows(app.pid), False, False, False,
+               icon_ids(app.host), app.icons, exiting=True)
+        require(len(read_trace()) == len(log["actions"]), "Extra tray callback")
+        log.update(status="PASS", explicit_exit=0)
+        return headers
+    except Exception as exc:
+        log["failure"] = type(exc).__name__
+        if app and app.running() and hasattr(app, "host"):
+            try:
+                app.menu("quit")
+                app.wait_exit()
+                log["cleanup"] = "explicit exit after failure"
+            except Exception:
+                log["cleanup"] = "check owned process"
+        raise
+    finally:
+        os.environ["NEUROPOLIS_DEV_PROFILE"] = original
+        if app:
+            app.release()
+        report.write_text(json.dumps(log, indent=2), encoding="utf8")
+
+
 def exercise(path, dist, output):
     link = path.suffix.lower() == '.lnk'
     require(Path(os.environ['NEUROPOLIS_DEV_PROFILE']).resolve().is_dir(), 'Missing isolated profile')
     log = dict(status='FAIL', launch='lnk' if link else 'exe', cycles=[], negative=negatives(),
                input='Targeted Win32 events, physical mouse NOT RUN')
+    if link:
+        log["verified_menu_headers"] = probe_menu(dist, output)
     first = Launch(path, dist)
     try:
         log['initial_pid'] = first.pid
@@ -268,7 +376,7 @@ def exercise(path, dist, output):
             elif step['hide'] == 'minimize':
                 first.post(first.hwnd, 0x112, 0xf020)
             else:
-                first.menu('hide')
+                first.menu('hide', log["verified_menu_headers"])
             step['hidden'] = first.check(False)
             if i == 1:
                 first.recreate()
@@ -278,7 +386,7 @@ def exercise(path, dist, output):
             elif step['restore'] == 'double-click':
                 first.notify(0x203)
             else:
-                first.menu('open')
+                first.menu('open', log["verified_menu_headers"])
             step['shown'] = first.check(True, link)
             print('cycle', i+1, step['hide'], step['restore'], step['shown'], flush=True)
         first.menu('quit')
